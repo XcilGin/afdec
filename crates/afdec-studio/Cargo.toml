@@ -1,0 +1,15 @@
+[package]
+name = "afdec-studio"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+afdec-daemon.workspace = true
+afdec-engine.workspace = true
+afdec-proto.workspace = true
+blake3.workspace = true
+rustc-hash.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true

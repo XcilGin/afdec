@@ -1,0 +1,61 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/afdec-core",
+    "crates/afdec-swf",
+    "crates/afdec-avm1",
+    "crates/afdec-avm2",
+    "crates/afdec-vg",
+    "crates/afdec-graph",
+    "crates/afdec-render",
+    "crates/afdec-author",
+    "crates/afdec-engine",
+    "crates/afdec-proto",
+    "crates/afdec-daemon",
+    "crates/afdec-studio",
+    "bins/afdec",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+license = "MIT"
+repository = "https://github.com/XcilGin/afdec"
+description = "AI-Native Flash/SWF Decompiler, Semantic Engine, Dual-VM Compiler & Studio Workbench"
+
+[workspace.dependencies]
+# Internal workspace crates
+afdec-core = { path = "crates/afdec-core" }
+afdec-swf = { path = "crates/afdec-swf" }
+afdec-avm1 = { path = "crates/afdec-avm1" }
+afdec-avm2 = { path = "crates/afdec-avm2" }
+afdec-vg = { path = "crates/afdec-vg" }
+afdec-graph = { path = "crates/afdec-graph" }
+afdec-render = { path = "crates/afdec-render" }
+afdec-author = { path = "crates/afdec-author" }
+afdec-engine = { path = "crates/afdec-engine" }
+afdec-proto = { path = "crates/afdec-proto" }
+afdec-daemon = { path = "crates/afdec-daemon" }
+afdec-studio = { path = "crates/afdec-studio" }
+
+# Strictly whitelisted external dependencies (ARCHITECTURE.md Section 5)
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+schemars = { version = "0.8", features = ["derive"] }
+thiserror = "2"
+blake3 = "1"
+rustc-hash = "2"
+smallvec = { version = "1", features = ["union", "const_generics"] }
+flate2 = "1"
+xz2 = "0.1"
+tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd"] }
+ttf-parser = "0.25"
+ab_glyph = "0.2"
+png = "0.18"
+jpeg-decoder = { version = "0.3", default-features = false }
+rayon = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "io-std", "net", "sync", "macros"] }
+
+[profile.dev.package."*"]
+opt-level = 2

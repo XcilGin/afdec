@@ -1,0 +1,26 @@
+[package]
+name = "afdec-engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+afdec-core.workspace = true
+afdec-swf.workspace = true
+afdec-avm1.workspace = true
+afdec-avm2.workspace = true
+afdec-vg.workspace = true
+afdec-graph.workspace = true
+afdec-render.workspace = true
+afdec-author.workspace = true
+blake3.workspace = true
+flate2.workspace = true
+jpeg-decoder.workspace = true
+png.workspace = true
+rayon.workspace = true
+rustc-hash.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+smallvec.workspace = true
+thiserror.workspace = true

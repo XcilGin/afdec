@@ -1,0 +1,14 @@
+[package]
+name = "afdec-swf"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+afdec-core.workspace = true
+flate2.workspace = true
+xz2.workspace = true
+blake3.workspace = true
+rustc-hash.workspace = true
+smallvec.workspace = true
+thiserror.workspace = true

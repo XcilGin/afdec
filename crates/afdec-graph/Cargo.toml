@@ -1,0 +1,20 @@
+[package]
+name = "afdec-graph"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+afdec-core.workspace = true
+afdec-swf.workspace = true
+afdec-avm1.workspace = true
+afdec-avm2.workspace = true
+afdec-vg.workspace = true
+blake3.workspace = true
+rayon.workspace = true
+rustc-hash.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+smallvec.workspace = true
+thiserror.workspace = true

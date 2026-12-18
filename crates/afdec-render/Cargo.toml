@@ -1,0 +1,23 @@
+[package]
+name = "afdec-render"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+afdec-core.workspace = true
+afdec-swf.workspace = true
+afdec-vg.workspace = true
+afdec-graph.workspace = true
+tiny-skia.workspace = true
+ttf-parser.workspace = true
+ab_glyph.workspace = true
+blake3.workspace = true
+png.workspace = true
+jpeg-decoder.workspace = true
+rustc-hash.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+smallvec.workspace = true
+thiserror.workspace = true

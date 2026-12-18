@@ -1,0 +1,18 @@
+[package]
+name = "afdec"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description.workspace = true
+
+[[bin]]
+name = "afdec"
+path = "src/main.rs"
+
+[dependencies]
+afdec-daemon.workspace = true
+afdec-engine.workspace = true
+afdec-proto.workspace = true
+afdec-studio.workspace = true
