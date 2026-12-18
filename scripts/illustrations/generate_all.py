@@ -1026,7 +1026,7 @@ def write_flashaimaster_card_html(path: Path):
     """Restrained Swiss Editorial Callout Card (zero radial glow, zero gradient pill button)."""
     arrow_up_right = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>'
     html = f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head><meta charset="utf-8">
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
@@ -1047,17 +1047,17 @@ def write_flashaimaster_card_html(path: Path):
   }}
   .left {{ display: flex; flex-direction: column; gap: 9px; max-width: 840px; }}
   .eyebrow {{
-    font-family: "SF Mono", Menlo, monospace; font-size: 11px; font-weight: 600;
-    color: #D13415; letter-spacing: 0.08em; text-transform: uppercase;
+    font-family: "SF Mono", Menlo, "PingFang SC", sans-serif; font-size: 11px; font-weight: 600;
+    color: #D13415; letter-spacing: 0.06em;
   }}
-  h2 {{ font-size: 25px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; color: #1C1B18; }}
-  .desc {{ font-size: 13.8px; color: #5C5B55; line-height: 1.55; }}
+  h2 {{ font-size: 25px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: #1C1B18; }}
+  .desc {{ font-size: 13.8px; color: #5C5B55; line-height: 1.6; }}
   .desc code {{
     font-family: "SF Mono", Menlo, monospace; font-size: 12.5px; color: #1C1B18;
     background: #F1F0EC; border: 1px solid #E3E1DB; padding: 0 5px; border-radius: 3px;
   }}
   .specs {{
-    font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #78766E;
+    font-family: "SF Mono", Menlo, "PingFang SC", sans-serif; font-size: 11.5px; color: #78766E;
     margin-top: 3px; letter-spacing: 0.01em;
   }}
   .right {{
@@ -1074,13 +1074,13 @@ def write_flashaimaster_card_html(path: Path):
 <body>
   <div class="card">
     <div class="left">
-      <div class="eyebrow">Official Flagship Desktop App · Built by the Author of Afdec</div>
-      <h2>FlashAIMaster — Drag, Play &amp; Mod Classic Flash Games</h2>
-      <p class="desc">Skip manual MCP/CLI wiring. Drop any classic <code>.swf</code> game into a turnkey desktop workbench with live in-app gameplay, instant visual playtesting, and natural-language AI modding.</p>
-      <div class="specs">Zero CLI / MCP Setup  ·  Live In-App Flash Playback  ·  Natural-Language Modding  ·  macOS &amp; Windows</div>
+      <div class="eyebrow">AFDEC 作者打造的官方旗舰桌面端 · 开箱即用</div>
+      <h2>FlashAIMaster — 拖入、游玩并魔改经典 Flash 游戏</h2>
+      <p class="desc">免去手动配置 MCP 与 CLI。拖入任意经典 <code>.swf</code> 游戏即可在原生桌面工作台内实时游玩、即时试玩验证，并用自然语言让 AI 修改玩法、数值与界面。</p>
+      <div class="specs">零 CLI / MCP 配置  ·  内置原生 Flash 实时游玩  ·  自然语言 AI 魔改  ·  macOS &amp; Windows</div>
     </div>
     <div class="right">
-      <div class="cta"><span>Try FlashAIMaster</span>{arrow_up_right}</div>
+      <div class="cta"><span>体验 FlashAIMaster</span>{arrow_up_right}</div>
       <div class="url">xcil.cc/flashaimaster</div>
     </div>
   </div>
