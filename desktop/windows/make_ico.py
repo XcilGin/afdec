@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Zero-dependency pure-Python generator for multi-resolution Windows AppIcon.ico
-matching Afdec Studio's obsidian squircle + warm amber lightning emblem."""
+matching Afdec Studio's architectural Sand paper squircle + Swiss Vermilion 'A' vector monogram."""
 
 import math
 import struct
@@ -8,17 +8,15 @@ import sys
 import zlib
 
 
-def point_in_poly(x, y, poly):
-    inside = False
-    n = len(poly)
-    j = n - 1
-    for i in range(n):
-        xi, yi = poly[i]
-        xj, yj = poly[j]
-        if ((yi > y) != (yj > y)) and (x < (xj - xi) * (y - yi) / (yj - yi + 1e-12) + xi):
-            inside = not inside
-        j = i
-    return inside
+def dist_to_segment(px, py, ax, ay, bx, by):
+    abx, aby = bx - ax, by - ay
+    apx, apy = px - ax, py - ay
+    denom = abx * abx + aby * aby
+    if denom <= 1e-12:
+        return math.hypot(apx, apy)
+    t = max(0.0, min(1.0, (apx * abx + apy * aby) / denom))
+    cx, cy = ax + abx * t, ay + aby * t
+    return math.hypot(px - cx, py - cy)
 
 
 def rounded_rect_sdf(x, y, cx, cy, hw, hh, r):
@@ -38,26 +36,23 @@ def clamp8(v):
 
 
 def render_png(size):
-    # Emblem polygon in normalized top-left coordinates (0..1)
-    bolt = [
-        (0.55, 0.20),
-        (0.29, 0.53),
-        (0.48, 0.53),
-        (0.43, 0.80),
-        (0.71, 0.46),
-        (0.52, 0.46),
-    ]
     ss = 2 if size >= 128 else 4
     inv_ss2 = 1.0 / (ss * ss)
     rows = bytearray()
 
-    inset = 0.075
+    inset = 0.08
     half = 0.5 - inset
     radius = (1.0 - 2.0 * inset) * 0.225
-    rim_w = max(0.014, 1.2 / size)
+    rim_w = max(0.016, 1.4 / size)
+
+    # Geometry in top-down normalized coordinates (0..1)
+    # Apex at (0.500, 0.255), legs to (0.285, 0.745) and (0.715, 0.745), crossbar at y=0.585
+    leg_hw = 0.044
+    bar_hw = 0.037
+    node_half = 0.0575
 
     for py in range(size):
-        rows.append(0)  # PNG filter type 0 (None)
+        rows.append(0)
         for px in range(size):
             r_acc = g_acc = b_acc = a_acc = 0.0
             for sy in range(ss):
@@ -67,33 +62,39 @@ def render_png(size):
                     d = rounded_rect_sdf(nx, ny, 0.5, 0.5, half, half, radius)
                     if d > 0.0:
                         continue
-                    # Obsidian diagonal gradient background
-                    t = max(0.0, min(1.0, (nx + ny) * 0.5))
-                    r = 28.0 * (1.0 - t) + 11.5 * t
-                    g = 36.0 * (1.0 - t) + 14.0 * t
-                    b = 54.0 * (1.0 - t) + 21.0 * t
 
-                    # Warm amber radial glow behind bolt
-                    dist = math.hypot(nx - 0.5, ny - 0.48)
-                    if dist < 0.38:
-                        gl = (1.0 - dist / 0.38) ** 1.6 * 0.28
-                        r = r * (1.0 - gl) + 245.0 * gl
-                        g = g * (1.0 - gl) + 158.0 * gl
-                        b = b * (1.0 - gl) + 11.0 * gl
+                    # Subtle top-to-bottom warm Sand paper gradient
+                    t = max(0.0, min(1.0, (ny - inset) / (1.0 - 2.0 * inset)))
+                    r = 253.0 * (1.0 - t) + 238.0 * t
+                    g = 253.0 * (1.0 - t) + 237.0 * t
+                    b = 252.0 * (1.0 - t) + 232.0 * t
 
-                    # Rim highlight
+                    # Hairline rim border
                     if d > -rim_w:
-                        rim = 0.16
-                        r = r * (1.0 - rim) + 255.0 * rim
-                        g = g * (1.0 - rim) + 255.0 * rim
-                        b = b * (1.0 - rim) + 255.0 * rim
+                        r, g, b = 207.0, 204.0, 196.0
 
-                    # Bolt foreground
-                    if point_in_poly(nx, ny, bolt):
-                        bt = max(0.0, min(1.0, (ny - 0.20) / 0.60))
-                        r = 253.0 * (1.0 - bt) + 237.0 * bt
-                        g = 200.0 * (1.0 - bt) + 107.0 * bt
-                        b = 56.0 * (1.0 - bt) + 15.0 * bt
+                    # Subtle registration ticks at top-left & bottom-right
+                    d_tick = min(
+                        dist_to_segment(nx, ny, 0.19, 0.19, 0.255, 0.19),
+                        dist_to_segment(nx, ny, 0.19, 0.19, 0.19, 0.255),
+                        dist_to_segment(nx, ny, 0.745, 0.81, 0.81, 0.81),
+                        dist_to_segment(nx, ny, 0.81, 0.745, 0.81, 0.81),
+                    )
+                    if d_tick < 0.009:
+                        r, g, b = 199.0, 196.0, 189.0
+
+                    # Vermilion 'A' legs & crossbar (#D13415 -> 209, 52, 21)
+                    d_legs = min(
+                        dist_to_segment(nx, ny, 0.285, 0.745, 0.500, 0.255),
+                        dist_to_segment(nx, ny, 0.500, 0.255, 0.715, 0.745),
+                    )
+                    d_bar = dist_to_segment(nx, ny, 0.375, 0.585, 0.625, 0.585)
+                    if d_legs <= leg_hw or d_bar <= bar_hw:
+                        r, g, b = 209.0, 52.0, 21.0
+
+                    # Charcoal vector anchor square at apex (#1C1B18 -> 28, 27, 24)
+                    if abs(nx - 0.500) <= node_half and abs(ny - 0.255) <= node_half:
+                        r, g, b = 28.0, 27.0, 24.0
 
                     r_acc += r
                     g_acc += g
@@ -104,7 +105,6 @@ def render_png(size):
             if a <= 0.0:
                 rows.extend((0, 0, 0, 0))
             else:
-                # Un-premultiply RGB by sample coverage
                 cov = a_acc / 255.0
                 rows.append(clamp8(r_acc / cov))
                 rows.append(clamp8(g_acc / cov))
@@ -179,19 +179,19 @@ def _ver_node(key, value_bytes, is_text, children=b""):
 def _build_version_info():
     fixed = struct.pack(
         "<13I",
-        0xFEEF04BD,  # dwSignature
-        0x00010000,  # dwStrucVersion
-        0x00000001,  # dwFileVersionMS (0.1)
-        0x00000000,  # dwFileVersionLS (0.0)
-        0x00000001,  # dwProductVersionMS (0.1)
-        0x00000000,  # dwProductVersionLS (0.0)
-        0x0000003F,  # dwFileFlagsMask
-        0x00000000,  # dwFileFlags
-        0x00040004,  # dwFileOS (VOS_NT_WINDOWS32)
-        0x00000001,  # dwFileType (VFT_APP)
-        0x00000000,  # dwFileSubtype
-        0x00000000,  # dwFileDateMS
-        0x00000000,  # dwFileDateLS
+        0xFEEF04BD,
+        0x00010000,
+        0x00000001,
+        0x00000000,
+        0x00000001,
+        0x00000000,
+        0x0000003F,
+        0x00000000,
+        0x00040004,
+        0x00000001,
+        0x00000000,
+        0x00000000,
+        0x00000000,
     )
     kv = [
         ("CompanyName", "Afdec"),
@@ -213,21 +213,16 @@ def _build_version_info():
 
 
 def write_res(res_path, pngs, manifest_path):
-    # Mandatory 32-byte empty header record for 32-bit Windows .res format
     out = bytearray(
         struct.pack("<IIHHHHIHHII", 0, 32, 0xFFFF, 0, 0xFFFF, 0, 0, 0, 0, 0, 0)
     )
-    # RT_ICON (3) entries: IDs 1..N
     grp = bytearray(struct.pack("<HHH", 0, 1, len(pngs)))
     for idx, (s, data) in enumerate(pngs, start=1):
         out.extend(_res_record(3, idx, data))
         dim = 0 if s >= 256 else s
         grp.extend(struct.pack("<BBBBHHIH", dim, dim, 0, 0, 1, 32, len(data), idx))
-    # RT_GROUP_ICON (14): ID 1
     out.extend(_res_record(14, 1, bytes(grp)))
-    # RT_VERSION (16): ID 1
     out.extend(_res_record(16, 1, _build_version_info()))
-    # RT_MANIFEST (24): ID 1
     if manifest_path:
         with open(manifest_path, "rb") as mf:
             out.extend(_res_record(24, 1, mf.read()))

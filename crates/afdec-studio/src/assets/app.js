@@ -105,6 +105,19 @@
 
   const $ = (id) => document.getElementById(id);
 
+  function icon(name, cls = 'ic') {
+    return `<svg class="${cls}" aria-hidden="true"><use href="#ic-${name}"></use></svg>`;
+  }
+
+  function applyTheme(theme) {
+    const next = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('afdec_theme', next); } catch {}
+    const useEl = $('themeIconUse')?.querySelector('use');
+    if (useEl) useEl.setAttribute('href', next === 'dark' ? '#ic-sun' : '#ic-moon');
+  }
+  window.afdecSetTheme = applyTheme;
+
   // ==================== HTTP Helpers ====================
 
   async function api(method, path, body) {
@@ -240,11 +253,11 @@
     const statusPill = $('cliConnectStatusPill');
     if (statusPill) {
       if (state.externalCliLastTool) {
-        statusPill.className = 'pill pill-green';
-        statusPill.textContent = `✓ 已联动外部 CLI · 最近调用 ${state.externalCliLastTool}`;
+        statusPill.className = 'tag tag-ok';
+        statusPill.textContent = `已联动 · 最近 ${state.externalCliLastTool}`;
       } else {
-        statusPill.className = 'pill pill-cyan';
-        statusPill.textContent = '等待你的 CLI 接入…';
+        statusPill.className = 'tag tag-info';
+        statusPill.textContent = '等待 CLI 接入';
       }
     }
   }
@@ -338,9 +351,11 @@
         state.activeSessionId = state.sessions[0].id;
       }
 
-      $('appVersion').textContent = `v${state.version} · SWF Engine`;
+      $('appVersion').textContent = `v${state.version}`;
       const port = state.mcpUrl.match(/:(\d+)\//)?.[1] || '';
-      $('mcpPortLabel').textContent = port ? `MCP :${port}` : 'MCP Live';
+      const mcpShort = port ? `MCP :${port}` : 'MCP Live';
+      $('mcpPortLabel').textContent = mcpShort;
+      if ($('statusMcpLabel')) $('statusMcpLabel').textContent = mcpShort;
       $('infoMcpUrl').textContent = state.mcpUrl;
       $('infoAfdecBin').textContent = state.afdecBin;
 
@@ -434,12 +449,18 @@
     const cliLbl = $('cliLinkBtnLabel');
     if (state.externalCliLastTool) {
       cliBtn.classList.add('connected');
-      cliDot.className = 'dot dot-live';
-      cliLbl.textContent = '⌘ CLI 已联动';
+      cliDot.className = 'status-dot dot-live';
+      cliLbl.textContent = 'CLI 已联动';
     } else {
       cliBtn.classList.remove('connected');
-      cliDot.className = 'dot dot-cyan';
-      cliLbl.textContent = '⌘ 链接自己的 CLI';
+      cliDot.className = 'status-dot dot-muted';
+      cliLbl.textContent = '链接 CLI';
+    }
+
+    const sbEng = $('statusEngineText');
+    if (sbEng) {
+      const p = state.config.providers.find((x) => x.id === state.config.active_provider_id);
+      sbEng.textContent = p ? `${p.name} · ${p.model}` : '未配置 API 模型';
     }
 
     $('app').classList.toggle('inspector-collapsed', !state.inspectorOpen);
@@ -485,18 +506,18 @@
         <div class="ws-card-top">
           <span class="ws-name" title="${escapeHtml(ws.root_path || title)}">${escapeHtml(title)}</span>
           <div class="ws-badges">
-            <span class="pill pill-amber">${escapeHtml(vm)}</span>
-            <span class="pill">r${ws.head_revision}</span>
+            <span class="tag tag-brand">${escapeHtml(vm)}</span>
+            <span class="tag">r${ws.head_revision}</span>
           </div>
         </div>
         <div class="ws-meta">
-          ${ov.movie_count || 0} 影片 · ${ov.total_symbols || 0} 符号 · ${(ov.total_as3_classes || 0) + (ov.total_as2_units || 0)} 代码单元
+          ${ov.movie_count || 0} 影片 · ${ov.total_symbols || 0} 符号 · ${(ov.total_as3_classes || 0) + (ov.total_as2_units || 0)} 单元
         </div>
         <div class="ws-actions">
-          <button class="btn btn-secondary" data-act="render">渲染</button>
-          <button class="btn btn-secondary" data-act="verify">校验</button>
-          <button class="btn btn-secondary" data-act="save">保存</button>
-          <button class="btn btn-ghost" data-act="close" title="关闭工作区">✕</button>
+          <button class="btn btn-outline" data-act="render">渲染</button>
+          <button class="btn btn-outline" data-act="verify">校验</button>
+          <button class="btn btn-outline" data-act="save">保存</button>
+          <button class="btn btn-ghost ws-close-btn" data-act="close" title="关闭工作区">${icon('x', 'ic ic-xs')}</button>
         </div>
       `;
       card.addEventListener('click', (e) => {
@@ -556,7 +577,7 @@
       const row = document.createElement('div');
       row.className = 'unit-item';
       row.innerHTML = `
-        <span class="unit-name" title="${escapeHtml(uri)}">${escapeHtml(label)}</span>
+        <span class="unit-left">${icon('file-code', 'ic')}<span class="unit-name" title="${escapeHtml(uri)}">${escapeHtml(label)}</span></span>
         <button class="unit-mention" title="插入 URI 到输入框">@</button>
       `;
       row.addEventListener('click', (e) => {
@@ -579,7 +600,7 @@
       item.className = `session-item ${s.id === state.activeSessionId ? 'active' : ''}`;
       item.innerHTML = `
         <span class="session-title">${escapeHtml(s.title || '新对话')}</span>
-        <button class="session-del" title="删除会话">✕</button>
+        <button class="session-del" title="删除会话">${icon('x', 'ic ic-xs')}</button>
       `;
       item.addEventListener('click', async (e) => {
         if (e.target.closest('.session-del')) {
@@ -629,13 +650,17 @@
 
     container.innerHTML = `
       <div class="welcome-hero">
-        <h1>Afdec Studio</h1>
-        <p>两种零门槛用法：填写自己的 API Key 直接对话，或复制提示词发给自己的 AI CLI 实时联动当前 SWF 工作区</p>
+        <div class="welcome-kicker">AFDEC STUDIO · PURE RUST SWF SEMANTIC ENGINE</div>
+        <h1>开始分析或编辑 Flash SWF</h1>
+        <p>配置个人 API Key 直接在窗口内调用 28 个引擎工具，或复制接入提示词将当前工作区实时共享给本地 AI CLI。</p>
       </div>
       <div class="onboard-grid">
         <div class="onboard-card">
-          <h3>🔑 填写自己的 API Key ${hasApi ? '<span class="pill pill-green">已配置</span>' : ''}</h3>
-          <p>支持 OpenAI、DeepSeek、Anthropic Claude、Google Gemini、OpenRouter、Ollama 及任意兼容接口，在当前窗口内直接对话驱动 Afdec 全部 28 个语义工具。</p>
+          <div class="onboard-card-head">
+            <h3>${icon('key-round', 'ic')} <span>配置个人 API Key</span></h3>
+            ${hasApi ? '<span class="tag tag-ok">已配置</span>' : '<span class="tag">BYOK</span>'}
+          </div>
+          <p>支持 OpenAI、DeepSeek、Anthropic Claude、Google Gemini、OpenRouter、Ollama 及任意兼容接口，内置流式工具闭环与渲染图回看。</p>
           <div class="onboard-chips">
             <button class="preset-chip onboard-preset" data-preset="openai">OpenAI</button>
             <button class="preset-chip onboard-preset" data-preset="deepseek">DeepSeek</button>
@@ -649,13 +674,16 @@
         </div>
 
         <div class="onboard-card">
-          <h3>⌘ 链接自己的 CLI ${state.externalCliLastTool ? '<span class="pill pill-green">已联动</span>' : '<span class="pill pill-cyan">免填配置</span>'}</h3>
-          <p>无需手动填写路径或参数，一键复制提示词直接发给你的 <strong>Claude Code / Codex / Gemini CLI / Cursor</strong>，它会自动挂载到本机实时共享 MCP 引擎。</p>
+          <div class="onboard-card-head">
+            <h3>${icon('terminal', 'ic')} <span>链接自己的 CLI</span></h3>
+            ${state.externalCliLastTool ? '<span class="tag tag-ok">已联动</span>' : '<span class="tag tag-info">免填配置</span>'}
+          </div>
+          <p>复制下方提示词直接发给 <strong>Claude Code / Codex / Gemini CLI / Cursor</strong>，自动接入共享实时 MCP 引擎，修改与渲染同步可见。</p>
           <div class="onboard-prompt-preview">${escapeHtml(previewPrompt)}</div>
           <div class="spacer"></div>
-          <div style="display:flex;gap:8px">
-            <button class="btn btn-primary btn-sm flex-1" id="btnOnboardCopyPrompt">📋 一键复制接入提示词</button>
-            <button class="btn btn-secondary btn-sm" id="btnOnboardCli">查看详情</button>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-primary btn-sm flex-1" id="btnOnboardCopyPrompt">${icon('copy', 'ic ic-xs')} <span>一键复制接入提示词</span></button>
+            <button class="btn btn-outline btn-sm" id="btnOnboardCli">详情</button>
           </div>
         </div>
       </div>
@@ -692,7 +720,7 @@
       if (m.status) {
         const st = document.createElement('div');
         st.className = 'status-line';
-        st.textContent = `● ${m.status}`;
+        st.innerHTML = `<span class="status-dot dot-info"></span><span>${escapeHtml(m.status)}</span>`;
         bubble.appendChild(st);
       }
 
@@ -709,17 +737,17 @@
         for (const step of m.tool_steps) {
           const det = document.createElement('details');
           det.className = 'tool-card';
-          const pillClass = step.running ? 'pill-cyan' : (step.ok ? 'pill-green' : 'pill-red');
+          const tagClass = step.running ? 'tag-info' : (step.ok ? 'tag-ok' : 'tag-err');
           const statusLabel = step.running ? '执行中…' : (step.ok ? `${step.duration_ms}ms` : '失败');
           det.innerHTML = `
             <summary>
-              <span class="tool-card-left"><span>⚙</span><strong>${escapeHtml(step.name)}</strong></span>
-              <span class="pill ${pillClass}">${escapeHtml(statusLabel)}</span>
+              <span class="tool-card-left">${icon('chevron-right', 'ic ic-xs tool-chev')}<strong>${escapeHtml(step.name)}</strong></span>
+              <span class="tag ${tagClass}">${escapeHtml(statusLabel)}</span>
             </summary>
             <div class="tool-card-body">
               <div class="text-muted">参数：</div>
               <pre>${escapeHtml(JSON.stringify(step.arguments ?? {}, null, 2))}</pre>
-              ${step.error ? `<div class="text-muted" style="color:var(--red)">错误：${escapeHtml(step.error)}</div>` : ''}
+              ${step.error ? `<div class="text-muted" style="color:var(--err)">错误：${escapeHtml(step.error)}</div>` : ''}
               ${step.result_preview ? `<div class="text-muted">返回摘要：</div><pre>${escapeHtml(step.result_preview)}</pre>` : ''}
             </div>
           `;
@@ -761,11 +789,16 @@
   function renderComposerMeta() {
     const ws = state.workspaces.find((w) => w.workspace_id === state.activeWorkspaceId);
     const wsPill = $('composerWsPill');
+    const sbWs = $('statusWsText');
     if (ws) {
-      const alias = ws.overview?.movies?.[0]?.alias || `#${ws.workspace_id}`;
+      const m = ws.overview?.movies?.[0];
+      const alias = m?.alias || `#${ws.workspace_id}`;
+      const vm = m ? String(m.vm || '').toUpperCase() : 'SWF';
       wsPill.textContent = `SWF: ${alias} (r${ws.head_revision})`;
+      if (sbWs) sbWs.textContent = `${alias} · ${vm} · r${ws.head_revision}`;
     } else {
       wsPill.textContent = '未打开 SWF';
+      if (sbWs) sbWs.textContent = '无打开工作区';
     }
 
     const hint = $('composerModeHint');
@@ -820,11 +853,11 @@
       const div = document.createElement('div');
       div.className = 'activity-item';
       const srcPill = item.source === 'mcp_client'
-        ? '<span class="pill pill-cyan">外部 CLI</span>'
-        : '<span class="pill">Studio</span>';
+        ? '<span class="tag tag-info">CLI</span>'
+        : '<span class="tag">Studio</span>';
       const okPill = item.ok
-        ? `<span class="pill pill-green">${item.duration_ms}ms</span>`
-        : '<span class="pill pill-red">ERR</span>';
+        ? `<span class="tag tag-ok">${item.duration_ms}ms</span>`
+        : '<span class="tag tag-err">ERR</span>';
       div.innerHTML = `
         <div class="activity-top">
           <span class="mono" style="font-weight:600">${escapeHtml(item.tool)}</span>
@@ -966,7 +999,7 @@
       const r = res.result || {};
       showPreviewImage(b64, `${r.width_px || '?'}×${r.height_px || '?'} px · ${r.child_boxes?.length ?? 0} 组件 · ${res.duration_ms}ms`);
     } catch (e) {
-      $('previewCanvasWrap').innerHTML = `<div class="preview-placeholder" style="color:var(--red)">渲染失败：${escapeHtml(e.message)}</div>`;
+      $('previewCanvasWrap').innerHTML = `<div class="preview-placeholder" style="color:var(--err)">渲染失败：${escapeHtml(e.message)}</div>`;
     }
   }
 
@@ -1308,7 +1341,7 @@
         item.innerHTML = `
           <div class="profile-item-title">
             <span>${escapeHtml(p.name)}</span>
-            ${isActive ? '<span class="pill pill-green">当前</span>' : ''}
+            ${isActive ? '<span class="tag tag-ok">当前</span>' : ''}
           </div>
           <div class="profile-item-sub">${escapeHtml(p.model)}</div>
           <div class="profile-item-sub">${escapeHtml(p.api_key_masked || '(无 Key / 本地)')}</div>
@@ -1410,11 +1443,11 @@
       const res = await api('POST', '/api/providers/test', draft);
       banner.className = `test-banner ${res.ok ? 'ok' : 'err'}`;
       banner.textContent = res.ok
-        ? `✓ ${res.message}${res.preview ? ` — 回复：${res.preview}` : ''}`
-        : `✕ ${res.message}`;
+        ? `OK · ${res.message}${res.preview ? ` — ${res.preview}` : ''}`
+        : `ERR · ${res.message}`;
     } catch (e) {
       banner.className = 'test-banner err';
-      banner.textContent = `✕ ${e.message}`;
+      banner.textContent = `ERR · ${e.message}`;
     }
   }
 
@@ -1479,6 +1512,12 @@
   }
 
   function wireEvents() {
+    applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
+    $('btnToggleTheme')?.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+    $('statusMcpBtn')?.addEventListener('click', () => openHub('cli'));
     $('mcpCopyPill').addEventListener('click', () => openHub('cli'));
     $('btnCopyMcpUrl').addEventListener('click', () => copyText(state.mcpUrl, `已复制共享 MCP 地址：${state.mcpUrl}`));
 

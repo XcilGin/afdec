@@ -26,8 +26,8 @@ final class SnapDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate 
             backing: .buffered,
             defer: false
         )
-        window.appearance = NSAppearance(named: .darkAqua)
-        window.backgroundColor = NSColor(calibratedRed: 0.043, green: 0.051, blue: 0.071, alpha: 1.0)
+        window.appearance = NSAppearance(named: .aqua)
+        window.backgroundColor = NSColor(calibratedRed: 0.973, green: 0.969, blue: 0.957, alpha: 1.0)
         window.isOpaque = true
 
         let cfg = WKWebViewConfiguration()

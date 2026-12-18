@@ -182,8 +182,8 @@ final class AfdecAppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKN
         window.title = "Afdec Studio"
         window.minSize = NSSize(width: 960, height: 640)
         window.center()
-        window.appearance = NSAppearance(named: .darkAqua)
-        window.backgroundColor = NSColor(calibratedRed: 0.043, green: 0.051, blue: 0.071, alpha: 1.0)
+        window.appearance = NSAppearance(named: .aqua)
+        window.backgroundColor = NSColor(calibratedRed: 0.961, green: 0.957, blue: 0.941, alpha: 1.0)
         window.titlebarAppearsTransparent = true
 
         let config = WKWebViewConfiguration()

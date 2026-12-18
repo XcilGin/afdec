@@ -3,12 +3,12 @@
 </p>
 
 <p align="center">
-  <a href="https://xcil.cc/flashaimaster"><img src="https://img.shields.io/badge/Flagship%20App-FlashAIMaster%20%E2%86%97-f59e0b?style=flat-square" alt="FlashAIMaster" /></a>
-  <a href="https://github.com/XcilGin/afdec/releases/latest"><img src="https://img.shields.io/github/v/release/XcilGin/afdec?style=flat-square&color=38bdf8&label=Afdec%20Studio" alt="Release" /></a>
-  <img src="https://img.shields.io/badge/Rust-100%25%20Pure%20Safe-dea584?style=flat-square&logo=rust" alt="Pure Rust" />
-  <img src="https://img.shields.io/badge/VM-AVM2%20(AS3)%20%2B%20AVM1%20(AS1%2F2)-6366f1?style=flat-square" alt="Dual VM" />
-  <img src="https://img.shields.io/badge/Protocol-MCP%20%2B%20JSON--RPC%202.0-10b981?style=flat-square" alt="MCP + JSON-RPC" />
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-64748b?style=flat-square" alt="MIT License" /></a>
+  <a href="https://xcil.cc/flashaimaster"><img src="https://img.shields.io/badge/Flagship%20App-FlashAIMaster%20%E2%86%97-d13415?style=flat-square&labelColor=1c1b18" alt="FlashAIMaster" /></a>
+  <a href="https://github.com/XcilGin/afdec/releases/latest"><img src="https://img.shields.io/github/v/release/XcilGin/afdec?style=flat-square&color=1c1b18&label=Afdec%20Studio&labelColor=5c5b55" alt="Release" /></a>
+  <img src="https://img.shields.io/badge/Rust-Pure%20Safe-1c1b18?style=flat-square&labelColor=5c5b55" alt="Pure Rust" />
+  <img src="https://img.shields.io/badge/VM-AVM2%20%2B%20AVM1-1c1b18?style=flat-square&labelColor=5c5b55" alt="Dual VM" />
+  <img src="https://img.shields.io/badge/Protocol-MCP%20%2B%20JSON--RPC-1d7a5f?style=flat-square&labelColor=1c1b18" alt="MCP + JSON-RPC" />
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-5c5b55?style=flat-square&labelColor=1c1b18" alt="MIT License" /></a>
 </p>
 
 # Afdec — AI-Native Flash/SWF Decompiler, Semantic Engine & Studio Workbench

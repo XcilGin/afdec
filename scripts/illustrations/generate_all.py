@@ -1,22 +1,26 @@
 #!/usr/bin/env python3
 """Code-driven generator for Afdec README & documentation illustrations.
 
-Produces 6 publication-grade 2x Retina PNG visuals inside `docs/assets/`:
-  1. hero-banner.png          - Afdec dark-obsidian vector studio Hero Banner
-  2. studio-workbench.png     - Real live Afdec Studio UI (demo SWF + AI chat + live debug_overlay preview)
-  3. studio-api-key.png       - Real live Connection Hub: BYOK API Key presets & live test
-  4. studio-cli-bridge.png    - Real live Connection Hub: Zero-form CLI Prompt Copy & Shared MCP
-  5. render-and-diff.png      - Real `afdec` tiny-skia headless render, debug_overlay & visual.diff showcase
-  6. architecture-overview.png - High-craft system architecture & dual-mode client flow diagram
+Grounded in our fetched external design templates (Radix Sand, shadcn/Basecoat Mira,
+Zed Editor, Typst editorial specimen plates, and Lucide 1.5px stroke iconography).
+
+Produces 7 cohesive 2x Retina PNG visuals inside `docs/assets/`:
+  1. hero-banner.png           - Swiss architectural datasheet Hero Banner + real SWF overlay specimen
+  2. studio-workbench.png      - Real live Afdec Studio UI (Studio Paper light theme + debug_overlay preview)
+  3. studio-api-key.png        - Real live Connection Hub: BYOK API Key presets & connectivity check
+  4. studio-cli-bridge.png     - Real live Connection Hub: Zero-form CLI Prompt Copy & Shared MCP
+  5. render-and-diff.png       - Real `afdec` tiny-skia headless render, debug_overlay & visual.diff plate
+  6. architecture-overview.png - Clean orthogonal vector block diagram of the 5-layer stack
+  7. flashaimaster-card.png    - Restrained editorial callout card for FlashAIMaster
 """
 
+import base64
 import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
-import time
 import urllib.request
 from pathlib import Path
 
@@ -193,7 +197,7 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
     )["result"]
 
     # Place all symbols onto Stage -> produces clean baseline revision
-    stage_res = tool_call(
+    tool_call(
         base_url,
         token,
         "scene_mutate_symbol",
@@ -214,7 +218,7 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
                 ]
             },
         },
-    )["result"]
+    )
 
     # Add realistic AS3 class with MAX_SLOTS = 30
     hud_read = tool_call(
@@ -265,7 +269,7 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
         },
     )
 
-    # Now perform surgical upgrade (r1 -> r2): expand MAX_SLOTS 30 -> 60, update UI & badge!
+    # Perform surgical upgrade (r1 -> r2): expand MAX_SLOTS 30 -> 60, update UI & badge
     as3_v2 = as3_v1.replace("MAX_SLOTS:int = 30;", "MAX_SLOTS:int = 60;")
     tool_call(
         base_url,
@@ -279,7 +283,6 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
         },
     )
 
-    # Upgrade slots grid (highlight newly unlocked row in emerald + upgraded gold badge)
     slots_v2_parts = []
     for row in range(2):
         for col in range(4):
@@ -381,7 +384,6 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
     )["result"]
     rev_after = last_edit["revision_id"]
 
-    # Verify workspace passes avmplus + topology static checks
     verify_res = tool_call(
         base_url,
         token,
@@ -390,7 +392,6 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
     )["result"]
     assert verify_res.get("ok"), f"demo SWF failed verify: {verify_res}"
 
-    # Render AFTER with real debug_overlay
     render_overlay = tool_call(
         base_url,
         token,
@@ -407,7 +408,6 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
         },
     )
 
-    # Render real component + pixel visual.diff (rev_before -> rev_after)
     vdiff = tool_call(
         base_url,
         token,
@@ -434,7 +434,16 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
     }
 
 
+AFDEC_MARK_SVG = """<svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+  <path d="M5.5 19.5L12 4.5L18.5 19.5" stroke="#D13415" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M8.4 14.5H15.6" stroke="#D13415" stroke-width="2.2" stroke-linecap="square"/>
+  <rect x="10.25" y="2.75" width="3.5" height="3.5" fill="#1C1B18"/>
+</svg>"""
+
+
 def write_hero_html(path: Path, overlay_b64: str):
+    """Swiss Technical Datasheet Hero Banner (inspired by Typst + Vercel Geist + Radix Sand).
+    Flat architectural grid, zero neon glow, zero 3D skew, zero pill soup."""
     html = f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head><meta charset="utf-8">
@@ -442,117 +451,172 @@ def write_hero_html(path: Path, overlay_b64: str):
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   html, body {{
     width: 1200px; height: 420px; overflow: hidden;
-    background: #090C12;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
-    color: #F3F4F6;
+    background: #F8F7F4;
+    color: #1C1B18;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "PingFang SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
   }}
-  .canvas {{
-    position: relative; width: 1200px; height: 420px;
-    background:
-      radial-gradient(620px 360px at 82% 45%, rgba(245, 158, 11, 0.16), transparent 70%),
-      radial-gradient(480px 300px at 15% 20%, rgba(56, 189, 248, 0.11), transparent 70%),
-      linear-gradient(135deg, #0B0F18 0%, #090C12 60%, #101521 100%);
-    padding: 44px 52px;
-    display: flex; align-items: center; justify-content: space-between; gap: 40px;
+  .sheet {{
+    width: 1200px; height: 420px;
+    border: 1px solid #DFDDD6;
+    background: #F8F7F4;
+    display: flex; flex-direction: column;
+  }}
+  .meta-bar {{
+    height: 40px; flex-shrink: 0;
+    border-bottom: 1px solid #E3E1DB;
+    background: #FDFDFC;
+    padding: 0 32px;
+    display: flex; align-items: center; justify-content: space-between;
+  }}
+  .brand-lock {{
+    display: flex; align-items: center; gap: 9px;
+    font-family: "SF Mono", Menlo, monospace; font-size: 12px; font-weight: 600;
+    letter-spacing: 0.04em; color: #1C1B18;
+  }}
+  .brand-lock .ver {{ color: #84827A; font-weight: 500; }}
+  .spec-line {{
+    font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #6E6C65;
+    letter-spacing: 0.04em;
+  }}
+  .spec-line b {{ color: #1C1B18; font-weight: 600; }}
+
+  .body {{
+    height: 378px;
     overflow: hidden;
+    display: grid; grid-template-columns: 1.12fr 0.88fr;
   }}
-  .grid-bg {{
-    position: absolute; inset: 0; opacity: 0.22;
-    background-image:
-      linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
-    background-size: 36px 36px;
-    mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
-  }}
-  .left {{ position: relative; z-index: 2; max-width: 650px; display: flex; flex-direction: column; gap: 16px; }}
-  .brand-row {{ display: flex; align-items: center; gap: 14px; }}
-  .logo {{
-    width: 48px; height: 48px; border-radius: 13px;
-    background: linear-gradient(135deg, #FBBF24 0%, #EA580C 100%);
-    display: grid; place-items: center;
-    box-shadow: 0 8px 28px rgba(245, 158, 11, 0.35);
+  .left {{
+    height: 378px;
+    padding: 30px 36px 26px 32px;
+    border-right: 1px solid #E3E1DB;
+    display: flex; flex-direction: column; justify-content: space-between;
+    background: #FDFDFC;
   }}
   .kicker {{
-    font-family: "SF Mono", Menlo, monospace; font-size: 12px; letter-spacing: 0.12em;
-    color: #FBBF24; text-transform: uppercase; font-weight: 600;
+    font-family: "SF Mono", Menlo, monospace; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase; color: #D13415;
+    margin-bottom: 10px;
   }}
-  h1 {{ font-size: 46px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; }}
-  h1 span {{ color: #F59E0B; }}
-  .sub {{ font-size: 16.5px; color: #9CA3AF; line-height: 1.55; max-width: 610px; }}
-  .pills {{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }}
-  .pill {{
-    padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    font-family: "SF Mono", Menlo, monospace;
-    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.11); color: #E5E7EB;
+  h1 {{
+    font-size: 44px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.06;
+    color: #1C1B18; margin-bottom: 14px;
   }}
-  .pill.amber {{ background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.38); color: #FCD34D; }}
-  .pill.cyan {{ background: rgba(56,189,248,0.13); border-color: rgba(56,189,248,0.35); color: #7DD3FC; }}
-  .pill.green {{ background: rgba(16,185,129,0.13); border-color: rgba(16,185,129,0.35); color: #6EE7B7; }}
+  h1 span {{ color: #84827A; font-weight: 450; }}
+  .sub {{
+    font-size: 14.5px; color: #54534E; line-height: 1.62; max-width: 560px;
+  }}
+  .stats {{
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+    border-top: 1px solid #E3E1DB; padding-top: 16px;
+  }}
+  .stat-val {{
+    font-family: "SF Mono", Menlo, monospace; font-size: 18px; font-weight: 650;
+    color: #1C1B18; letter-spacing: -0.02em;
+  }}
+  .stat-lbl {{
+    font-size: 11.5px; color: #75736C; margin-top: 2px;
+  }}
 
   .right {{
-    position: relative; z-index: 2; width: 430px; flex-shrink: 0;
-    background: #121722; border: 1px solid rgba(255,255,255,0.13);
-    border-radius: 16px; padding: 12px;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(245,158,11,0.12);
-    transform: perspective(1000px) rotateY(-4deg) rotateX(1.5deg);
+    height: 378px;
+    overflow: hidden;
+    background: #F1F0EC;
+    padding: 16px 24px 14px;
+    display: flex; flex-direction: column; gap: 8px;
   }}
-  .win-bar {{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding: 0 4px; }}
-  .dots {{ display: flex; gap: 6px; }}
-  .dots i {{ width: 9px; height: 9px; border-radius: 50%; display: block; }}
-  .win-title {{ font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #9CA3AF; }}
-  .preview-frame {{
-    border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08);
-    background: #0B1120;
+  .spec-hdr {{
+    display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    font-family: "SF Mono", Menlo, monospace; font-size: 10.5px; color: #6E6C65;
   }}
-  .preview-frame img {{ width: 100%; display: block; }}
-  .mini-meta {{
-    display: flex; justify-content: space-between; margin-top: 9px; padding: 0 4px;
-    font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #9CA3AF;
+  .spec-pass {{ color: #1D7A5F; font-weight: 600; }}
+
+  .specimen {{
+    flex: 1; min-height: 0; overflow: hidden;
+    background: #FFFFFF;
+    border: 1px solid #DAD8D0;
+    border-radius: 7px;
+    display: flex; flex-direction: column;
+    box-shadow: 0 2px 10px rgba(28, 27, 24, 0.05);
   }}
-  .mini-meta b {{ color: #34D399; }}
+  .diff-strip {{
+    flex-shrink: 0;
+    padding: 6px 10px;
+    background: #F7F6F2;
+    border-bottom: 1px solid #E3E1DB;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 10.5px; line-height: 1.45;
+  }}
+  .diff-del {{ color: #A82814; background: #FDECE9; padding: 0 4px; display: block; }}
+  .diff-add {{ color: #16654C; background: #E6F6ED; padding: 0 4px; display: block; margin-top: 1px; }}
+  .render-well {{
+    flex: 1; min-height: 0; overflow: hidden;
+    background: #0F172A;
+    padding: 8px 10px;
+    display: flex; align-items: center; justify-content: center;
+  }}
+  .render-well img {{
+    width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+    object-fit: contain; display: block;
+  }}
+  .spec-foot {{
+    flex-shrink: 0;
+    display: flex; justify-content: space-between;
+    font-family: "SF Mono", Menlo, monospace; font-size: 10.5px; color: #7C7A73;
+  }}
 </style></head>
 <body>
-  <div class="canvas">
-    <div class="grid-bg"></div>
-    <div class="left">
-      <div class="brand-row">
-        <div class="logo">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="#0B0D12">
-            <path d="M13 2L4.5 13.5H11L9.5 22L19.5 10.5H13L13 2Z"/>
-          </svg>
-        </div>
-        <div>
-          <div class="kicker">AI-Native Flash / SWF Semantic Engine</div>
-          <h1>Afdec <span>Studio</span></h1>
-        </div>
+  <div class="sheet">
+    <div class="meta-bar">
+      <div class="brand-lock">
+        {AFDEC_MARK_SVG}
+        <span>AFDEC</span>
+        <span class="ver">/ v0.1.0</span>
       </div>
-      <p class="sub">
-        100% 纯 Rust 构建的 AI 原生 SWF 反编译、双核编译（AVM2/AVM1）、无头视觉渲染与桌面工作台——填写自己的 API Key，或复制一段提示词直连本机 AI CLI，零门槛实时检视与修改 Flash 工程。
-      </p>
-      <div class="pills">
-        <span class="pill amber">100% Pure Rust · Zero JVM</span>
-        <span class="pill cyan">BYOK API Key + 1-Click CLI Prompt</span>
-        <span class="pill green">28 MCP / JSON-RPC Tools</span>
-        <span class="pill">AVM2 &amp; AVM1 Verifier</span>
-        <span class="pill">macOS &amp; Windows Native Apps</span>
-      </div>
+      <div class="spec-line"><b>PURE RUST</b> · #![forbid(unsafe_code)] · AVM2 &amp; AVM1 · MCP + JSON-RPC 2.0</div>
     </div>
-    <div class="right">
-      <div class="win-bar">
-        <div class="dots">
-          <i style="background:#EF4444"></i>
-          <i style="background:#F59E0B"></i>
-          <i style="background:#10B981"></i>
+    <div class="body">
+      <div class="left">
+        <div>
+          <div class="kicker">SWF Semantic Engine &amp; Desktop Workbench</div>
+          <h1>Afdec <span>Studio</span></h1>
+          <p class="sub">
+            100% 纯 Rust 构建的 Flash/SWF 零涟漪反编译引擎、双核编译器、无头矢量渲染器与桌面工作台。支持自带 API Key，或复制一段提示词直连本机 AI CLI 实时检视与编辑。
+          </p>
         </div>
-        <span class="win-title">afdec render --debug-overlay</span>
-        <span class="win-title" style="color:#34D399">● MCP LIVE</span>
+        <div class="stats">
+          <div>
+            <div class="stat-val">28</div>
+            <div class="stat-lbl">正交 MCP / JSON-RPC 工具</div>
+          </div>
+          <div>
+            <div class="stat-val">0 deps</div>
+            <div class="stat-lbl">无 JVM / Flex / GPU 运行时</div>
+          </div>
+          <div>
+            <div class="stat-val">AVM2 · 1</div>
+            <div class="stat-lbl">AS3 &amp; AS1/2 双射方言与校验</div>
+          </div>
+        </div>
       </div>
-      <div class="preview-frame">
-        <img src="data:image/png;base64,{overlay_b64}" />
-      </div>
-      <div class="mini-meta">
-        <span>swf://rpg_hud/stage · AVM2</span>
-        <span><b>✓ avmplus PASS</b> · 0 ripple</span>
+      <div class="right">
+        <div class="spec-hdr">
+          <span>SPECIMEN · swf://rpg_hud/stage</span>
+          <span class="spec-pass">avmplus PASS · 0 ripple</span>
+        </div>
+        <div class="specimen">
+          <div class="diff-strip">
+            <span class="diff-del">- public static const MAX_SLOTS:int = 30;</span>
+            <span class="diff-add">+ public static const MAX_SLOTS:int = 60;</span>
+          </div>
+          <div class="render-well">
+            <img src="data:image/png;base64,{overlay_b64}" />
+          </div>
+        </div>
+        <div class="spec-foot">
+          <span>afdec render --debug-overlay</span>
+          <span>tiny-skia CPU · RGBA8 PNG</span>
+        </div>
       </div>
     </div>
   </div>
@@ -561,6 +625,7 @@ def write_hero_html(path: Path, overlay_b64: str):
 
 
 def write_render_diff_html(path: Path, demo):
+    """Typst-inspired architectural specimen plate for real `tiny-skia` headless outputs."""
     dj = demo["diff_json"]
     pix_pct = dj.get("changed_ratio", 0.0) * 100.0
     text_cnt = len(dj.get("text_changes", []))
@@ -573,86 +638,106 @@ def write_render_diff_html(path: Path, demo):
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   html, body {{
     width: 1280px; height: 530px; overflow: hidden;
-    background: #0B0D12; color: #F3F4F6;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+    background: #F8F7F4; color: #1C1B18;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
   }}
   .wrap {{
-    width: 1280px; height: 530px; padding: 28px 34px;
-    display: flex; flex-direction: column; gap: 18px;
-    background: linear-gradient(180deg, #0D111A 0%, #090C12 100%);
+    width: 1280px; height: 530px; padding: 24px 30px;
+    border: 1px solid #DFDDD6;
+    background: #F8F7F4;
+    display: flex; flex-direction: column; gap: 16px;
   }}
-  .hdr {{ display: flex; align-items: flex-end; justify-content: space-between; }}
-  .hdr h2 {{ font-size: 23px; font-weight: 700; letter-spacing: -0.02em; }}
-  .hdr p {{ font-size: 13px; color: #9CA3AF; margin-top: 3px; }}
-  .metrics {{ display: flex; gap: 8px; }}
-  .badge {{
+  .hdr {{
+    display: flex; align-items: flex-end; justify-content: space-between;
+    padding-bottom: 14px; border-bottom: 1px solid #E3E1DB;
+  }}
+  .hdr h2 {{ font-size: 20px; font-weight: 650; letter-spacing: -0.025em; color: #1C1B18; }}
+  .hdr p {{ font-size: 12.5px; color: #63625C; margin-top: 3px; }}
+  .hdr code {{
     font-family: "SF Mono", Menlo, monospace; font-size: 11.5px;
-    padding: 5px 10px; border-radius: 8px;
-    background: #151B27; border: 1px solid rgba(255,255,255,0.1); color: #CBD5E1;
+    background: #EFEEE9; border: 1px solid #E1DFD8; padding: 0 5px; border-radius: 3px; color: #1C1B18;
   }}
-  .badge b {{ color: #FBBF24; }}
-  .badge.g b {{ color: #34D399; }}
-  .badge.c b {{ color: #38BDF8; }}
-  .grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; flex: 1; min-height: 0; }}
+  .metrics {{
+    display: flex; background: #FFFFFF; border: 1px solid #DAD8D0; border-radius: 6px; overflow: hidden;
+  }}
+  .mcell {{
+    padding: 6px 12px; font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #6E6C65;
+    border-right: 1px solid #E3E1DB;
+  }}
+  .mcell:last-child {{ border-right: none; }}
+  .mcell b {{ color: #1C1B18; font-weight: 650; margin-left: 4px; }}
+  .mcell.hi b {{ color: #D13415; }}
+  .mcell.ok b {{ color: #1D7A5F; }}
+
+  .grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; flex: 1; min-height: 0; }}
   .card {{
-    background: #131823; border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 14px; padding: 13px; display: flex; flex-direction: column; gap: 10px;
+    background: #FFFFFF; border: 1px solid #DFDDD6;
+    border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
   }}
-  .card.hi {{ border-color: rgba(245, 158, 11, 0.42); }}
-  .card-top {{ display: flex; align-items: center; justify-content: space-between; }}
-  .card-title {{ font-size: 14px; font-weight: 600; }}
+  .card-top {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; }}
+  .card-title {{
+    display: flex; align-items: baseline; gap: 7px;
+    font-size: 13.5px; font-weight: 600; color: #1C1B18;
+  }}
+  .idx {{ font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #84827A; font-weight: 600; }}
+  .idx.accent {{ color: #D13415; }}
   .tag {{
-    font-family: "SF Mono", Menlo, monospace; font-size: 11px;
-    padding: 2px 8px; border-radius: 999px;
-    background: rgba(255,255,255,0.06); color: #9CA3AF;
+    font-family: "SF Mono", Menlo, monospace; font-size: 10.5px;
+    padding: 2px 7px; border-radius: 4px;
+    background: #F4F3EE; border: 1px solid #E3E1DB; color: #5C5B55;
   }}
-  .tag.amber {{ background: rgba(245,158,11,0.15); color: #FCD34D; }}
-  .tag.green {{ background: rgba(16,185,129,0.15); color: #6EE7B7; }}
+  .tag.ok {{ background: #E8F6EE; border-color: #B3DEC7; color: #1D7A5F; }}
+
   .img-box {{
-    flex: 1; border-radius: 9px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08);
-    background: #0A0E17; display: flex; align-items: center; justify-content: center; padding: 6px;
+    flex: 1; min-height: 0; border-radius: 5px; overflow: hidden;
+    border: 1px solid #DAD8D0; background: #0F172A;
+    display: flex; align-items: center; justify-content: center; padding: 8px;
   }}
-  .img-box img {{ max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 4px; }}
-  .foot {{ font-size: 12px; color: #9CA3AF; line-height: 1.45; }}
-  .foot code {{ font-family: "SF Mono", Menlo, monospace; color: #E5E7EB; font-size: 11.5px; }}
+  .img-box img {{ max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; }}
+  .foot {{ font-size: 12px; color: #5C5B55; line-height: 1.5; }}
+  .foot code {{
+    font-family: "SF Mono", Menlo, monospace; color: #1C1B18; font-size: 11px;
+    background: #F4F3EE; padding: 0 4px; border-radius: 3px;
+  }}
 </style></head>
 <body>
   <div class="wrap">
     <div class="hdr">
       <div>
-        <h2>无头矢量渲染、多模态标注与组件级视觉差分（Real Afdec Engine Output）</h2>
-        <p>全程由纯 Rust <code>afdec-render</code> (<code>tiny-skia</code>) 无 GPU 确定性渲染生成，无需 Flash Player 或浏览器</p>
+        <h2>无头矢量渲染、多模态标注与组件级视觉差分</h2>
+        <p>由纯 Rust <code>afdec-render</code> (<code>tiny-skia</code>) 无 GPU 确定性光栅化输出，无需 Flash Player 或浏览器</p>
       </div>
       <div class="metrics">
-        <div class="badge c">Pixel Diff <b>{pix_pct:.1f}%</b></div>
-        <div class="badge">Text Changes <b>{text_cnt}</b></div>
-        <div class="badge g">Appearance <b>{app_cnt}</b> · Geom <b>{geom_cnt}</b></div>
+        <div class="mcell hi">PIXEL DIFF <b>{pix_pct:.1f}%</b></div>
+        <div class="mcell">TEXT <b>{text_cnt}</b></div>
+        <div class="mcell ok">APPEARANCE <b>{app_cnt}</b> · GEOM <b>{geom_cnt}</b></div>
       </div>
     </div>
     <div class="grid">
       <div class="card">
         <div class="card-top">
-          <span class="card-title">1. 基线无头光栅渲染</span>
+          <span class="card-title"><span class="idx">01</span> 基线无头光栅渲染</span>
           <span class="tag">r{demo['rev_before']} · Before</span>
         </div>
         <div class="img-box"><img src="data:image/png;base64,{demo['before_b64']}"/></div>
-        <div class="foot">由 <code>visual_write_vg</code> 合成的矢量 HUD 与动态文本，通过 <code>visual_render</code> 毫秒级输出 RGBA8 PNG。</div>
-      </div>
-      <div class="card hi">
-        <div class="card-top">
-          <span class="card-title">2. AI 多模态 Debug Overlay</span>
-          <span class="tag amber">r{demo['rev_after']} · --debug-overlay</span>
-        </div>
-        <div class="img-box"><img src="data:image/png;base64,{demo['overlay_b64']}"/></div>
-        <div class="foot">自动绘制子实例边框、实例名（<code>slot_grid</code> / <code>cap_txt</code>）与原点十字准星，直接喂给视觉大模型定位组件。</div>
+        <div class="foot">通过 <code>visual_write_vg</code> 合成矢量 HUD 与动态文本，由 <code>visual_render</code> 毫秒级输出 RGBA8 PNG。</div>
       </div>
       <div class="card">
         <div class="card-top">
-          <span class="card-title">3. 组件级 + 像素级视觉对比</span>
-          <span class="tag green">visual.diff · r{demo['rev_before']} → r{demo['rev_after']}</span>
+          <span class="card-title"><span class="idx accent">02</span> 多模态 Debug Overlay</span>
+          <span class="tag">r{demo['rev_after']} · --debug-overlay</span>
+        </div>
+        <div class="img-box"><img src="data:image/png;base64,{demo['overlay_b64']}"/></div>
+        <div class="foot">自动叠加子实例边框、实例名（<code>slot_grid</code> / <code>cap_txt</code>）与原点准星，便于视觉模型精确定位组件。</div>
+      </div>
+      <div class="card">
+        <div class="card-top">
+          <span class="card-title"><span class="idx">03</span> 组件级 + 像素级差分</span>
+          <span class="tag ok">r{demo['rev_before']} → r{demo['rev_after']}</span>
         </div>
         <div class="img-box"><img src="data:image/png;base64,{demo['diff_b64']}"/></div>
-        <div class="foot">自动高亮扩容后新解锁格子、文本变化与外观色差，同步输出结构化组件差异 JSON 供 AI 闭环验证。</div>
+        <div class="foot">高亮扩容后新解锁格子、文本与外观变化，并同步返回结构化组件差异 JSON 供闭环验证。</div>
       </div>
     </div>
   </div>
@@ -661,132 +746,159 @@ def write_render_diff_html(path: Path, demo):
 
 
 def write_architecture_html(path: Path):
-    html = """<!DOCTYPE html>
+    """Swiss Technical Block Architecture Diagram with crisp SVG orthogonal connectors & Lucide icons.
+    Zero neon borders, zero radial glow, zero emojis."""
+    ic_key = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1C1B18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="#1C1B18"/></svg>'
+    ic_term = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1C1B18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg>'
+    ic_layers = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1C1B18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg>'
+    arrow_svg = '<svg width="12" height="22" viewBox="0 0 12 22" fill="none"><line x1="6" y1="0" x2="6" y2="18" stroke="#9B9890" stroke-width="1.3"/><path d="M2.5 14.5L6 18.5L9.5 14.5" stroke="#9B9890" stroke-width="1.3" stroke-linecap="square"/></svg>'
+
+    html = f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head><meta charset="utf-8">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
+  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+  html, body {{
     width: 1280px; height: 680px; overflow: hidden;
-    background: #090C12; color: #F3F4F6;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
-  }
-  .wrap {
-    width: 1280px; height: 680px; padding: 28px 36px;
-    background:
-      radial-gradient(600px 300px at 50% 0%, rgba(56,189,248,0.09), transparent 70%),
-      radial-gradient(600px 300px at 50% 100%, rgba(245,158,11,0.09), transparent 70%),
-      #090C12;
-    display: flex; flex-direction: column; gap: 16px;
-  }
-  .top-title { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
-  .top-title h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
-  .top-title span { font-family: "SF Mono", Menlo, monospace; font-size: 11.5px; color: #6B7280; white-space: nowrap; }
+    background: #F8F7F4; color: #1C1B18;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }}
+  .wrap {{
+    width: 1280px; height: 680px; padding: 24px 32px;
+    border: 1px solid #DFDDD6;
+    background: #F8F7F4;
+    display: flex; flex-direction: column; gap: 0;
+  }}
+  .top-title {{
+    display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+    padding-bottom: 14px; margin-bottom: 14px;
+    border-bottom: 1px solid #E3E1DB;
+  }}
+  .top-title h2 {{ font-size: 19px; font-weight: 650; letter-spacing: -0.025em; color: #1C1B18; white-space: nowrap; }}
+  .top-title span {{ font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #78766E; white-space: nowrap; }}
 
-  .tier {
-    background: rgba(18, 23, 35, 0.88);
-    border: 1px solid rgba(255,255,255,0.09);
-    border-radius: 14px; padding: 14px 18px;
+  .tier {{
+    background: #FFFFFF;
+    border: 1px solid #DAD8D0;
+    border-radius: 8px;
+    padding: 13px 16px;
     display: flex; flex-direction: column; gap: 10px;
-  }
-  .tier.t-client { border-color: rgba(245, 158, 11, 0.32); }
-  .tier.t-proto  { border-color: rgba(56, 189, 248, 0.32); }
-  .tier.t-core   { border-color: rgba(16, 185, 129, 0.30); flex: 1; }
+  }}
+  .tier.recessed {{ background: #F2F1EC; }}
+  .tier.core {{ flex: 1; }}
 
-  .tier-head { display: flex; align-items: center; justify-content: space-between; }
-  .tier-label {
-    font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-    font-family: "SF Mono", Menlo, monospace;
-  }
-  .amber { color: #FBBF24; }
-  .cyan  { color: #38BDF8; }
-  .green { color: #34D399; }
-  .muted { font-size: 12px; color: #9CA3AF; }
+  .tier-head {{ display: flex; align-items: center; justify-content: space-between; }}
+  .tier-left {{ display: flex; align-items: center; gap: 8px; }}
+  .tier-idx {{
+    font-family: "SF Mono", Menlo, monospace; font-size: 10.5px; font-weight: 700;
+    padding: 1px 6px; border-radius: 4px;
+    background: #1C1B18; color: #FDFDFC;
+  }}
+  .tier-idx.brand {{ background: #D13415; color: #FFFFFF; }}
+  .tier-label {{
+    font-family: "SF Mono", Menlo, monospace; font-size: 11.5px; font-weight: 650;
+    letter-spacing: 0.04em; text-transform: uppercase; color: #1C1B18;
+  }}
+  .tier-meta {{ font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #78766E; }}
 
-  .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  .row-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; flex: 1; }
+  .row-3 {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }}
+  .row-4 {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }}
+  .row-5 {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; flex: 1; }}
 
-  .box {
-    background: #0F1420; border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 10px; padding: 11px 13px;
+  .box {{
+    background: #FAF9F6; border: 1px solid #E3E1DB;
+    border-radius: 6px; padding: 11px 12px;
     display: flex; flex-direction: column; gap: 5px;
-  }
-  .box h4 { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
-  .box p { font-size: 11.8px; color: #9CA3AF; line-height: 1.45; }
-  .box code {
-    font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #E5E7EB;
-    background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 4px;
-  }
-  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
-  .chip {
+  }}
+  .tier.recessed .box {{ background: #FFFFFF; }}
+  .box.kernel {{ border-top: 2px solid #1C1B18; background: #FDFDFC; }}
+  .box.kernel.accent {{ border-top-color: #D13415; }}
+
+  .box h4 {{
+    font-size: 13px; font-weight: 600; color: #1C1B18;
+    display: flex; align-items: center; gap: 7px;
+  }}
+  .box .crate-tag {{
+    font-family: "SF Mono", Menlo, monospace; font-size: 10.5px; color: #84827A; font-weight: 500;
+  }}
+  .box p {{ font-size: 11.8px; color: #5C5B55; line-height: 1.48; }}
+  .box code {{
+    font-family: "SF Mono", Menlo, monospace; font-size: 10.8px; color: #1C1B18;
+    background: #EFEEE9; padding: 0 4px; border-radius: 3px;
+  }}
+  .chips {{ display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }}
+  .chip {{
     font-size: 10.5px; font-family: "SF Mono", Menlo, monospace;
-    padding: 2px 6px; border-radius: 5px;
-    background: rgba(255,255,255,0.05); color: #CBD5E1;
-    border: 1px solid rgba(255,255,255,0.07);
-  }
-  .arrow-row {
-    display: flex; justify-content: center; align-items: center; gap: 22px;
-    font-family: "SF Mono", Menlo, monospace; font-size: 11.5px; color: #64748B;
-    margin: -6px 0;
-  }
-  .arrow-pill {
-    padding: 2px 12px; border-radius: 999px;
-    background: #111827; border: 1px solid rgba(255,255,255,0.09); color: #94A3B8;
-  }
+    padding: 1px 6px; border-radius: 3px;
+    background: #FFFFFF; color: #5C5B55;
+    border: 1px solid #DFDDD6;
+  }}
+
+  .bus {{
+    height: 30px;
+    display: flex; align-items: center; justify-content: center; gap: 36px;
+  }}
+  .bus-item {{
+    display: inline-flex; align-items: center; gap: 7px;
+    font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #63625C;
+  }}
 </style></head>
 <body>
   <div class="wrap">
     <div class="top-title">
-      <h2>Afdec 全栈架构：双模式 AI 使用端 × 共享 MCP 协议层 × 纯 Rust 零涟漪内核</h2>
-      <span>Single Binary · #![forbid(unsafe_code)] · Zero Runtime</span>
+      <h2>Afdec 全栈架构 — 双模式 AI 客户端 · 共享 MCP 协议层 · 纯 Rust 零涟漪内核</h2>
+      <span>SINGLE BINARY · #![forbid(unsafe_code)] · ZERO RUNTIME</span>
     </div>
 
-    <!-- Tier 1: End-User Clients -->
-    <div class="tier t-client">
+    <!-- Layer 5 -->
+    <div class="tier">
       <div class="tier-head">
-        <span class="tier-label amber">LAYER 5 · END-USER CLIENTS（开箱即用使用端）</span>
-        <span class="muted">macOS Afdec Studio.app · Windows Afdec Studio.exe · 跨平台 afdec ui</span>
+        <div class="tier-left">
+          <span class="tier-idx brand">L5</span>
+          <span class="tier-label">End-User Clients</span>
+        </div>
+        <span class="tier-meta">macOS Afdec Studio.app · Windows Afdec Studio.exe · afdec ui</span>
       </div>
       <div class="row-3">
         <div class="box">
-          <h4>🔑 BYOK API Key 直连模式</h4>
-          <p>原生流式对话 + 28 工具多轮闭环 + 视觉多模态 PNG 回传，Key 仅 <code>0600</code> 存本机。</p>
+          <h4>{ic_key} <span>BYOK API Key 直连</span></h4>
+          <p>原生流式对话 + 28 工具闭环 + 多模态渲染图回看，Key 以 <code>0600</code> 权限仅存本机。</p>
           <div class="chips">
-            <span class="chip">OpenAI / 兼容</span><span class="chip">DeepSeek</span>
-            <span class="chip">Claude</span><span class="chip">Gemini</span><span class="chip">Ollama</span>
+            <span class="chip">OpenAI / 兼容</span><span class="chip">DeepSeek</span><span class="chip">Claude</span><span class="chip">Gemini</span><span class="chip">Ollama</span>
           </div>
         </div>
         <div class="box">
-          <h4>⌘ 链接自己的 CLI（免填配置）</h4>
-          <p>一键复制接入提示词发给自己的 AI CLI，自动通过 <code>/mcp</code> 或 <code>afdec mcp-proxy</code> 实时共享工作区。</p>
+          <h4>{ic_term} <span>链接自己的 CLI（免填配置）</span></h4>
+          <p>一键复制接入提示词发给外部 AI CLI，通过 <code>/mcp</code> 或 <code>mcp-proxy</code> 实时共享工作区。</p>
           <div class="chips">
-            <span class="chip">Claude Code</span><span class="chip">Codex CLI</span>
-            <span class="chip">Gemini CLI</span><span class="chip">Cursor</span>
+            <span class="chip">Claude Code</span><span class="chip">Codex CLI</span><span class="chip">Gemini CLI</span><span class="chip">Cursor</span>
           </div>
         </div>
         <div class="box">
-          <h4>👁 实时可视化工作台</h4>
-          <p>原生文件/目录选择器、AS3/AS2 代码单元浏览器、舞台无头预览与 MCP 实时活动流。</p>
+          <h4>{ic_layers} <span>实时可视化工作台</span></h4>
+          <p>原生文件/目录选择器、AS3/AS2 单元浏览器、舞台无头预览与共享引擎实时活动流。</p>
           <div class="chips">
-            <span class="chip">Stage Render</span><span class="chip">Debug Overlay</span>
-            <span class="chip">SSE Live Sync</span>
+            <span class="chip">Stage Render</span><span class="chip">Debug Overlay</span><span class="chip">SSE Live Sync</span>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="arrow-row">
-      <span class="arrow-pill">▼ Streamable HTTP /mcp + SSE 实时工作区同步</span>
-      <span class="arrow-pill">▼ afdec mcp-proxy (stdio ↔ HTTP)</span>
-      <span class="arrow-pill">▼ Local JSON-RPC 2.0 (Socket / Pipe / TCP)</span>
+    <div class="bus">
+      <span class="bus-item">{arrow_svg} <span>Streamable HTTP /mcp + SSE</span></span>
+      <span class="bus-item">{arrow_svg} <span>afdec mcp-proxy (stdio ↔ HTTP)</span></span>
+      <span class="bus-item">{arrow_svg} <span>Local JSON-RPC 2.0 (Socket / Pipe / TCP)</span></span>
     </div>
 
-    <!-- Tier 2: Protocol & MVCC Engine -->
-    <div class="tier t-proto">
+    <!-- Layer 4 -->
+    <div class="tier recessed">
       <div class="tier-head">
-        <span class="tier-label cyan">LAYER 4 · DUAL-PROTOCOL DAEMON &amp; MVCC COW TRANSACTION ENGINE</span>
-        <span class="muted">afdec-proto · afdec-daemon · afdec-engine</span>
+        <div class="tier-left">
+          <span class="tier-idx">L4</span>
+          <span class="tier-label">Dual-Protocol Daemon &amp; MVCC Transaction Engine</span>
+        </div>
+        <span class="tier-meta">afdec-proto · afdec-daemon · afdec-engine</span>
       </div>
       <div class="row-4">
         <div class="box">
@@ -795,48 +907,56 @@ def write_architecture_html(path: Path):
         </div>
         <div class="box">
           <h4>MVCC 快照 DAG</h4>
-          <p><code>TxId</code> 会话隔离防脏读，<code>RevisionId</code> O(1) 切版本，失败自动原子回滚。</p>
+          <p><code>TxId</code> 隔离防脏读，<code>RevisionId</code> O(1) 切版本，失败自动原子回滚。</p>
         </div>
         <div class="box">
-          <h4>提交前静态校验铁律</h4>
-          <p>每次 <code>code_write</code> / <code>commit</code> 必经 AVM2 <code>avmplus</code> + AVM1 边界 + SWF 拓扑校验。</p>
+          <h4>提交前静态校验</h4>
+          <p>每次 <code>code_write</code> / <code>commit</code> 必经 AVM2 <code>avmplus</code> + AVM1 边界 + 拓扑校验。</p>
         </div>
         <div class="box">
           <h4>抗漂移补丁与编译</h4>
-          <p><code>SemanticPatchRecipe</code> 跨版本重放，以及链接宿主域的毫秒级独立 <code>Patch SWF</code> 编译。</p>
+          <p><code>SemanticPatchRecipe</code> 跨版本重放，及链接宿主域的独立 <code>Patch SWF</code> 编译。</p>
         </div>
       </div>
     </div>
 
-    <div class="arrow-row">
-      <span class="arrow-pill">▼ 同步确定性内核 · 全类型 Send + Sync · 零全局可变状态</span>
+    <div class="bus">
+      <span class="bus-item">{arrow_svg} <span>Sync Deterministic Core · All Types Send + Sync · Zero Global Mutable State</span></span>
     </div>
 
-    <!-- Tier 3: Pure-Rust Kernel Crates -->
-    <div class="tier t-core">
+    <!-- Layer 0-3 -->
+    <div class="tier core">
       <div class="tier-head">
-        <span class="tier-label green">LAYER 0 – 3 · 100% PURE-RUST ZERO-RIPPLE KERNEL CRATES</span>
-        <span class="muted">Zero JVM · Zero Flex SDK · Zero GPU Dependency</span>
+        <div class="tier-left">
+          <span class="tier-idx">L0–L3</span>
+          <span class="tier-label">Pure-Rust Zero-Ripple Kernel Crates</span>
+        </div>
+        <span class="tier-meta">Zero JVM · Zero Flex SDK · Zero GPU Dependency</span>
       </div>
       <div class="row-5">
-        <div class="box">
-          <h4>Layer 0 · afdec-swf</h4>
+        <div class="box kernel">
+          <span class="crate-tag">LAYER 0</span>
+          <h4>afdec-swf</h4>
           <p>FWS / CWS / ZWS 无损容器，保留强制长头与未修改 Tag 原字节直出，零涟漪回写。</p>
         </div>
-        <div class="box">
-          <h4>Layer 1 · afdec-graph</h4>
-          <p>多 SWF 语义图、<code>SymbolCard</code> 预制体、轨道时间轴、9 类 <code>XrefGraph</code> 与 <code>impact</code> 切片。</p>
+        <div class="box kernel">
+          <span class="crate-tag">LAYER 1</span>
+          <h4>afdec-graph</h4>
+          <p>多 SWF 语义图、<code>SymbolCard</code> 预制体、时间轴轨道、9 类 <code>XrefGraph</code> 与 <code>impact</code> 切片。</p>
         </div>
-        <div class="box">
-          <h4>Layer 2 · avm2 / avm1</h4>
+        <div class="box kernel accent">
+          <span class="crate-tag">LAYER 2</span>
+          <h4>avm2 / avm1</h4>
           <p><code>Afdec-AS3</code> / <code>AS2</code> 双射方言、<code>raw_bytecode</code> 混淆隔离与 Tag 253 跨跳对抗。</p>
         </div>
-        <div class="box">
-          <h4>Layer 3 · afdec-vg</h4>
+        <div class="box kernel">
+          <span class="crate-tag">LAYER 3A</span>
+          <h4>afdec-vg</h4>
           <p><code>DefineShape1..4</code> 平面半边网格 ↔ <code>Afdec-VG</code> / SVG 双向无损转换与九宫格。</p>
         </div>
-        <div class="box">
-          <h4>Layer 3 · afdec-render</h4>
+        <div class="box kernel">
+          <span class="crate-tag">LAYER 3B</span>
+          <h4>afdec-render</h4>
           <p><code>tiny-skia</code> 确定性 CPU 渲染、按需字体 LRU、<code>debug_overlay</code> 与组件级 <code>visual.diff</code>。</p>
         </div>
       </div>
@@ -847,37 +967,43 @@ def write_architecture_html(path: Path):
 
 
 def frame_screenshot_html(out_html: Path, raw_png_path: Path, title_text: str, subtitle: str):
-    import base64
-
+    """Frames live Studio Paper desktop screenshots on a calm neutral studio mat (#EFEEEA)
+    with crisp macOS Light window chrome (inspired by Typst & Zed README presentation)."""
     b64 = base64.b64encode(raw_png_path.read_bytes()).decode("ascii")
     html = f"""<!DOCTYPE html>
 <html><head><meta charset="utf-8">
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-  html, body {{
+  html {{
     width: 1400px; height: 900px; overflow: hidden;
-    background: radial-gradient(900px 500px at 50% 0%, rgba(245,158,11,0.12), transparent 70%),
-                linear-gradient(160deg, #0D111A 0%, #07090E 100%);
+    background: #EFEEEA;
+  }}
+  body {{
+    width: 1400px; height: 900px; overflow: hidden;
+    background: #EFEEEA;
     display: flex; align-items: center; justify-content: center; padding: 26px;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
   }}
   .window {{
-    width: 1348px; height: 848px; border-radius: 14px; overflow: hidden;
-    border: 1px solid rgba(255,255,255,0.14);
-    box-shadow: 0 30px 70px rgba(0,0,0,0.72), 0 0 0 1px rgba(0,0,0,0.6);
-    display: flex; flex-direction: column; background: #0B0D12;
+    width: 1348px; height: 848px; border-radius: 11px; overflow: hidden;
+    border: 1px solid #D4D2CA;
+    box-shadow: 0 22px 54px rgba(28, 27, 24, 0.12), 0 2px 6px rgba(28, 27, 24, 0.05);
+    display: flex; flex-direction: column; background: #FDFDFC;
   }}
   .titlebar {{
-    height: 34px; flex-shrink: 0; background: #121620;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
+    height: 34px; flex-shrink: 0; background: #F5F4F0;
+    border-bottom: 1px solid #E3E1DB;
     display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
   }}
   .lights {{ display: flex; gap: 7px; }}
-  .lights span {{ width: 11px; height: 11px; border-radius: 50%; display: block; }}
-  .tb-title {{ font-size: 12px; font-weight: 600; color: #D1D5DB; letter-spacing: 0.01em; }}
-  .tb-sub {{ font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #6B7280; }}
-  .content {{ flex: 1; overflow: hidden; background: #0B0D12; }}
-  .content img {{ width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; }}
+  .lights span {{
+    width: 11px; height: 11px; border-radius: 50%; display: block;
+    border: 0.5px solid rgba(0, 0, 0, 0.12);
+  }}
+  .tb-title {{ font-size: 12px; font-weight: 600; color: #3A3934; letter-spacing: -0.01em; }}
+  .tb-sub {{ font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #84827A; }}
+  .content {{ flex: 1; min-height: 0; overflow: hidden; background: #FDFDFC; }}
+  .content img {{ width: 100%; height: 100%; object-fit: contain; display: block; }}
 </style></head>
 <body>
   <div class="window">
@@ -897,83 +1023,64 @@ def frame_screenshot_html(out_html: Path, raw_png_path: Path, title_text: str, s
 
 
 def write_flashaimaster_card_html(path: Path):
-    html = """<!DOCTYPE html>
+    """Restrained Swiss Editorial Callout Card (zero radial glow, zero gradient pill button)."""
+    arrow_up_right = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>'
+    html = f"""<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    width: 1200px; height: 230px; overflow: hidden;
-    background: #090C12;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
-    color: #F3F4F6;
-  }
-  .card {
-    position: relative; width: 1200px; height: 230px;
-    padding: 30px 44px;
-    background:
-      radial-gradient(520px 260px at 88% 50%, rgba(245, 158, 11, 0.22), transparent 72%),
-      radial-gradient(400px 220px at 12% 10%, rgba(56, 189, 248, 0.12), transparent 70%),
-      linear-gradient(125deg, #0E131F 0%, #0A0D14 55%, #16151B 100%);
-    border: 1px solid rgba(245, 158, 11, 0.34);
-    border-radius: 16px;
+  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+  html, body {{
+    width: 1200px; height: 210px; overflow: hidden;
+    background: #F8F7F4;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "PingFang SC", sans-serif;
+    color: #1C1B18;
+    -webkit-font-smoothing: antialiased;
+  }}
+  .card {{
+    position: relative; width: 1200px; height: 210px;
+    padding: 28px 40px 28px 44px;
+    background: #FDFDFC;
+    border: 1px solid #DFDDD6;
+    border-left: 4px solid #D13415;
     display: flex; align-items: center; justify-content: space-between; gap: 36px;
-    overflow: hidden;
-  }
-  .grid {
-    position: absolute; inset: 0; opacity: 0.18;
-    background-image:
-      linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
-    background-size: 30px 30px;
-  }
-  .left { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 11px; max-width: 850px; }
-  .eyebrow {
+  }}
+  .left {{ display: flex; flex-direction: column; gap: 9px; max-width: 840px; }}
+  .eyebrow {{
+    font-family: "SF Mono", Menlo, monospace; font-size: 11px; font-weight: 600;
+    color: #D13415; letter-spacing: 0.08em; text-transform: uppercase;
+  }}
+  h2 {{ font-size: 25px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; color: #1C1B18; }}
+  .desc {{ font-size: 13.8px; color: #5C5B55; line-height: 1.55; }}
+  .desc code {{
+    font-family: "SF Mono", Menlo, monospace; font-size: 12.5px; color: #1C1B18;
+    background: #F1F0EC; border: 1px solid #E3E1DB; padding: 0 5px; border-radius: 3px;
+  }}
+  .specs {{
+    font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #78766E;
+    margin-top: 3px; letter-spacing: 0.01em;
+  }}
+  .right {{
+    flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  }}
+  .cta {{
     display: inline-flex; align-items: center; gap: 8px;
-    font-family: "SF Mono", Menlo, monospace; font-size: 11.5px; font-weight: 600;
-    color: #FCD34D; letter-spacing: 0.08em; text-transform: uppercase;
-  }
-  .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: #F59E0B; box-shadow: 0 0 8px #F59E0B; }
-  h2 { font-size: 27px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; white-space: nowrap; }
-  h2 span { color: #F59E0B; }
-  .desc { font-size: 14.5px; color: #9CA3AF; line-height: 1.5; }
-  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
-  .tag {
-    font-family: "SF Mono", Menlo, monospace; font-size: 11.5px;
-    padding: 4px 10px; border-radius: 999px;
-    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.11); color: #E5E7EB;
-  }
-  .right {
-    position: relative; z-index: 2; flex-shrink: 0;
-    display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
-  }
-  .cta {
-    display: inline-flex; align-items: center; gap: 10px;
-    padding: 13px 24px; border-radius: 12px;
-    background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 60%, #EA580C 100%);
-    color: #090C12; font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em;
-    box-shadow: 0 10px 30px rgba(245, 158, 11, 0.34);
-  }
-  .url {
-    font-family: "SF Mono", Menlo, monospace; font-size: 12px; color: #9CA3AF;
-  }
+    padding: 11px 22px; border-radius: 6px;
+    background: #1C1B18; color: #FDFDFC;
+    font-size: 14px; font-weight: 600; letter-spacing: -0.01em;
+  }}
+  .url {{ font-family: "SF Mono", Menlo, monospace; font-size: 11.5px; color: #78766E; }}
 </style></head>
 <body>
   <div class="card">
-    <div class="grid"></div>
     <div class="left">
-      <div class="eyebrow"><span class="dot"></span>Official Flagship Desktop App · Built by the Author of Afdec</div>
-      <h2>Flash<span>AI</span>Master — Drag, Play &amp; Mod Classic Flash Games with AI</h2>
+      <div class="eyebrow">Official Flagship Desktop App · Built by the Author of Afdec</div>
+      <h2>FlashAIMaster — Drag, Play &amp; Mod Classic Flash Games</h2>
       <p class="desc">Skip manual MCP/CLI wiring. Drop any classic <code>.swf</code> game into a turnkey desktop workbench with live in-app gameplay, instant visual playtesting, and natural-language AI modding.</p>
-      <div class="tags">
-        <span class="tag">Zero CLI / MCP Setup</span>
-        <span class="tag">Live In-App Flash Playback</span>
-        <span class="tag">Natural-Language Modding</span>
-        <span class="tag">macOS &amp; Windows</span>
-      </div>
+      <div class="specs">Zero CLI / MCP Setup  ·  Live In-App Flash Playback  ·  Natural-Language Modding  ·  macOS &amp; Windows</div>
     </div>
     <div class="right">
-      <div class="cta">Try FlashAIMaster ↗</div>
+      <div class="cta"><span>Try FlashAIMaster</span>{arrow_up_right}</div>
       <div class="url">xcil.cc/flashaimaster</div>
     </div>
   </div>
@@ -988,7 +1095,6 @@ def main():
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     tmp_root = Path(tempfile.mkdtemp(prefix="afdec-illus-"))
     try:
-        # 1. Compile native Swift Retina snapshotter
         snap_bin = tmp_root / "snap_webview"
         print("[1/5] Compiling Swift Retina WKWebView snapshotter...")
         subprocess.check_call(
@@ -1005,11 +1111,9 @@ def main():
             ]
         )
 
-        # 2. Seed isolated demo Studio home (NEVER touches user's real ~/.afdec)
         demo_home = tmp_root / "studio_home"
         demo_home.mkdir(parents=True, exist_ok=True)
 
-        # Start real Afdec Studio server against isolated demo home to generate real demo SWF & renders
         print("[2/5] Starting real Afdec Studio server & authoring live demo SWF...")
         env = os.environ.copy()
         env["AFDEC_STUDIO_HOME"] = str(demo_home)
@@ -1028,7 +1132,6 @@ def main():
 
             demo = build_demo_swf_and_renders(base_url, token, tmp_root)
 
-            # Seed realistic, safe demo API providers & CLIs via real Studio APIs!
             for prov in [
                 {
                     "name": "DeepSeek",
@@ -1060,21 +1163,21 @@ def main():
             ]:
                 api_call(base_url, token, "POST", "/api/providers", prov)
 
-            # Inject realistic demo chat session in-memory via JS setup on the live page!
             print("[3/5] Capturing real live Afdec Studio UI screenshots (2x Retina)...")
 
-            # Screenshot A: Main Workbench (with live demo chat + inline real render + right debug_overlay preview!)
+            # Screenshot A: Main Workbench (Studio Paper Light + Basecoat trace rows + centered real preview)
             js_workbench = tmp_root / "setup_workbench.js"
             js_workbench.write_text(
                 f"""
                 (async () => {{
+                  if (window.afdecSetTheme) window.afdecSetTheme('light');
                   const overlayB64 = {json.dumps(demo['overlay_b64'])};
-                  const beforeB64 = {json.dumps(demo['before_b64'])};
                   const chatMsgs = document.getElementById('chatMessages');
                   const emptyEl = document.getElementById('chatEmptyState');
                   if (emptyEl) emptyEl.classList.add('hidden');
                   const chips = document.getElementById('quickChips');
                   if (chips) chips.classList.add('hidden');
+                  const chev = '<svg class="ic ic-xs tool-chev" aria-hidden="true"><use href="#ic-chevron-right"></use></svg>';
                   if (chatMsgs) {{
                     chatMsgs.innerHTML = `
                       <div class="msg-row user">
@@ -1085,9 +1188,9 @@ def main():
                         <div class="msg-head">Anthropic Claude · claude-sonnet-4-20250514</div>
                         <div class="msg-bubble">
                           <div class="tool-steps">
-                            <details class="tool-card"><summary><span class="tool-card-left"><span>⚙</span><strong>code_read → code_write → visual_write_vg</strong></span><span class="pill pill-green">16ms</span></summary></details>
-                            <details class="tool-card"><summary><span class="tool-card-left"><span>⚙</span><strong>code_verify (avmplus)</strong></span><span class="pill pill-green">3ms · 0 errors</span></summary></details>
-                            <details class="tool-card"><summary><span class="tool-card-left"><span>⚙</span><strong>visual_render (--debug-overlay)</strong></span><span class="pill pill-green">12ms</span></summary></details>
+                            <details class="tool-card"><summary><span class="tool-card-left">${{chev}}<strong>code_read → code_write → visual_write_vg</strong></span><span class="tag tag-ok">16ms</span></summary></details>
+                            <details class="tool-card"><summary><span class="tool-card-left">${{chev}}<strong>code_verify (avmplus)</strong></span><span class="tag tag-ok">3ms · 0 errors</span></summary></details>
+                            <details class="tool-card"><summary><span class="tool-card-left">${{chev}}<strong>visual_render (--debug-overlay)</strong></span><span class="tag tag-ok">12ms</span></summary></details>
                             <div class="inline-render-wrap">
                               <img class="inline-render-img" style="max-height:205px" src="data:image/png;base64,${{overlayB64}}" />
                             </div>
@@ -1096,13 +1199,12 @@ def main():
                             <p>已完成 <strong>rpg_hud.swf</strong> 扩容与视觉同步，并提交为快照 <code>r{demo['rev_after']}</code>：</p>
                             <ul>
                               <li><strong>AS3 代码微创修改</strong>：<code>swf://rpg_hud/as3/game.HudMain</code> 中 <code>MAX_SLOTS</code> 已由 <code>30</code> 改为 <code>60</code>，其余字节码零漂移。</li>
-                              <li><strong>界面与文本同步</strong>：解锁第二排背包格子高亮，更新 <code>cap_txt</code> / <code>tier_txt</code>，<code>avmplus</code> 静态校验 <strong>100% 通过</strong>。</li>
+                              <li><strong>界面与文本同步</strong>：解锁第二排背包格子高亮，更新 <code>cap_txt</code> / <code>tier_txt</code>，<code>avmplus</code> 静态校验通过。</li>
                             </ul>
                           </div>
                         </div>
                       </div>`;
                   }}
-                  // Trigger real stage debug_overlay render in right inspector!
                   const chk = document.getElementById('renderOverlayCheck');
                   if (chk) chk.checked = true;
                   const btn = document.getElementById('btnRenderNow');
@@ -1112,22 +1214,23 @@ def main():
                 encoding="utf-8",
             )
             raw_wb = tmp_root / "raw_workbench.png"
-            subprocess.check_call([str(snap_bin), launch_url, str(raw_wb), "1348", "814", "900", str(js_workbench)])
+            subprocess.check_call([str(snap_bin), launch_url, str(raw_wb), "1346", "812", "950", str(js_workbench)])
             wb_frame_html = tmp_root / "frame_workbench.html"
-            frame_screenshot_html(wb_frame_html, raw_wb, "Afdec Studio — Live SWF AI Workbench", "macOS / Windows · MCP Live")
+            frame_screenshot_html(wb_frame_html, raw_wb, "Afdec Studio", "macOS / Windows · MCP Live")
             subprocess.check_call([str(snap_bin), str(wb_frame_html), str(ASSETS_DIR / "studio-workbench.png"), "1400", "900", "300"])
 
-            # Screenshot B: Connection Hub — API Key (BYOK) tab with live green test banner
+            # Screenshot B: Connection Hub — API Key (BYOK) tab
             js_api_hub = tmp_root / "setup_api_hub.js"
             js_api_hub.write_text(
                 """
                 (() => {
+                  if (window.afdecSetTheme) window.afdecSetTheme('light');
                   document.getElementById('btnOpenApiHub')?.click();
                   setTimeout(() => {
                     const banner = document.getElementById('provTestBanner');
                     if (banner) {
                       banner.className = 'test-banner ok';
-                      banner.textContent = '✓ 连接成功 (284 ms) — 回复：OK · 28 个 Afdec 工具已就绪';
+                      banner.textContent = 'OK · 连接成功 (284 ms) — 回复：OK · 28 个 Afdec 工具已就绪';
                       banner.classList.remove('hidden');
                     }
                   }, 150);
@@ -1135,13 +1238,14 @@ def main():
                 """,
                 encoding="utf-8",
             )
-            subprocess.check_call([str(snap_bin), launch_url, str(ASSETS_DIR / "studio-api-key.png"), "1100", "760", "600", str(js_api_hub)])
+            subprocess.check_call([str(snap_bin), launch_url, str(ASSETS_DIR / "studio-api-key.png"), "1100", "740", "600", str(js_api_hub)])
 
-            # Screenshot C: Connection Hub — Zero-Form CLI Prompt tab (mask local repo binary path for clean docs)
+            # Screenshot C: Connection Hub — Zero-Form CLI Prompt tab
             js_cli_hub = tmp_root / "setup_cli_hub.js"
             js_cli_hub.write_text(
                 f"""
                 (() => {{
+                  if (window.afdecSetTheme) window.afdecSetTheme('light');
                   document.getElementById('btnOpenCliHub')?.click();
                   setTimeout(() => {{
                     const rawBin = {json.dumps(str(AFDEC_BIN))};
@@ -1156,15 +1260,15 @@ def main():
                     }}
                     const pill = document.getElementById('cliConnectStatusPill');
                     if (pill) {{
-                      pill.className = 'pill pill-green';
-                      pill.textContent = '✓ 已联动外部 CLI · 最近调用 visual_render';
+                      pill.className = 'tag tag-ok';
+                      pill.textContent = '已联动 · 最近 visual_render';
                     }}
                   }}, 180);
                 }})();
                 """,
                 encoding="utf-8",
             )
-            subprocess.check_call([str(snap_bin), launch_url, str(ASSETS_DIR / "studio-cli-bridge.png"), "1100", "760", "600", str(js_cli_hub)])
+            subprocess.check_call([str(snap_bin), launch_url, str(ASSETS_DIR / "studio-cli-bridge.png"), "1100", "740", "600", str(js_cli_hub)])
 
         finally:
             proc.terminate()
@@ -1173,8 +1277,7 @@ def main():
             except subprocess.TimeoutExpired:
                 proc.kill()
 
-        # 4. Render Hero Banner, Render/Visual-Diff Showcase, and System Architecture Graphic
-        print("[4/5] Rendering Hero Banner, Render/Diff showcase, and Architecture graphic...")
+        print("[4/5] Rendering Hero Banner, Render/Diff plate, Architecture diagram, and FlashAIMaster card...")
         hero_html = tmp_root / "hero.html"
         write_hero_html(hero_html, demo["overlay_b64"])
         subprocess.check_call([str(snap_bin), str(hero_html), str(ASSETS_DIR / "hero-banner.png"), "1200", "420", "300"])
@@ -1189,7 +1292,7 @@ def main():
 
         fam_html = tmp_root / "flashaimaster_card.html"
         write_flashaimaster_card_html(fam_html)
-        subprocess.check_call([str(snap_bin), str(fam_html), str(ASSETS_DIR / "flashaimaster-card.png"), "1200", "230", "250"])
+        subprocess.check_call([str(snap_bin), str(fam_html), str(ASSETS_DIR / "flashaimaster-card.png"), "1200", "210", "250"])
 
         print("[5/5] Done! Generated illustrations in docs/assets/:")
         for p in sorted(ASSETS_DIR.glob("*.png")):

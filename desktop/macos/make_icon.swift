@@ -33,69 +33,81 @@ func renderIcon(pixelSize: Int) -> Data? {
     let radius = rect.width * 0.225
     let bgPath = CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
 
-    // Obsidian studio squircle background
+    // Warm Swiss architectural paper squircle (Radix Sand Light)
     cg.saveGState()
     cg.addPath(bgPath)
     cg.clip()
     let cs = CGColorSpaceCreateDeviceRGB()
     let bgColors = [
-        CGColor(colorSpace: cs, components: [0.11, 0.14, 0.21, 1.0])!,
-        CGColor(colorSpace: cs, components: [0.045, 0.055, 0.082, 1.0])!,
+        CGColor(colorSpace: cs, components: [0.992, 0.992, 0.988, 1.0])!,
+        CGColor(colorSpace: cs, components: [0.933, 0.929, 0.910, 1.0])!,
     ] as CFArray
     if let grad = CGGradient(colorsSpace: cs, colors: bgColors, locations: [0.0, 1.0]) {
         cg.drawLinearGradient(
             grad,
-            start: CGPoint(x: rect.minX, y: rect.maxY),
-            end: CGPoint(x: rect.maxX, y: rect.minY),
+            start: CGPoint(x: rect.midX, y: rect.maxY),
+            end: CGPoint(x: rect.midX, y: rect.minY),
             options: []
         )
     }
 
-    // Subtle warm radial glow behind emblem
-    let glowColors = [
-        CGColor(colorSpace: cs, components: [0.96, 0.62, 0.04, 0.28])!,
-        CGColor(colorSpace: cs, components: [0.96, 0.62, 0.04, 0.0])!,
-    ] as CFArray
-    if let glow = CGGradient(colorsSpace: cs, colors: glowColors, locations: [0.0, 1.0]) {
-        let center = CGPoint(x: s * 0.5, y: s * 0.52)
-        cg.drawRadialGradient(glow, startCenter: center, startRadius: 0, endCenter: center, endRadius: s * 0.36, options: [])
-    }
-    cg.restoreGState()
-
-    // Crisp rim highlight
-    cg.saveGState()
-    cg.addPath(bgPath)
-    cg.setStrokeColor(CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.14])!)
+    // Subtle drafting corner ticks
+    let tickCol = CGColor(colorSpace: cs, components: [0.78, 0.77, 0.74, 0.85])!
+    cg.setStrokeColor(tickCol)
     cg.setLineWidth(max(1.0, s * 0.012))
+    let m = s * 0.19
+    let tLen = s * 0.065
+    // Top-left & bottom-right registration marks (Cocoa y-up)
+    cg.move(to: CGPoint(x: m, y: s - m - tLen))
+    cg.addLine(to: CGPoint(x: m, y: s - m))
+    cg.addLine(to: CGPoint(x: m + tLen, y: s - m))
+    cg.move(to: CGPoint(x: s - m - tLen, y: m))
+    cg.addLine(to: CGPoint(x: s - m, y: m))
+    cg.addLine(to: CGPoint(x: s - m, y: m + tLen))
     cg.strokePath()
     cg.restoreGState()
 
-    // Geometric Flash-bolt / vector node emblem
-    let bolt = CGMutablePath()
-    bolt.move(to: CGPoint(x: s * 0.55, y: s * 0.80))
-    bolt.addLine(to: CGPoint(x: s * 0.29, y: s * 0.47))
-    bolt.addLine(to: CGPoint(x: s * 0.48, y: s * 0.47))
-    bolt.addLine(to: CGPoint(x: s * 0.43, y: s * 0.20))
-    bolt.addLine(to: CGPoint(x: s * 0.71, y: s * 0.54))
-    bolt.addLine(to: CGPoint(x: s * 0.52, y: s * 0.54))
-    bolt.closeSubpath()
-
+    // Crisp hairline rim border
     cg.saveGState()
-    cg.addPath(bolt)
-    cg.clip()
-    let boltColors = [
-        CGColor(colorSpace: cs, components: [0.99, 0.78, 0.22, 1.0])!,
-        CGColor(colorSpace: cs, components: [0.93, 0.42, 0.06, 1.0])!,
-    ] as CFArray
-    if let boltGrad = CGGradient(colorsSpace: cs, colors: boltColors, locations: [0.0, 1.0]) {
-        cg.drawLinearGradient(
-            boltGrad,
-            start: CGPoint(x: s * 0.3, y: s * 0.8),
-            end: CGPoint(x: s * 0.7, y: s * 0.2),
-            options: []
-        )
-    }
+    cg.addPath(bgPath)
+    cg.setStrokeColor(CGColor(colorSpace: cs, components: [0.81, 0.80, 0.77, 1.0])!)
+    cg.setLineWidth(max(1.0, s * 0.016))
+    cg.strokePath()
     cg.restoreGState()
+
+    // Architectural geometric "A" vector monogram in Swiss Vermilion (#D13415)
+    let strokeW = max(1.8, s * 0.088)
+    cg.saveGState()
+    cg.setStrokeColor(CGColor(colorSpace: cs, components: [0.820, 0.204, 0.082, 1.0])!)
+    cg.setLineWidth(strokeW)
+    cg.setLineCap(.square)
+    cg.setLineJoin(.miter)
+
+    // Left & right legs meeting at apex (y-up)
+    let aPath = CGMutablePath()
+    aPath.move(to: CGPoint(x: s * 0.285, y: s * 0.255))
+    aPath.addLine(to: CGPoint(x: s * 0.500, y: s * 0.745))
+    aPath.addLine(to: CGPoint(x: s * 0.715, y: s * 0.255))
+    cg.addPath(aPath)
+    cg.strokePath()
+
+    // Horizontal crossbar
+    cg.setLineWidth(max(1.5, s * 0.074))
+    cg.move(to: CGPoint(x: s * 0.375, y: s * 0.415))
+    cg.addLine(to: CGPoint(x: s * 0.625, y: s * 0.415))
+    cg.strokePath()
+    cg.restoreGState()
+
+    // Charcoal vector anchor square at apex (#1C1B18)
+    let nodeSize = s * 0.115
+    let nodeRect = CGRect(
+        x: s * 0.500 - nodeSize * 0.5,
+        y: s * 0.745 - nodeSize * 0.5,
+        width: nodeSize,
+        height: nodeSize
+    )
+    cg.setFillColor(CGColor(colorSpace: cs, components: [0.110, 0.106, 0.094, 1.0])!)
+    cg.fill(nodeRect)
 
     NSGraphicsContext.restoreGraphicsState()
     return rep.representation(using: .png, properties: [:])
