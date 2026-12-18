@@ -12,6 +12,8 @@
 
 # Afdec — AI-Native Flash/SWF Decompiler, Semantic Engine & Studio Workbench
 
+> Want a ready-to-use desktop app to mod classic Flash games with natural language? Try [**FlashAIMaster**](https://xcil.cc/flashaimaster) — built by the author of Afdec.
+
 **Afdec** is a 100% pure-Rust, `#![forbid(unsafe_code)]` Flash/SWF semantic engine, dual-VM (`AVM2 / AS3` & `AVM1 / AS1-2`) compiler, declarative vector/UI authoring toolkit, headless CPU rasterizer, dual-protocol (`MCP` + Local `JSON-RPC 2.0`) resident daemon, and built-in **Afdec Studio** end-user workbench.
 
 It requires **zero JVM**, **zero Flex SDK**, **zero Node/Python runtime**, and **zero GPU/windowing dependencies**, compiling into a single native `afdec` binary alongside native macOS (`Afdec Studio.app`) and Windows (`Afdec Studio.exe`) desktop apps.
@@ -201,6 +203,10 @@ Example NDJSON request / cancellation exchange:
 - [docs/spec/05-daemon-transactions-and-protocol.md](./docs/spec/05-daemon-transactions-and-protocol.md) — Layer 4 MVCC CoW Transactions, Dual-Protocol Transport & 28-Tool Contract
 
 ---
+
+## Related
+
+[**FlashAIMaster**](https://xcil.cc/flashaimaster) is a commercial desktop workbench maintained by the author for end-to-end Flash game modding. **Afdec** is an independent, MIT-licensed open-source engine built for developers and AI agents (CLI / MCP).
 
 ## License
 
