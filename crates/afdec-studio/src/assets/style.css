@@ -355,11 +355,12 @@ html, body {
   border: none;
   background: transparent;
   color: var(--text-muted);
-  padding: 5px 11px;
+  padding: 5px 10px;
   border-radius: 7px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.15s;
 }
 .mode-btn:hover { color: var(--text); }
@@ -370,8 +371,8 @@ html, body {
 }
 
 .select-engine {
-  min-width: 210px;
-  max-width: 310px;
+  min-width: 170px;
+  max-width: 245px;
 }
 
 /* Chat Area */
@@ -798,6 +799,8 @@ html, body {
   overflow: auto;
 }
 .preview-canvas-wrap img {
+  width: 100%;
+  height: auto;
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;

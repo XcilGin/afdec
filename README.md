@@ -1,65 +1,95 @@
-# Afdec — AI-Native Flash/SWF Decompiler, Semantic Engine & Authoring Core
+<p align="center">
+  <img src="docs/assets/hero-banner.png" alt="Afdec Studio — AI-Native Flash/SWF Decompiler, Semantic Engine & Authoring Core" width="100%" />
+</p>
 
-**Afdec** is a 100% pure-Rust, `#![forbid(unsafe_code)]` Flash/SWF semantic engine, dual-VM (`AVM2 / AS3` & `AVM1 / AS1-2`) compiler, declarative vector/UI authoring toolkit, headless CPU rasterizer, and dual-protocol (`MCP` + Local `JSON-RPC 2.0`) resident daemon.
+<p align="center">
+  <a href="https://github.com/XcilGin/afdec/releases/latest"><img src="https://img.shields.io/github/v/release/XcilGin/afdec?style=flat-square&color=f59e0b&label=Afdec%20Studio" alt="Release" /></a>
+  <img src="https://img.shields.io/badge/Rust-100%25%20Pure%20Safe-dea584?style=flat-square&logo=rust" alt="Pure Rust" />
+  <img src="https://img.shields.io/badge/VM-AVM2%20(AS3)%20%2B%20AVM1%20(AS1%2F2)-38bdf8?style=flat-square" alt="Dual VM" />
+  <img src="https://img.shields.io/badge/Protocol-MCP%20%2B%20JSON--RPC%202.0-10b981?style=flat-square" alt="MCP + JSON-RPC" />
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-64748b?style=flat-square" alt="MIT License" /></a>
+</p>
 
-It requires **zero JVM**, **zero Flex SDK**, and **zero GPU/windowing dependencies**, compiling into a single native `afdec` binary.
+# Afdec — AI-Native Flash/SWF Decompiler, Semantic Engine & Studio Workbench
+
+**Afdec** is a 100% pure-Rust, `#![forbid(unsafe_code)]` Flash/SWF semantic engine, dual-VM (`AVM2 / AS3` & `AVM1 / AS1-2`) compiler, declarative vector/UI authoring toolkit, headless CPU rasterizer, dual-protocol (`MCP` + Local `JSON-RPC 2.0`) resident daemon, and built-in **Afdec Studio** end-user workbench.
+
+It requires **zero JVM**, **zero Flex SDK**, **zero Node/Python runtime**, and **zero GPU/windowing dependencies**, compiling into a single native `afdec` binary alongside native macOS (`Afdec Studio.app`) and Windows (`Afdec Studio.exe`) desktop apps.
 
 ---
 
-## Core Capabilities
+## Afdec Studio — End-User Client (BYOK API Key & Local CLI Bridge)
+
+<p align="center">
+  <img src="docs/assets/studio-workbench.png" alt="Afdec Studio Live SWF AI Workbench" width="100%" />
+</p>
+
+Download prebuilt desktop apps from [**GitHub Releases (`v0.1.0`)**](https://github.com/XcilGin/afdec/releases/latest) or launch directly from the single binary (`afdec ui`):
+
+| Bring Your Own API Key (BYOK) | Bridge Your Local AI CLI |
+| :---: | :---: |
+| <img src="docs/assets/studio-api-key.png" alt="Afdec Studio BYOK API Key Connection Hub" width="100%" /> | <img src="docs/assets/studio-cli-bridge.png" alt="Afdec Studio Local CLI Bridge & Shared MCP" width="100%" /> |
+| **Multi-Protocol API Keys**: OpenAI / OpenAI-compatible (DeepSeek, OpenRouter, SiliconFlow, Ollama, custom base URL), Anthropic Claude, and Google Gemini — with live connectivity testing, model fetching, streaming 28-tool loops, multimodal PNG render feedback, and local `0600` key storage (`~/.afdec/studio.json`). | **Live Shared MCP CLI Bridge**: Auto-detects local `claude` (Claude Code), `codex` (OpenAI Codex CLI), `gemini` (Gemini CLI), `opencode`, and custom CLI templates — attaching them directly to Afdec Studio's live shared `/mcp` server via `afdec mcp-proxy` so edits and renders sync to the UI in real time. |
+
+---
+
+## Headless Vector Authoring, Debug Overlay & Visual Diff
+
+<p align="center">
+  <img src="docs/assets/render-and-diff.png" alt="Real Afdec tiny-skia Headless Render, Debug Overlay and Component Visual Diff" width="100%" />
+</p>
+
+Every image above is generated directly by Afdec's built-in `afdec-vg` + `afdec-render` (`tiny-skia`) CPU rasterizer with zero Flash Player, zero browser, and zero GPU dependencies.
+
+---
+
+## Full-Stack Architecture
+
+<p align="center">
+  <img src="docs/assets/architecture-overview.png" alt="Afdec Full-Stack Architecture Overview" width="100%" />
+</p>
+
+### Core Capabilities
 
 - **Zero-Ripple Binary Preservation (`afdec-swf`)**: Lossless `FWS` / `CWS` / `ZWS` container codec preserving untouched tags, forced-long headers, and original `RECT` encodings verbatim.
 - **Unified Scene, Impact & Multi-SWF Semantic Graph (`afdec-graph`)**: Projects single or multi-SWF game directories into `SymbolCard` prefabs, lifted `TimelineTrack`s, fine-grained incremental `XrefGraph`, cross-SWF `ApplicationDomainIndex`, canonical emit-and-reparse equivalence checks, and cross-layer `graph.impact` intent slicing (constants, allocations, bounds, loops, persistence, UI grids, and 9-slice coupling).
 - **Bijective Dual-VM Dialects & Verifiers (`afdec-avm2`, `afdec-avm1`)**: Lossless `Afdec-AS3` & `Afdec-AS2` with inline `raw_bytecode` / `raw_actions` isolation for obfuscated/Tag-253 blocks, `avmplus`-aligned dataflow verification, and surgical single-method / structural micro-patching.
 - **Declarative Vector/UI DSL, Headless Renderer & Visual Diff (`afdec-vg`, `afdec-render`)**: Planar half-edge `DefineShape1..4` ↔ `Afdec-VG` / SVG roundtrip, on-demand font table loading with LRU outline budgets, `tiny-skia` CPU rasterizer, multimodal `debug_overlay`, and component-level `visual.diff` (geometry, appearance, text overflow, and sibling occlusion changes).
 - **MVCC Transactions, Replayable Semantic Recipes & Patch Compiler (`afdec-author`, `afdec-engine`)**: Multi-client MVCC `TxId` snapshot isolation & explicit collaboration, CoW `RevisionId` DAG with pin/retention pruning and pointer-deduplicated memory + process RSS stats, drift-resistant `SemanticPatchRecipe` export/relocation/replay across game updates, and millisecond host-linked standalone `Patch SWF` compilation.
-- **Dual-Protocol Server (`afdec-proto`, `afdec-daemon`)**: 28 orthogonal tools exposed with a single `serde` + `schemars` source of truth over both **MCP (`stdio` / Streamable HTTP+SSE)** and **Local JSON-RPC 2.0 (`stdio` / Unix Socket / Windows Named Pipe / TCP, NDJSON or LSP `Content-Length` framing)**.
+- **Dual-Protocol Server & Embedded Studio (`afdec-proto`, `afdec-daemon`, `afdec-studio`)**: 28 orthogonal tools exposed with a single `serde` + `schemars` source of truth over **MCP (`stdio` / Streamable HTTP+SSE)**, **Local JSON-RPC 2.0 (`stdio` / Unix Socket / Windows Named Pipe / TCP, NDJSON or LSP `Content-Length` framing)**, and **Afdec Studio (`afdec ui`)**.
 
 ---
 
 ## Quick Start
 
-### Build the Single Native Binary
+### 1. Launch Afdec Studio (Desktop App or Single Binary)
+
+- **Prebuilt Desktop Apps**: Download `AfdecStudio-macOS-arm64.zip` or `AfdecStudio-Windows-x64.zip` from [**Releases**](https://github.com/XcilGin/afdec/releases/latest).
+- **Build & Run from Source**:
 
 ```bash
+# Build the single native binary
 cargo build --release --bin afdec
-# Binary path: target/release/afdec
+
+# Launch Afdec Studio in your default browser (cross-platform)
+./target/release/afdec ui
+./target/release/afdec ui --workspace /path/to/game.swf
 ```
 
-### Afdec Studio (End-User Client: BYOK API Key & Local CLI Bridge)
-
-Launch the built-in local AI workbench directly from the single binary (cross-platform, zero Node/Python dependency):
+- **Package Standalone Desktop Apps**:
 
 ```bash
-# Open Afdec Studio in your default browser (auto-starts shared MCP server + local workbench)
-afdec ui
-afdec ui --workspace /path/to/game.swf
-```
-
-Or build the standalone native macOS desktop window app (`dist/Afdec Studio.app`):
-
-```bash
+# macOS Apple Silicon / Intel -> dist/Afdec Studio.app
 ./scripts/package-macos.sh
-open "dist/Afdec Studio.app"
-```
 
-Or build the standalone native Windows x64 portable desktop app (`dist/AfdecStudio-Windows-x64/Afdec Studio.exe` + `.zip`):
-
-```powershell
-# On Windows (PowerShell, with MSVC / Zig / MinGW-w64):
+# Windows x64 (natively on Windows PowerShell) -> dist/AfdecStudio-Windows-x64.zip
 .\scripts\package-windows.ps1
+
+# Windows x64 (cross-compiled from macOS/Linux with Zig) -> dist/AfdecStudio-Windows-x64.zip
+AFDEC_ZIG_BIN=/path/to/zig ./scripts/package-windows-cross.sh
 ```
 
-```bash
-# Cross-compile Windows x64 directly from macOS/Linux (requires Zig + rustup target x86_64-pc-windows-gnu):
-./scripts/package-windows-cross.sh
-```
-
-Inside **Afdec Studio**:
-- **API Key Mode (BYOK)**: Configure your own API Key for OpenAI / OpenAI-compatible (DeepSeek, OpenRouter, SiliconFlow, Ollama, custom base URL), Anthropic Claude, or Google Gemini — with live connectivity testing, model list fetching, streaming tool calls across all 28 Afdec tools, and inline SWF render previews. Keys are stored locally with `0600` permissions in `~/.afdec/studio.json` (and support `env:VAR_NAME`).
-- **Local CLI Mode**: Auto-detect and bridge your local AI CLI (`claude`, `codex`, `gemini`, `opencode`, or custom CLI templates) directly to Afdec Studio's live shared MCP server via `afdec mcp-proxy`, keeping open SWF workspaces, edits, and rendered previews synchronized in real time.
-
-### CLI Subcommands
+### 2. CLI Subcommands
 
 ```bash
 # Inspect a single SWF or multi-SWF directory (overview or specific swf:// URI)
@@ -111,17 +141,16 @@ afdec mcp --http 127.0.0.1:8765
 
 - `POST http://127.0.0.1:8765/mcp` — JSON-RPC 2.0 single/batch requests (`application/json` or `text/event-stream` via `Accept` header)
 - `GET http://127.0.0.1:8765/mcp` — Persistent SSE notification stream
-- Reuse the returned `Mcp-Session-Id` header on subsequent POST, GET and DELETE requests. Progress and cancellation are scoped to that session. An SSE POST streams progress on its own response. For JSON responses, open a GET stream in the same session to receive progress.
-- Workspaces support multi-client MVCC snapshot isolation: `tx_control(begin)` returns a `tx_id` bound to the calling session. Uninvolved sessions observe committed `head` without dirty reads, while multiple agents can either open independent draft transactions or explicitly pass the same `tx_id` to collaborate on one transaction. If a movie alias appears in multiple workspaces, pass an explicit `workspace_id` to disambiguate it.
+- Reuse the returned `Mcp-Session-Id` header on subsequent POST, GET and DELETE requests. Progress and cancellation are scoped to that session.
 - Multimodal `visual_render` and `visual_diff(emit_diff_png=true)` return native MCP `{ "type": "image", "mimeType": "image/png", "data": "<base64>" }` blocks alongside structured component JSON.
 - `resources/read` directly resolves any `swf://<movie>/...` URI (`stage`, `symbol/...`, `as3/...`, `as2/...`, `binary/...`, `asset/...`).
 
 ---
 
-## Local High-Speed JSON-RPC 2.0 Daemon (Desktop / JVM 21 Host Integration)
+## Local High-Speed JSON-RPC 2.0 Daemon (Desktop / Host Integration)
 
 ```bash
-# Unix Domain Socket (macOS / Linux) with NDJSON framing (default, optimal for JVM 21 streams)
+# Unix Domain Socket (macOS / Linux) with NDJSON framing
 afdec daemon --socket /tmp/afdec.sock
 
 # Windows Named Pipe
@@ -132,7 +161,7 @@ afdec daemon --tcp 127.0.0.1:9750 --framing ndjson
 afdec daemon --stdio --framing lsp
 ```
 
-Example NDJSON request / cancellation / progress exchange:
+Example NDJSON request / cancellation exchange:
 
 ```json
 {"jsonrpc":"2.0","id":1,"method":"workspace.open","params":{"path":"/path/to/game.swf"}}
@@ -153,18 +182,18 @@ Example NDJSON request / cancellation / progress exchange:
 | **Dual-VM Code (6)** | `code.list_units`, `code.read`, `code.write`, `code.patch_structural`, `code.verify`, `author.compile_patch_swf` |
 | **Visual & Render (5)** | `visual.read_vg`, `visual.write_vg`, `visual.render`, `visual.measure_bounds`, `visual.diff` |
 
-### Editing and saving
+### Editing & Saving Contracts
 
-- Pass the `content_hash` from `code.read` as `expected_hash` to `code.write`. Refresh cached hashes after upgrading. Fingerprints now include AS3 defaults and referenced constants, and timeline fingerprints include effects such as blend modes.
-- An AS3 method declaration must match the selected member. A compilation unit must contain the selected class and may introduce new companion classes. A target mismatch returns `-32011`. A stale hash returns `-32004`.
+- Pass the `content_hash` from `code.read` as `expected_hash` to `code.write`. Fingerprints include AS3 defaults and referenced constants, and timeline fingerprints include effects such as blend modes.
+- An AS3 method declaration must match the selected member. A compilation unit must contain the selected class and may introduce new companion classes. A target mismatch returns `-32011`; a stale hash returns `-32004`.
 - Each `tx.apply_batch` input produces one step result. A symbol created earlier in a batch can be addressed by its export name in later steps. Asset and visual replacements preserve the target kind.
-- `workspace.save` prepares every output beside its destination before replacing any file. Each replacement is atomic. An interruption during publication can leave a mix of old and new files in a multi-movie directory.
+- `workspace.save` prepares every output beside its destination before replacing any file atomically.
 
 ---
 
 ## Architecture & Specification Index
 
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — Design Axioms, 12-Crate DAG, Dependency Whitelist & M0–M6 Quality Gates
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — Design Axioms, Crate DAG, Dependency Whitelist & Quality Gates
 - [docs/spec/01-binary-container-and-dirty-patching.md](./docs/spec/01-binary-container-and-dirty-patching.md) — Layer 0 Span-Preserving SWF Container
 - [docs/spec/02-semantic-scene-and-multi-swf-graph.md](./docs/spec/02-semantic-scene-and-multi-swf-graph.md) — Layer 1 Unified Scene, Timeline & Multi-SWF XrefGraph
 - [docs/spec/03-dual-vm-ir-dialect-and-verifier.md](./docs/spec/03-dual-vm-ir-dialect-and-verifier.md) — Layer 2 Dual-VM IR, `Afdec-AS3`/`AS2` & `avmplus` Verifier
