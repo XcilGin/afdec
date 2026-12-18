@@ -3,16 +3,19 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/XcilGin/afdec/releases/latest"><img src="https://img.shields.io/github/v/release/XcilGin/afdec?style=flat-square&color=f59e0b&label=Afdec%20Studio" alt="Release" /></a>
+  <a href="https://xcil.cc/flashaimaster"><img src="https://img.shields.io/badge/Flagship%20App-FlashAIMaster%20%E2%86%97-f59e0b?style=flat-square" alt="FlashAIMaster" /></a>
+  <a href="https://github.com/XcilGin/afdec/releases/latest"><img src="https://img.shields.io/github/v/release/XcilGin/afdec?style=flat-square&color=38bdf8&label=Afdec%20Studio" alt="Release" /></a>
   <img src="https://img.shields.io/badge/Rust-100%25%20Pure%20Safe-dea584?style=flat-square&logo=rust" alt="Pure Rust" />
-  <img src="https://img.shields.io/badge/VM-AVM2%20(AS3)%20%2B%20AVM1%20(AS1%2F2)-38bdf8?style=flat-square" alt="Dual VM" />
+  <img src="https://img.shields.io/badge/VM-AVM2%20(AS3)%20%2B%20AVM1%20(AS1%2F2)-6366f1?style=flat-square" alt="Dual VM" />
   <img src="https://img.shields.io/badge/Protocol-MCP%20%2B%20JSON--RPC%202.0-10b981?style=flat-square" alt="MCP + JSON-RPC" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-64748b?style=flat-square" alt="MIT License" /></a>
 </p>
 
 # Afdec — AI-Native Flash/SWF Decompiler, Semantic Engine & Studio Workbench
 
-> Want a ready-to-use desktop app to mod classic Flash games with natural language? Try [**FlashAIMaster**](https://xcil.cc/flashaimaster) — built by the author of Afdec.
+> [!TIP]
+> **Looking to play and mod classic Flash games directly with natural language — without wiring up CLI, MCP, or external Flash players?**
+> Try [**FlashAIMaster**](https://xcil.cc/flashaimaster), the official turnkey desktop workbench built by the author of Afdec (`Drag-and-drop .swf` · `Live in-app gameplay` · `One-click AI modding` · `macOS & Windows`).
 
 **Afdec** is a 100% pure-Rust, `#![forbid(unsafe_code)]` Flash/SWF semantic engine, dual-VM (`AVM2 / AS3` & `AVM1 / AS1-2`) compiler, declarative vector/UI authoring toolkit, headless CPU rasterizer, dual-protocol (`MCP` + Local `JSON-RPC 2.0`) resident daemon, and built-in **Afdec Studio** end-user workbench.
 
@@ -32,6 +35,24 @@ Download prebuilt desktop apps from [**GitHub Releases (`v0.1.0`)**](https://git
 | :---: | :---: |
 | <img src="docs/assets/studio-api-key.png" alt="Afdec Studio BYOK API Key Connection Hub" width="100%" /> | <img src="docs/assets/studio-cli-bridge.png" alt="Afdec Studio Local CLI Bridge & Shared MCP" width="100%" /> |
 | **Multi-Protocol API Keys**: OpenAI / OpenAI-compatible (DeepSeek, OpenRouter, SiliconFlow, Ollama, custom base URL), Anthropic Claude, and Google Gemini — with live connectivity testing, model fetching, streaming 28-tool loops, multimodal PNG render feedback, and local `0600` key storage (`~/.afdec/studio.json`). | **Live Shared MCP CLI Bridge**: Auto-detects local `claude` (Claude Code), `codex` (OpenAI Codex CLI), `gemini` (Gemini CLI), `opencode`, and custom CLI templates — attaching them directly to Afdec Studio's live shared `/mcp` server via `afdec mcp-proxy` so edits and renders sync to the UI in real time. |
+
+---
+
+## Afdec vs. FlashAIMaster — Which Should You Use?
+
+<p align="center">
+  <a href="https://xcil.cc/flashaimaster">
+    <img src="docs/assets/flashaimaster-card.png" alt="FlashAIMaster — Official Flagship Desktop App Built by the Author of Afdec" width="100%" />
+  </a>
+</p>
+
+| | **Afdec** (This Repo · MIT) | [**FlashAIMaster**](https://xcil.cc/flashaimaster) (Official Flagship App) |
+| :--- | :--- | :--- |
+| **Target Audience** | Developers, reverse engineers, CI pipelines, MCP / CLI coding-agent power users | Players, Flash modders & creators who want turnkey play-and-mod out of the box |
+| **Setup** | Build/run binary, bring your own API key or connect a local CLI / MCP host | Install & launch — zero CLI, zero MCP config, zero external runtime |
+| **Flash Gameplay** | Headless static frame/symbol rasterization (`tiny-skia`) | Built-in live interactive Flash playback & instant playtesting loop |
+| **Workflow** | 28-tool MCP / JSON-RPC engine + lightweight BYOK/CLI workbench (`afdec ui`) | Full desktop game workbench: drag `.swf`, play live, ask AI to mod gameplay/UI/stats |
+| **Get It** | `cargo build --release` or [GitHub Releases](https://github.com/XcilGin/afdec/releases/latest) | [**xcil.cc/flashaimaster →**](https://xcil.cc/flashaimaster) |
 
 ---
 

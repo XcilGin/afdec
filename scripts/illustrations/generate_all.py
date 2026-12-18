@@ -896,6 +896,91 @@ def frame_screenshot_html(out_html: Path, raw_png_path: Path, title_text: str, s
     out_html.write_text(html, encoding="utf-8")
 
 
+def write_flashaimaster_card_html(path: Path):
+    html = """<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1200px; height: 230px; overflow: hidden;
+    background: #090C12;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+    color: #F3F4F6;
+  }
+  .card {
+    position: relative; width: 1200px; height: 230px;
+    padding: 30px 44px;
+    background:
+      radial-gradient(520px 260px at 88% 50%, rgba(245, 158, 11, 0.22), transparent 72%),
+      radial-gradient(400px 220px at 12% 10%, rgba(56, 189, 248, 0.12), transparent 70%),
+      linear-gradient(125deg, #0E131F 0%, #0A0D14 55%, #16151B 100%);
+    border: 1px solid rgba(245, 158, 11, 0.34);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 36px;
+    overflow: hidden;
+  }
+  .grid {
+    position: absolute; inset: 0; opacity: 0.18;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 30px 30px;
+  }
+  .left { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 11px; max-width: 850px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: "SF Mono", Menlo, monospace; font-size: 11.5px; font-weight: 600;
+    color: #FCD34D; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: #F59E0B; box-shadow: 0 0 8px #F59E0B; }
+  h2 { font-size: 27px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; white-space: nowrap; }
+  h2 span { color: #F59E0B; }
+  .desc { font-size: 14.5px; color: #9CA3AF; line-height: 1.5; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+  .tag {
+    font-family: "SF Mono", Menlo, monospace; font-size: 11.5px;
+    padding: 4px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.11); color: #E5E7EB;
+  }
+  .right {
+    position: relative; z-index: 2; flex-shrink: 0;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+  }
+  .cta {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 13px 24px; border-radius: 12px;
+    background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 60%, #EA580C 100%);
+    color: #090C12; font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em;
+    box-shadow: 0 10px 30px rgba(245, 158, 11, 0.34);
+  }
+  .url {
+    font-family: "SF Mono", Menlo, monospace; font-size: 12px; color: #9CA3AF;
+  }
+</style></head>
+<body>
+  <div class="card">
+    <div class="grid"></div>
+    <div class="left">
+      <div class="eyebrow"><span class="dot"></span>Official Flagship Desktop App · Built by the Author of Afdec</div>
+      <h2>Flash<span>AI</span>Master — Drag, Play &amp; Mod Classic Flash Games with AI</h2>
+      <p class="desc">Skip manual MCP/CLI wiring. Drop any classic <code>.swf</code> game into a turnkey desktop workbench with live in-app gameplay, instant visual playtesting, and natural-language AI modding.</p>
+      <div class="tags">
+        <span class="tag">Zero CLI / MCP Setup</span>
+        <span class="tag">Live In-App Flash Playback</span>
+        <span class="tag">Natural-Language Modding</span>
+        <span class="tag">macOS &amp; Windows</span>
+      </div>
+    </div>
+    <div class="right">
+      <div class="cta">Try FlashAIMaster ↗</div>
+      <div class="url">xcil.cc/flashaimaster</div>
+    </div>
+  </div>
+</body></html>"""
+    path.write_text(html, encoding="utf-8")
+
+
 def main():
     if not AFDEC_BIN.is_file():
         raise SystemExit(f"missing release binary: {AFDEC_BIN} (run cargo build --release --bin afdec)")
@@ -1151,6 +1236,10 @@ def main():
         arch_html = tmp_root / "arch.html"
         write_architecture_html(arch_html)
         subprocess.check_call([str(snap_bin), str(arch_html), str(ASSETS_DIR / "architecture-overview.png"), "1280", "680", "300"])
+
+        fam_html = tmp_root / "flashaimaster_card.html"
+        write_flashaimaster_card_html(fam_html)
+        subprocess.check_call([str(snap_bin), str(fam_html), str(ASSETS_DIR / "flashaimaster-card.png"), "1200", "230", "250"])
 
         print("[5/5] Done! Generated illustrations in docs/assets/:")
         for p in sorted(ASSETS_DIR.glob("*.png")):
