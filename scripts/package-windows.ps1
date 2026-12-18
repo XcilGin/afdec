@@ -91,10 +91,10 @@ Afdec Studio (Windows x64)
    - 也可以把任意 .swf 文件或游戏目录直接拖到 Afdec Studio.exe 图标上打开。
    - 关闭桌面窗口时会自动关闭后台 afdec.exe 引擎，不残留进程。
 
-2. 在窗口右上角点击「配置 API Key / 链接 CLI」：
-   - API Key 模式：支持 OpenAI、DeepSeek、Anthropic Claude、Google Gemini、OpenRouter、硅基流动、Ollama 及任意兼容接口。
-   - 本地 CLI 模式：自动扫描本机已安装的 Claude Code (claude)、Codex CLI (codex)、Gemini CLI (gemini)、OpenCode 及自定义 CLI，
-     运行时自动挂载到共享 MCP 引擎，工具调用与 SWF 预览实时同步。
+2. 两种连接 AI 的方式：
+   - 🔑 配置 API Key：支持 OpenAI、DeepSeek、Anthropic Claude、Google Gemini、OpenRouter、硅基流动、Ollama 及任意兼容接口，在窗口内直接对话驱动 28 个 SWF 工具。
+   - ⌘ 链接自己的 CLI（免填配置）：点右上角「链接自己的 CLI」，一键复制接入提示词直接发给你的 Claude Code / Codex / Gemini CLI / Cursor，
+     它会自动接入本机实时共享 MCP 引擎，工具调用与 SWF 预览实时同步到当前窗口。
 
 3. 命令行直接运行（PowerShell / Windows Terminal）：
    - .\afdec.exe ui

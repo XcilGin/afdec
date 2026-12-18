@@ -5,10 +5,9 @@
 //! - `/mcp` & `/sse` live Streamable HTTP MCP endpoint sharing the exact same `DaemonCore` (`Engine`).
 
 use crate::agent::{run_chat_turn, AgentEvent, ChatTurnRequest};
-use crate::cli_bridge::{detect_local_clis, test_cli_profile};
 use crate::config::{
-    generate_id, generate_launch_token, now_ms, ApiProviderProfile, ChatMode, ChatSession,
-    CliPresetKind, CliProfile, ProviderKind, SessionStore, StudioConfig,
+    generate_id, generate_launch_token, now_ms, ApiProviderProfile, ChatSession, ProviderKind,
+    SessionStore, StudioConfig,
 };
 use crate::llm::{fetch_provider_models, test_provider_connection, CancelController};
 use crate::picker::{pick_path, PickerKind};
@@ -73,14 +72,11 @@ pub struct StudioState {
     pub sessions: Mutex<SessionStore>,
     pub active_runs: Mutex<FxHashMap<String, ActiveRunHandle>>,
     pub event_bus: broadcast::Sender<String>,
-    pub tool_obs_bus: broadcast::Sender<ToolObservation>,
     pub recent_activity: Mutex<VecDeque<Value>>,
 }
 
 impl StudioState {
     pub fn record_tool_observation(&self, obs: ToolObservation) {
-        let _ = self.tool_obs_bus.send(obs.clone());
-
         let is_mutating = !obs.tool.is_read_only();
         let entry = json!({
             "id": generate_id("act"),
@@ -180,7 +176,6 @@ pub async fn bind_studio_server(
     }
 
     let (event_bus, _) = broadcast::channel(128);
-    let (tool_obs_bus, _) = broadcast::channel(128);
 
     let state = Arc::new(StudioState {
         core: Arc::clone(&core),
@@ -192,7 +187,6 @@ pub async fn bind_studio_server(
         sessions: Mutex::new(sessions),
         active_runs: Mutex::new(FxHashMap::default()),
         event_bus,
-        tool_obs_bus,
         recent_activity: Mutex::new(VecDeque::new()),
     });
 
@@ -513,9 +507,7 @@ pub fn list_workspace_summaries(engine: &Engine) -> Vec<Value> {
 
 #[derive(Deserialize)]
 struct ConfigUpdatePayload {
-    active_mode: Option<ChatMode>,
     active_provider_id: Option<Option<String>>,
-    active_cli_id: Option<Option<String>>,
     max_tool_turns: Option<u32>,
     global_proxy_url: Option<Option<String>>,
 }
@@ -567,29 +559,6 @@ struct ProviderTestPayload {
 }
 
 #[derive(Deserialize)]
-struct CliUpsertPayload {
-    id: Option<String>,
-    name: String,
-    #[serde(default)]
-    preset: CliPresetKind,
-    command: String,
-    #[serde(default)]
-    args_template: Vec<String>,
-    #[serde(default)]
-    extra_args: Vec<String>,
-    #[serde(default)]
-    working_dir: Option<String>,
-    #[serde(default)]
-    prompt_via_stdin: bool,
-    #[serde(default)]
-    env: BTreeMap<String, String>,
-    #[serde(default = "default_true_fn")]
-    enabled: bool,
-    #[serde(default)]
-    set_active: bool,
-}
-
-#[derive(Deserialize)]
 struct PickerPayload {
     kind: PickerKind,
     default_name: Option<String>,
@@ -627,9 +596,7 @@ struct SessionCreatePayload {
 struct ChatSendPayload {
     session_id: Option<String>,
     message: String,
-    mode: Option<ChatMode>,
     provider_id: Option<String>,
-    cli_id: Option<String>,
     active_workspace_id: Option<u64>,
 }
 
@@ -731,9 +698,6 @@ async fn handle_api_request(
 ) -> io::Result<()> {
     match (req.method.as_str(), path) {
         ("GET", "/api/bootstrap") => {
-            let detected_clis = tokio::task::spawn_blocking(detect_local_clis)
-                .await
-                .unwrap_or_default();
             let config_view = state
                 .config
                 .lock()
@@ -764,7 +728,6 @@ async fn handle_api_request(
                     "config": config_view,
                     "workspaces": workspaces,
                     "sessions": sessions,
-                    "detected_clis": detected_clis,
                     "env_keys": detect_env_key_hints(),
                     "recent_activity": activity,
                 }),
@@ -812,14 +775,8 @@ async fn handle_api_request(
             };
             let save_res = {
                 let mut cfg = state.config.lock().unwrap_or_else(|e| e.into_inner());
-                if let Some(m) = payload.active_mode {
-                    cfg.active_mode = m;
-                }
                 if let Some(pid) = payload.active_provider_id {
                     cfg.active_provider_id = pid;
-                }
-                if let Some(cid) = payload.active_cli_id {
-                    cfg.active_cli_id = cid;
                 }
                 if let Some(turns) = payload.max_tool_turns {
                     cfg.max_tool_turns = turns.clamp(1, 40);
@@ -901,7 +858,6 @@ async fn handle_api_request(
 
                 if p.set_active || cfg.active_provider_id.is_none() {
                     cfg.active_provider_id = Some(target_id.clone());
-                    cfg.active_mode = ChatMode::Api;
                 }
 
                 cfg.save().map(|()| (target_id, cfg.to_view()))
@@ -994,105 +950,6 @@ async fn handle_api_request(
                 Ok(models) => write_json(stream, "200 OK", &json!({ "models": models })).await,
                 Err(e) => write_json(stream, "400 Bad Request", &json!({ "error": e })).await,
             }
-        }
-
-        ("GET", "/api/clis/detect") => {
-            let detected = tokio::task::spawn_blocking(detect_local_clis)
-                .await
-                .unwrap_or_default();
-            write_json(stream, "200 OK", &json!({ "detected_clis": detected })).await
-        }
-
-        ("POST", "/api/clis") => {
-            let p: CliUpsertPayload = match parse_body_json(&req) {
-                Ok(v) => v,
-                Err(e) => return write_json(stream, "400 Bad Request", &json!({ "error": e })).await,
-            };
-            if p.name.trim().is_empty() || p.command.trim().is_empty() {
-                return write_json(
-                    stream,
-                    "400 Bad Request",
-                    &json!({ "error": "CLI 名称和可执行命令/路径不能为空" }),
-                )
-                .await;
-            }
-            let save_res = {
-                let mut cfg = state.config.lock().unwrap_or_else(|e| e.into_inner());
-                let target_id = p
-                    .id
-                    .as_deref()
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-                    .map(str::to_owned)
-                    .unwrap_or_else(|| generate_id("cli"));
-                let entry = CliProfile {
-                    id: target_id.clone(),
-                    name: p.name.trim().to_owned(),
-                    preset: p.preset,
-                    command: p.command.trim().to_owned(),
-                    args_template: p.args_template,
-                    extra_args: p.extra_args,
-                    working_dir: p.working_dir.filter(|s| !s.trim().is_empty()),
-                    prompt_via_stdin: p.prompt_via_stdin,
-                    env: p.env,
-                    enabled: p.enabled,
-                };
-                if let Some(slot) = cfg.clis.iter_mut().find(|x| x.id == target_id) {
-                    *slot = entry;
-                } else {
-                    cfg.clis.push(entry);
-                }
-                if p.set_active || cfg.active_cli_id.is_none() {
-                    cfg.active_cli_id = Some(target_id.clone());
-                    if p.set_active {
-                        cfg.active_mode = ChatMode::Cli;
-                    }
-                }
-                cfg.save().map(|()| (target_id, cfg.to_view()))
-            };
-            match save_res {
-                Ok((saved_id, view)) => {
-                    write_json(stream, "200 OK", &json!({ "id": saved_id, "config": view })).await
-                }
-                Err(e) => {
-                    write_json(
-                        stream,
-                        "500 Internal Server Error",
-                        &json!({ "error": format!("保存 CLI 配置失败：{e}") }),
-                    )
-                    .await
-                }
-            }
-        }
-
-        ("DELETE", p) if p.starts_with("/api/clis/") => {
-            let id = percent_decode(p.trim_start_matches("/api/clis/"));
-            let view = {
-                let mut cfg = state.config.lock().unwrap_or_else(|e| e.into_inner());
-                cfg.clis.retain(|x| x.id != id);
-                if cfg.active_cli_id.as_deref() == Some(id.as_str()) {
-                    cfg.active_cli_id = cfg.clis.first().map(|x| x.id.clone());
-                }
-                let _ = cfg.save();
-                cfg.to_view()
-            };
-            write_json(stream, "200 OK", &json!({ "config": view })).await
-        }
-
-        ("POST", "/api/clis/test") => {
-            let cli: CliProfile = match parse_body_json(&req) {
-                Ok(v) => v,
-                Err(e) => return write_json(stream, "400 Bad Request", &json!({ "error": e })).await,
-            };
-            let res = tokio::task::spawn_blocking(move || test_cli_profile(&cli))
-                .await
-                .unwrap_or_else(|e| crate::cli_bridge::CliTestResult {
-                    ok: false,
-                    resolved_path: None,
-                    version: None,
-                    message: format!("检测异常：{e}"),
-                });
-            write_json(stream, "200 OK", &json!(res)).await
         }
 
         ("POST", "/api/picker") => {
@@ -1365,9 +1222,8 @@ async fn handle_api_request(
                     .unwrap_or_else(|| generate_id("chat"))
             });
 
-            let (mode, provider, proxy_url, cli, max_tool_turns) = {
+            let (provider, proxy_url, max_tool_turns) = {
                 let cfg = state.config.lock().unwrap_or_else(|e| e.into_inner());
-                let mode = p.mode.unwrap_or(cfg.active_mode);
                 let prov = p
                     .provider_id
                     .as_deref()
@@ -1375,13 +1231,7 @@ async fn handle_api_request(
                     .and_then(|id| cfg.providers.iter().find(|x| x.id == id))
                     .cloned();
                 let proxy = prov.as_ref().and_then(|pr| cfg.effective_proxy_for(pr));
-                let cli = p
-                    .cli_id
-                    .as_deref()
-                    .or(cfg.active_cli_id.as_deref())
-                    .and_then(|id| cfg.clis.iter().find(|x| x.id == id))
-                    .cloned();
-                (mode, prov, proxy, cli, cfg.max_tool_turns)
+                (prov, proxy, cfg.max_tool_turns)
             };
 
             let cancel_ctrl = CancelController::new();
@@ -1413,10 +1263,8 @@ async fn handle_api_request(
                         run_id,
                         session_id,
                         user_message: p.message,
-                        mode,
                         provider,
                         proxy_url,
-                        cli,
                         active_workspace_id: p.active_workspace_id,
                         max_tool_turns,
                     },

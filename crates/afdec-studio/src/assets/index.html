@@ -18,7 +18,7 @@
             <div class="brand-sub" id="appVersion">SWF AI Workbench</div>
           </div>
         </div>
-        <button id="mcpCopyPill" class="mcp-pill" title="点击复制本地共享 MCP 地址">
+        <button id="mcpCopyPill" class="mcp-pill" title="点击打开「链接自己的 CLI」提示词">
           <span class="dot dot-live"></span>
           <span id="mcpPortLabel">MCP</span>
         </button>
@@ -46,7 +46,7 @@
         </div>
         <div id="workspaceList" class="workspace-list"></div>
 
-        <!-- Quick Code / Symbol Filter inside active workspace -->
+        <!-- Quick Code Filter inside active workspace -->
         <div id="wsQuickBrowser" class="ws-browser hidden">
           <div class="ws-browser-bar">
             <input id="unitFilterInput" class="input input-sm" type="text" placeholder="过滤 AS3/AS2 代码单元…" />
@@ -59,7 +59,7 @@
       <!-- Chat Sessions Section -->
       <section class="rail-section rail-sessions">
         <div class="section-head">
-          <span class="section-title">对话历史</span>
+          <span class="section-title">内置对话历史</span>
           <button id="btnNewChat" class="btn btn-ghost btn-xs">＋ 新对话</button>
         </div>
         <div id="sessionList" class="session-list"></div>
@@ -68,19 +68,19 @@
 
     <!-- Main Center Area -->
     <main class="main-pane">
-      <!-- Top Mode & Connection Header -->
+      <!-- Top Header -->
       <header class="topbar">
         <div class="topbar-left">
-          <div class="mode-switch" role="tablist" aria-label="连接模式">
-            <button id="modeBtnApi" class="mode-btn active" data-mode="api">🔑 API Key</button>
-            <button id="modeBtnCli" class="mode-btn" data-mode="cli">⌘ 本地 CLI</button>
-          </div>
           <div class="active-engine-wrap">
-            <select id="activeEngineSelect" class="select select-engine" aria-label="当前模型或 CLI"></select>
+            <select id="activeEngineSelect" class="select select-engine" aria-label="当前 API 模型"></select>
           </div>
+          <button id="btnOpenApiHub" class="btn btn-secondary btn-sm">🔑 配置 API Key</button>
         </div>
         <div class="topbar-right">
-          <button id="btnOpenHub" class="btn btn-accent btn-sm">⚙ 配置 API Key / 链接 CLI</button>
+          <button id="btnOpenCliHub" class="btn btn-cli-link btn-sm">
+            <span id="cliLiveDot" class="dot dot-cyan"></span>
+            <span id="cliLinkBtnLabel">⌘ 链接自己的 CLI</span>
+          </button>
           <button id="btnToggleInspector" class="btn btn-secondary btn-sm">预览与活动</button>
         </div>
       </header>
@@ -99,7 +99,7 @@
             id="chatInput"
             class="composer-input"
             rows="1"
-            placeholder="输入指令让 AI 分析、渲染或修改 SWF（Enter 发送，Shift+Enter 换行）…"
+            placeholder="使用内置 API Key 对话分析或修改 SWF（Enter 发送，Shift+Enter 换行）…"
           ></textarea>
           <div class="composer-footer">
             <div class="composer-meta">
@@ -143,7 +143,7 @@
           </div>
         </div>
         <div id="previewCanvasWrap" class="preview-canvas-wrap">
-          <div class="preview-placeholder">打开 SWF 后点击「渲染」查看无头视觉预览</div>
+          <div class="preview-placeholder">打开 SWF 后点击「渲染」，或由已链接的外部 CLI 调用 visual_render 自动同步预览</div>
         </div>
         <div id="previewMeta" class="preview-meta"></div>
       </div>
@@ -163,7 +163,7 @@
       <!-- Tab: Live MCP Activity Feed -->
       <div id="tabActivity" class="inspector-panel">
         <div class="activity-head">
-          <span class="text-muted">共享引擎实时调用流（含 API 与桥接 CLI）</span>
+          <span class="text-muted">共享引擎实时调用流（含 API 与外部 CLI）</span>
           <button id="btnClearActivity" class="btn btn-ghost btn-xs">清空</button>
         </div>
         <div id="activityList" class="activity-list"></div>
@@ -171,20 +171,20 @@
     </aside>
   </div>
 
-  <!-- Connection Hub Modal: API Keys & Local CLI Bridge -->
+  <!-- Connection Hub Modal: API Keys & Zero-Form CLI Prompt -->
   <div id="hubModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="hubTitle">
     <div class="modal-card modal-hub">
       <div class="modal-header">
         <div>
-          <h2 id="hubTitle">连接中心 — API Key 与本地 CLI</h2>
-          <p class="modal-sub">填写你自己的大模型 API Key，或直接链接本机已安装的 AI CLI（实时共享同一个 Afdec SWF 工作区）</p>
+          <h2 id="hubTitle">连接中心 — API Key 与链接自己的 CLI</h2>
+          <p class="modal-sub">填写 API Key 在内置对话中直接使用，或复制一段提示词直接发给你的 Claude Code / Codex / Gemini CLI / Cursor 完成接入</p>
         </div>
         <button id="btnCloseHub" class="icon-btn icon-btn-lg" title="关闭">✕</button>
       </div>
 
       <div class="hub-tabs">
         <button id="hubTabApi" class="hub-tab active" data-hub-tab="api">🔑 API Key 配置（BYOK）</button>
-        <button id="hubTabCli" class="hub-tab" data-hub-tab="cli">⌘ 本地 CLI 链接</button>
+        <button id="hubTabCli" class="hub-tab" data-hub-tab="cli">⌘ 链接自己的 CLI（复制提示词）</button>
         <button id="hubTabGeneral" class="hub-tab" data-hub-tab="general">⚡ 引擎与代理</button>
       </div>
 
@@ -235,7 +235,7 @@
 
             <label class="field">
               <div class="field-label-row">
-                <span>API Key <small class="text-muted">（仅加密权限 0600 保存在本机 ~/.afdec/studio.json，也支持填写 env:VAR_NAME）</small></span>
+                <span>API Key <small class="text-muted">（仅 0600 权限保存在本机 ~/.afdec/studio.json，也支持填写 env:VAR_NAME）</small></span>
                 <span id="provKeyStatus" class="key-status"></span>
               </div>
               <div class="input-group">
@@ -291,107 +291,58 @@
         </div>
       </div>
 
-      <!-- Hub Panel 2: Local CLI Bridge -->
+      <!-- Hub Panel 2: Zero-Form Prompt-Based CLI Linking -->
       <div id="hubPanelCli" class="hub-panel">
         <div class="mcp-banner">
           <div>
-            <div class="mcp-banner-title">共享实时 MCP 引擎已就绪</div>
+            <div class="mcp-banner-title">
+              <span class="dot dot-live" style="margin-right:6px"></span>共享实时 MCP 引擎已运行
+              <span id="cliConnectStatusPill" class="pill pill-cyan" style="margin-left:8px">等待你的 CLI 接入…</span>
+            </div>
             <div class="mcp-banner-sub">
-              本地 CLI 运行时会自动通过 <code class="mono">afdec mcp-proxy</code> 挂载到
-              <code id="hubMcpUrl" class="mono"></code>，与界面共享同一份已打开的 SWF 工作区和渲染缓存。
+              不需要填写任何路径或配置表单——把下面这段提示词直接发给你的 <strong>Claude Code / Codex / Gemini CLI / Cursor / Antigravity</strong>，它会自动完成 MCP 接入；接入后对 SWF 的每一步操作与渲染都会实时同步到当前窗口。
             </div>
           </div>
           <button id="btnCopyMcpUrl" class="btn btn-secondary btn-sm">复制 MCP 地址</button>
         </div>
 
-        <div class="detected-section">
-          <div class="hub-col-head">
-            <span>自动检测到的本机 AI CLI</span>
-            <button id="btnRescanClis" class="btn btn-ghost btn-xs">↻ 重新扫描</button>
+        <div class="cli-prompt-card">
+          <div class="cli-prompt-head">
+            <div class="cli-mode-pills">
+              <button id="promptModeLive" class="preset-chip active" data-pmode="live" type="button">⚡ 实时联动当前 Studio 窗口（推荐）</button>
+              <button id="promptModeStandalone" class="preset-chip" data-pmode="standalone" type="button">📦 独立常驻模式（关闭窗口后仍可用）</button>
+            </div>
+            <button id="btnCopyCliPrompt" class="btn btn-primary" type="button">📋 一键复制提示词发给 CLI</button>
           </div>
-          <div id="detectedCliGrid" class="detected-grid"></div>
+          <pre id="cliPromptPreview" class="cli-prompt-pre"></pre>
         </div>
 
-        <div class="hub-split mt-12">
-          <div class="hub-list-col">
-            <div class="hub-col-head">
-              <span>已链接的 CLI 列表</span>
-              <button id="btnNewCli" class="btn btn-ghost btn-xs">＋ 自定义 CLI</button>
-            </div>
-            <div id="cliProfileList" class="profile-list"></div>
-          </div>
-
-          <div class="hub-form-col">
-            <input type="hidden" id="cliId" />
-            <div class="form-grid">
-              <label class="field">
-                <span>显示名称</span>
-                <input id="cliName" class="input" type="text" placeholder="例如：Claude Code / 我的 Codex" />
-              </label>
-              <label class="field">
-                <span>桥接预设协议</span>
-                <select id="cliPreset" class="select">
-                  <option value="claude_code">Claude Code (自动注入 --mcp-config)</option>
-                  <option value="codex">OpenAI Codex CLI (自动注入 -c mcp_servers)</option>
-                  <option value="gemini_cli">Gemini CLI (自动隔离注入 .gemini/settings.json)</option>
-                  <option value="open_code">OpenCode CLI</option>
-                  <option value="custom">自定义 CLI 命令模板</option>
-                </select>
-              </label>
-            </div>
-
-            <label class="field">
-              <span>可执行命令或绝对路径</span>
-              <div class="input-group">
-                <input id="cliCommand" class="input mono flex-1" type="text" placeholder="claude / codex / gemini 或 /usr/local/bin/my-cli" />
-                <button id="btnPickCliBin" class="btn btn-secondary btn-sm" type="button">浏览…</button>
+        <details class="advanced-box mt-12">
+          <summary>或者直接复制快捷命令 / JSON 配置（适合手动执行）</summary>
+          <div class="snippet-list mt-8">
+            <div class="snippet-row">
+              <div class="snippet-meta">
+                <span class="snippet-title">Claude Code 一行命令</span>
+                <code id="snipClaude" class="mono snippet-code"></code>
               </div>
-            </label>
-
-            <div id="cliCustomArgsWrap" class="field hidden">
-              <span>自定义参数模板（每行一个参数，点击插入占位符）</span>
-              <div class="placeholder-chips">
-                <button type="button" class="mini-chip" data-ph="{{prompt}}">{{prompt}}</button>
-                <button type="button" class="mini-chip" data-ph="{{mcp_url}}">{{mcp_url}}</button>
-                <button type="button" class="mini-chip" data-ph="{{mcp_config_file}}">{{mcp_config_file}}</button>
-                <button type="button" class="mini-chip" data-ph="{{afdec_bin}}">{{afdec_bin}}</button>
-                <button type="button" class="mini-chip" data-ph="{{workspace_path}}">{{workspace_path}}</button>
+              <button id="btnCopySnipClaude" class="btn btn-secondary btn-xs" type="button">复制</button>
+            </div>
+            <div class="snippet-row">
+              <div class="snippet-meta">
+                <span class="snippet-title">OpenAI Codex CLI 一行命令</span>
+                <code id="snipCodex" class="mono snippet-code"></code>
               </div>
-              <textarea id="cliArgsTemplate" class="input mono textarea-sm" rows="3" placeholder="--mcp-config&#10;{{mcp_config_file}}&#10;-p&#10;{{prompt}}"></textarea>
-              <label class="checkbox-inline mt-6">
-                <input id="cliStdinPrompt" type="checkbox" /> 通过 stdin 传入提示词（不追加到命令行参数）
-              </label>
+              <button id="btnCopySnipCodex" class="btn btn-secondary btn-xs" type="button">复制</button>
             </div>
-
-            <div class="form-grid">
-              <label class="field">
-                <span>附加参数（可选，空格分隔）</span>
-                <input id="cliExtraArgs" class="input mono" type="text" placeholder="例如：--model sonnet" />
-              </label>
-              <label class="field">
-                <span>工作目录（可选）</span>
-                <div class="input-group">
-                  <input id="cliWorkDir" class="input mono flex-1" type="text" placeholder="默认当前目录" />
-                  <button id="btnPickCliWorkDir" class="btn btn-secondary btn-sm" type="button">选择</button>
-                </div>
-              </label>
-            </div>
-
-            <label class="field">
-              <span>附加环境变量（可选，每行 KEY=VALUE）</span>
-              <textarea id="cliEnvInput" class="input mono textarea-sm" rows="2" placeholder="ANTHROPIC_BASE_URL=https://..."></textarea>
-            </label>
-
-            <div id="cliTestBanner" class="test-banner hidden"></div>
-
-            <div class="form-actions">
-              <button id="btnTestCli" class="btn btn-secondary" type="button">检测 CLI 可用性</button>
-              <button id="btnDeleteCli" class="btn btn-danger-ghost hidden" type="button">删除</button>
-              <div class="spacer"></div>
-              <button id="btnSaveCli" class="btn btn-primary" type="button">保存并设为当前 CLI</button>
+            <div class="snippet-row">
+              <div class="snippet-meta">
+                <span class="snippet-title">通用 mcpServers JSON（Cursor / Gemini CLI / Antigravity）</span>
+                <pre id="snipJson" class="mono snippet-pre"></pre>
+              </div>
+              <button id="btnCopySnipJson" class="btn btn-secondary btn-xs" type="button">复制</button>
             </div>
           </div>
-        </div>
+        </details>
       </div>
 
       <!-- Hub Panel 3: General & Proxy -->

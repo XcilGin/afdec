@@ -75,24 +75,22 @@
     mcpUrl: '',
     afdecBin: '',
     config: {
-      active_mode: 'api',
       active_provider_id: null,
-      active_cli_id: null,
       max_tool_turns: 18,
       global_proxy_url: null,
       recent_workspaces: [],
       providers: [],
-      clis: [],
     },
     workspaces: [],
     activeWorkspaceId: null,
     codeUnits: [],
     sessions: [],
     activeSessionId: null,
-    detectedClis: [],
     envKeys: [],
     activity: [],
     unreadActivity: 0,
+    externalCliLastTool: null,
+    cliPromptMode: 'live', // 'live' | 'standalone'
     inspectorTab: 'preview',
     inspectorOpen: true,
     activeCodeUri: null,
@@ -102,9 +100,7 @@
     activeRunId: null,
     activeAbort: null,
     streamingMsg: null,
-    // Connection hub editor selections
     editingProviderId: null,
-    editingCliId: null,
   };
 
   const $ = (id) => document.getElementById(id);
@@ -164,6 +160,95 @@
     ta.remove();
   }
 
+  // ==================== Prompt & Snippet Generators for User's Own CLI ====================
+
+  function buildCliConnectPrompt(mode = state.cliPromptMode) {
+    const mcpUrl = state.mcpUrl || 'http://127.0.0.1:8788/mcp';
+    const bin = state.afdecBin || 'afdec';
+    const openWsLines = state.workspaces.map((ws) => {
+      const m = ws.overview?.movies?.[0];
+      const alias = m ? m.alias : `workspace_${ws.workspace_id}`;
+      const vm = m ? String(m.vm || '').toUpperCase() : 'SWF';
+      const p = ws.root_path ? ` (${ws.root_path})` : '';
+      return `  - workspace_id=${ws.workspace_id} | ${alias} [${vm}, r${ws.head_revision}]${p}`;
+    });
+
+    if (mode === 'standalone') {
+      return [
+        '请帮我把本地的 Afdec（AI 原生 Flash/SWF 反编译与语义编辑引擎）配置为你的常驻 MCP 工具服务器（名称：`afdec`），完成后调用 `workspace_status` 或列出可用工具确认接入成功：',
+        '',
+        '- 传输方式：`stdio`',
+        `- 启动命令：\`${bin}\``,
+        '- 启动参数：`["mcp"]`',
+        '',
+        '标准 MCP JSON 参考：',
+        JSON.stringify({ mcpServers: { afdec: { command: bin, args: ['mcp'] } } }, null, 2),
+      ].join('\n');
+    }
+
+    const lines = [
+      '请帮我把本地正在运行的 Afdec Studio（AI 原生 Flash/SWF 语义引擎）接入为你的 MCP 工具服务器（名称：`afdec`），完成后调用 `graph_overview` 或 `workspace_status` 验证连接成功：',
+      '',
+      '1. 优先方式（Streamable HTTP MCP，实时共享我当前 Afdec Studio 窗口的工作区与预览）：',
+      `   - URL: ${mcpUrl}`,
+      '',
+      '2. 若你仅支持 stdio MCP，请使用下面命令桥接到同一实时工作区：',
+      `   - command: ${bin}`,
+      `   - args: ["mcp-proxy", "--url", "${mcpUrl}"]`,
+    ];
+    if (openWsLines.length > 0) {
+      lines.push(
+        '',
+        '当前我已经在 Afdec Studio 中打开了以下工作区，连上后你可以直接操作，无需重新打开：',
+        ...openWsLines,
+      );
+    }
+    lines.push(
+      '',
+      '接入成功后，你调用 Afdec 对 SWF 所做的分析、修改与 visual_render 渲染都会实时同步显示在我的 Afdec Studio 窗口中。',
+    );
+    return lines.join('\n');
+  }
+
+  function renderCliPromptPanel() {
+    const mcpUrl = state.mcpUrl || 'http://127.0.0.1:8788/mcp';
+    const bin = state.afdecBin || 'afdec';
+    const isLive = state.cliPromptMode !== 'standalone';
+
+    $('promptModeLive')?.classList.toggle('active', isLive);
+    $('promptModeStandalone')?.classList.toggle('active', !isLive);
+
+    const promptText = buildCliConnectPrompt(state.cliPromptMode);
+    if ($('cliPromptPreview')) {
+      $('cliPromptPreview').textContent = promptText;
+    }
+
+    const claudeCmd = isLive
+      ? `claude mcp add --transport http afdec ${mcpUrl}`
+      : `claude mcp add afdec -- "${bin}" mcp`;
+    const codexCmd = isLive
+      ? `codex mcp add afdec -- "${bin}" mcp-proxy --url ${mcpUrl}`
+      : `codex mcp add afdec -- "${bin}" mcp`;
+    const jsonCfg = isLive
+      ? JSON.stringify({ mcpServers: { afdec: { command: bin, args: ['mcp-proxy', '--url', mcpUrl] } } }, null, 2)
+      : JSON.stringify({ mcpServers: { afdec: { command: bin, args: ['mcp'] } } }, null, 2);
+
+    if ($('snipClaude')) $('snipClaude').textContent = claudeCmd;
+    if ($('snipCodex')) $('snipCodex').textContent = codexCmd;
+    if ($('snipJson')) $('snipJson').textContent = jsonCfg;
+
+    const statusPill = $('cliConnectStatusPill');
+    if (statusPill) {
+      if (state.externalCliLastTool) {
+        statusPill.className = 'pill pill-green';
+        statusPill.textContent = `✓ 已联动外部 CLI · 最近调用 ${state.externalCliLastTool}`;
+      } else {
+        statusPill.className = 'pill pill-cyan';
+        statusPill.textContent = '等待你的 CLI 接入…';
+      }
+    }
+  }
+
   // ==================== Safe Markdown Renderer ====================
 
   function renderMarkdown(raw) {
@@ -176,10 +261,7 @@
     });
 
     src = escapeHtml(src);
-
-    // Inline code
     src = src.replace(/`([^`\n]+)`/g, '<code>$1</code>');
-    // Bold & italic
     src = src.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     src = src.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
 
@@ -243,9 +325,11 @@
       state.config = data.config || state.config;
       state.workspaces = data.workspaces || [];
       state.sessions = data.sessions || [];
-      state.detectedClis = data.detected_clis || [];
       state.envKeys = data.env_keys || [];
       state.activity = data.recent_activity || [];
+
+      const ext = state.activity.find((a) => a.source === 'mcp_client');
+      if (ext) state.externalCliLastTool = ext.tool;
 
       if (state.workspaces.length > 0 && !state.activeWorkspaceId) {
         state.activeWorkspaceId = state.workspaces[0].workspace_id;
@@ -257,7 +341,6 @@
       $('appVersion').textContent = `v${state.version} · SWF Engine`;
       const port = state.mcpUrl.match(/:(\d+)\//)?.[1] || '';
       $('mcpPortLabel').textContent = port ? `MCP :${port}` : 'MCP Live';
-      $('hubMcpUrl').textContent = state.mcpUrl;
       $('infoMcpUrl').textContent = state.mcpUrl;
       $('infoAfdecBin').textContent = state.afdecBin;
 
@@ -284,16 +367,29 @@
           }
           renderWorkspaces();
           renderComposerMeta();
+          renderCliPromptPanel();
           if (state.activeWorkspaceId) loadCodeUnits();
         } else if (msg.type === 'mcp_activity' && msg.entry) {
           state.activity.unshift(msg.entry);
           if (state.activity.length > 60) state.activity.pop();
+          if (msg.entry.source === 'mcp_client') {
+            const firstTime = !state.externalCliLastTool;
+            state.externalCliLastTool = msg.entry.tool;
+            renderTopbar();
+            renderCliPromptPanel();
+            if (firstTime) {
+              toast(`已检测到外部 CLI 接入（${msg.entry.tool}），工作区实时同步中`, 'ok');
+            }
+            if (msg.entry.image_png_base64) {
+              showPreviewImage(msg.entry.image_png_base64, `来自外部 CLI · ${msg.entry.tool} (${msg.entry.duration_ms}ms)`);
+            }
+          }
           if (state.inspectorTab !== 'activity') {
             state.unreadActivity++;
           }
           renderActivity();
         }
-      } catch { /* ignore heartbeat/noise */ }
+      } catch { /* ignore */ }
     };
     es.onerror = () => {
       es.close();
@@ -310,54 +406,46 @@
     renderChat();
     renderComposerMeta();
     renderActivity();
+    renderCliPromptPanel();
   }
 
   function renderTopbar() {
-    const mode = state.config.active_mode || 'api';
-    $('modeBtnApi').classList.toggle('active', mode === 'api');
-    $('modeBtnCli').classList.toggle('active', mode === 'cli');
-
     const sel = $('activeEngineSelect');
     sel.innerHTML = '';
 
-    if (mode === 'api') {
-      if (state.config.providers.length === 0) {
-        const opt = document.createElement('option');
-        opt.value = '';
-        opt.textContent = '未配置 API Key — 点击右侧添加 →';
-        sel.appendChild(opt);
-      } else {
-        for (const p of state.config.providers) {
-          const opt = document.createElement('option');
-          opt.value = p.id;
-          const warn = p.effective_key_ready ? '' : ' [未填 Key]';
-          opt.textContent = `${p.name} · ${p.model}${warn}`;
-          if (p.id === state.config.active_provider_id) opt.selected = true;
-          sel.appendChild(opt);
-        }
-      }
+    if (state.config.providers.length === 0) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = '内置对话：未配置 API Key';
+      sel.appendChild(opt);
     } else {
-      if (state.config.clis.length === 0) {
+      for (const p of state.config.providers) {
         const opt = document.createElement('option');
-        opt.value = '';
-        opt.textContent = '未链接本地 CLI — 点击右侧链接 →';
+        opt.value = p.id;
+        const warn = p.effective_key_ready ? '' : ' [未填 Key]';
+        opt.textContent = `${p.name} · ${p.model}${warn}`;
+        if (p.id === state.config.active_provider_id) opt.selected = true;
         sel.appendChild(opt);
-      } else {
-        for (const c of state.config.clis) {
-          const opt = document.createElement('option');
-          opt.value = c.id;
-          opt.textContent = `⌘ ${c.name} (${c.command})`;
-          if (c.id === state.config.active_cli_id) opt.selected = true;
-          sel.appendChild(opt);
-        }
       }
+    }
+
+    const cliBtn = $('btnOpenCliHub');
+    const cliDot = $('cliLiveDot');
+    const cliLbl = $('cliLinkBtnLabel');
+    if (state.externalCliLastTool) {
+      cliBtn.classList.add('connected');
+      cliDot.className = 'dot dot-live';
+      cliLbl.textContent = '⌘ CLI 已联动';
+    } else {
+      cliBtn.classList.remove('connected');
+      cliDot.className = 'dot dot-cyan';
+      cliLbl.textContent = '⌘ 链接自己的 CLI';
     }
 
     $('app').classList.toggle('inspector-collapsed', !state.inspectorOpen);
   }
 
   function renderWorkspaces() {
-    // Recent select
     const rec = state.config.recent_workspaces || [];
     const recWrap = $('recentWorkspacesWrap');
     const recSel = $('recentSelect');
@@ -421,6 +509,7 @@
         state.activeWorkspaceId = ws.workspace_id;
         renderWorkspaces();
         renderComposerMeta();
+        renderCliPromptPanel();
         loadCodeUnits();
       });
       list.appendChild(card);
@@ -536,35 +625,17 @@
 
   function renderEmptyOnboarding(container) {
     const hasApi = state.config.providers.length > 0;
-    const hasCli = state.config.clis.length > 0;
-    const availableDetected = state.detectedClis.filter((d) => d.available);
-
-    const detectedHtml = availableDetected.length > 0
-      ? availableDetected.map((d) => {
-          const linked = state.config.clis.some((c) => c.preset === d.preset);
-          return `
-            <div class="cli-quick-row">
-              <div style="min-width:0">
-                <div style="font-weight:600;font-size:12.5px">⌘ ${escapeHtml(d.name)}</div>
-                <div class="text-muted mono" style="font-size:11px;overflow:hidden;text-overflow:ellipsis">${escapeHtml(d.version || d.resolved_path || d.binary_name)}</div>
-              </div>
-              <button class="btn ${linked ? 'btn-secondary' : 'btn-primary'} btn-xs quick-link-cli" data-preset="${escapeHtml(d.preset)}">
-                ${linked ? '切换到此 CLI' : '一键链接'}
-              </button>
-            </div>
-          `;
-        }).join('')
-      : `<div class="text-muted">未在常见 PATH 中检测到 claude / codex / gemini，可点击下方手动指定路径或自定义 CLI。</div>`;
+    const previewPrompt = buildCliConnectPrompt('live').split('\n').slice(0, 5).join('\n');
 
     container.innerHTML = `
       <div class="welcome-hero">
         <h1>Afdec Studio</h1>
-        <p>填写自己的 API Key，或直接链接本机 AI CLI，实时反编译、预览与修改 Flash SWF</p>
+        <p>两种零门槛用法：填写自己的 API Key 直接对话，或复制提示词发给自己的 AI CLI 实时联动当前 SWF 工作区</p>
       </div>
       <div class="onboard-grid">
         <div class="onboard-card">
           <h3>🔑 填写自己的 API Key ${hasApi ? '<span class="pill pill-green">已配置</span>' : ''}</h3>
-          <p>支持 OpenAI、DeepSeek、Anthropic Claude、Google Gemini、OpenRouter、Ollama 及任意兼容接口，直驱 Afdec 全部 28 个语义工具。</p>
+          <p>支持 OpenAI、DeepSeek、Anthropic Claude、Google Gemini、OpenRouter、Ollama 及任意兼容接口，在当前窗口内直接对话驱动 Afdec 全部 28 个语义工具。</p>
           <div class="onboard-chips">
             <button class="preset-chip onboard-preset" data-preset="openai">OpenAI</button>
             <button class="preset-chip onboard-preset" data-preset="deepseek">DeepSeek</button>
@@ -578,11 +649,14 @@
         </div>
 
         <div class="onboard-card">
-          <h3>⌘ 链接自己的本机 CLI ${hasCli ? '<span class="pill pill-cyan">已链接</span>' : ''}</h3>
-          <p>直接桥接本机 Coding CLI，自动挂载到 Afdec Studio 实时共享 MCP 引擎，工具调用与 SWF 渲染实时同步到界面。</p>
-          ${detectedHtml}
+          <h3>⌘ 链接自己的 CLI ${state.externalCliLastTool ? '<span class="pill pill-green">已联动</span>' : '<span class="pill pill-cyan">免填配置</span>'}</h3>
+          <p>无需手动填写路径或参数，一键复制提示词直接发给你的 <strong>Claude Code / Codex / Gemini CLI / Cursor</strong>，它会自动挂载到本机实时共享 MCP 引擎。</p>
+          <div class="onboard-prompt-preview">${escapeHtml(previewPrompt)}</div>
           <div class="spacer"></div>
-          <button class="btn btn-secondary btn-sm" id="btnOnboardCli">管理 / 添加自定义 CLI</button>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary btn-sm flex-1" id="btnOnboardCopyPrompt">📋 一键复制接入提示词</button>
+            <button class="btn btn-secondary btn-sm" id="btnOnboardCli">查看详情</button>
+          </div>
         </div>
       </div>
     `;
@@ -595,8 +669,8 @@
     });
     container.querySelector('#btnOnboardApi')?.addEventListener('click', () => openHub('api'));
     container.querySelector('#btnOnboardCli')?.addEventListener('click', () => openHub('cli'));
-    container.querySelectorAll('.quick-link-cli').forEach((btn) => {
-      btn.addEventListener('click', () => quickEnableDetectedCli(btn.dataset.preset));
+    container.querySelector('#btnOnboardCopyPrompt')?.addEventListener('click', () => {
+      copyText(buildCliConnectPrompt('live'), '已复制接入提示词，直接粘贴发送给你的 CLI 即可');
     });
   }
 
@@ -694,17 +768,12 @@
       wsPill.textContent = '未打开 SWF';
     }
 
-    const mode = state.config.active_mode;
     const hint = $('composerModeHint');
-    if (mode === 'api') {
-      const p = state.config.providers.find((x) => x.id === state.config.active_provider_id);
-      hint.textContent = p ? `API 直连 · ${p.name} / ${p.model}` : '请先配置 API Key';
-    } else {
-      const c = state.config.clis.find((x) => x.id === state.config.active_cli_id);
-      hint.textContent = c ? `本地 CLI 桥接 · ${c.name} (共享 MCP)` : '请先链接本地 CLI';
-    }
+    const p = state.config.providers.find((x) => x.id === state.config.active_provider_id);
+    hint.textContent = p
+      ? `API 直连 · ${p.name} / ${p.model}`
+      : '使用内置对话请先配置 API Key，或点右上角复制提示词给自己的 CLI';
 
-    // Context-aware starter chips
     const chips = $('quickChips');
     chips.innerHTML = '';
     const prompts = ws
@@ -744,14 +813,14 @@
     const list = $('activityList');
     list.innerHTML = '';
     if (state.activity.length === 0) {
-      list.innerHTML = '<div class="text-muted" style="padding:10px">暂无引擎调用记录。通过 API 或本地 CLI 调用工具后将实时显示在这里。</div>';
+      list.innerHTML = '<div class="text-muted" style="padding:10px">暂无引擎调用记录。内置对话或外部 CLI 调用工具后将实时显示在这里。</div>';
       return;
     }
     for (const item of state.activity) {
       const div = document.createElement('div');
       div.className = 'activity-item';
       const srcPill = item.source === 'mcp_client'
-        ? '<span class="pill pill-cyan">MCP/CLI</span>'
+        ? '<span class="pill pill-cyan">外部 CLI</span>'
         : '<span class="pill">Studio</span>';
       const okPill = item.ok
         ? `<span class="pill pill-green">${item.duration_ms}ms</span>`
@@ -778,6 +847,17 @@
     }
   }
 
+  function showPreviewImage(b64, metaText) {
+    const img = document.createElement('img');
+    img.src = `data:image/png;base64,${b64}`;
+    img.alt = metaText || 'SWF Render';
+    img.addEventListener('click', () => openLightbox(img.src, metaText));
+    const wrap = $('previewCanvasWrap');
+    wrap.innerHTML = '';
+    wrap.appendChild(img);
+    $('previewMeta').textContent = metaText || '';
+  }
+
   // ==================== Workspace Operations ====================
 
   async function openWorkspacePath(path) {
@@ -792,6 +872,7 @@
       $('manualPathInput').value = '';
       renderWorkspaces();
       renderComposerMeta();
+      renderCliPromptPanel();
       await loadCodeUnits();
       toast('SWF 工作区已打开', 'ok');
     } catch (e) {
@@ -844,6 +925,7 @@
         state.activeWorkspaceId = state.workspaces[0]?.workspace_id ?? null;
         renderWorkspaces();
         renderComposerMeta();
+        renderCliPromptPanel();
         if (state.activeWorkspaceId) loadCodeUnits();
         toast('工作区已关闭');
       } catch (e) {
@@ -881,15 +963,8 @@
       });
       const b64 = res.image_png_base64 || res.result?.png_base64;
       if (!b64) throw new Error('引擎未返回 PNG 图像');
-      const img = document.createElement('img');
-      img.src = `data:image/png;base64,${b64}`;
-      img.alt = rawTarget;
-      img.addEventListener('click', () => openLightbox(img.src, `${rawTarget} · Frame ${frame}`));
-      const wrap = $('previewCanvasWrap');
-      wrap.innerHTML = '';
-      wrap.appendChild(img);
       const r = res.result || {};
-      $('previewMeta').textContent = `${r.width_px || '?'}×${r.height_px || '?'} px · ${r.child_boxes?.length ?? 0} 组件 · ${res.duration_ms}ms`;
+      showPreviewImage(b64, `${r.width_px || '?'}×${r.height_px || '?'} px · ${r.child_boxes?.length ?? 0} 组件 · ${res.duration_ms}ms`);
     } catch (e) {
       $('previewCanvasWrap').innerHTML = `<div class="preview-placeholder" style="color:var(--red)">渲染失败：${escapeHtml(e.message)}</div>`;
     }
@@ -985,15 +1060,9 @@
     const text = input.value.trim();
     if (!text) return;
 
-    const mode = state.config.active_mode || 'api';
-    if (mode === 'api' && !state.config.active_provider_id) {
-      toast('请先填写并保存一个 API Key 配置', 'err');
+    if (!state.config.active_provider_id) {
+      toast('请先填写并保存一个 API Key 配置（或点右上角复制提示词给自己的 CLI）', 'err');
       openHub('api');
-      return;
-    }
-    if (mode === 'cli' && !state.config.active_cli_id) {
-      toast('请先链接并启用一个本地 CLI', 'err');
-      openHub('cli');
       return;
     }
 
@@ -1006,7 +1075,6 @@
     input.value = '';
     autoResizeTextarea();
 
-    // Optimistically push user message
     sess.messages.push({
       id: `local_${Date.now()}`,
       role: 'user',
@@ -1025,10 +1093,10 @@
     state.streamingMsg = {
       session_id: sess.id,
       role: 'assistant',
-      engine_label: mode === 'api' ? 'API Agent' : 'Local CLI',
+      engine_label: 'API Agent',
       content: '',
       thinking: '',
-      status: mode === 'cli' ? '正在启动本地 CLI…' : '正在连接模型…',
+      status: '正在连接模型…',
       tool_steps: [],
       streaming: true,
     };
@@ -1046,9 +1114,7 @@
         body: JSON.stringify({
           session_id: sess.id,
           message: text,
-          mode,
           provider_id: state.config.active_provider_id,
-          cli_id: state.config.active_cli_id,
           active_workspace_id: state.activeWorkspaceId,
         }),
       });
@@ -1189,13 +1255,13 @@
     toast('已停止当前任务');
   }
 
-  // ==================== Connection Hub (API Keys & Local CLIs) ====================
+  // ==================== Connection Hub (API Keys & CLI Prompt) ====================
 
   function openHub(tab = 'api') {
     $('hubModal').classList.remove('hidden');
     switchHubTab(tab);
     renderHubProviders();
-    renderHubClis();
+    renderCliPromptPanel();
     $('cfgGlobalProxy').value = state.config.global_proxy_url || '';
     $('cfgMaxTurns').value = String(state.config.max_tool_turns || 18);
   }
@@ -1209,13 +1275,13 @@
     $('hubPanelApi').classList.toggle('active', tab === 'api');
     $('hubPanelCli').classList.toggle('active', tab === 'cli');
     $('hubPanelGeneral').classList.toggle('active', tab === 'general');
+    if (tab === 'cli') renderCliPromptPanel();
   }
 
   function renderHubProviders() {
     const list = $('providerList');
     list.innerHTML = '';
 
-    // Env key quick chips
     const envWrap = $('envKeyChips');
     envWrap.innerHTML = '';
     for (const ek of state.envKeys.filter((e) => e.present)) {
@@ -1278,15 +1344,9 @@
     $('provProxy').value = p && p.proxy_url ? p.proxy_url : '';
     $('btnDeleteProvider').classList.toggle('hidden', !p);
     $('provTestBanner').classList.add('hidden');
-    renderHubProvidersListHighlight();
-  }
-
-  function renderHubProvidersListHighlight() {
-    // Lightweight re-render of profile list selection
-    const list = $('providerList');
-    const items = list.querySelectorAll('.profile-item');
-    state.config.providers.forEach((p, idx) => {
-      if (items[idx]) items[idx].classList.toggle('selected', p.id === state.editingProviderId);
+    const items = $('providerList').querySelectorAll('.profile-item');
+    state.config.providers.forEach((pr, idx) => {
+      if (items[idx]) items[idx].classList.toggle('selected', pr.id === state.editingProviderId);
     });
   }
 
@@ -1399,226 +1459,6 @@
     }
   }
 
-  // ==================== CLI Hub Logic ====================
-
-  function renderHubClis() {
-    const grid = $('detectedCliGrid');
-    grid.innerHTML = '';
-    for (const d of state.detectedClis) {
-      const linked = state.config.clis.find((c) => c.preset === d.preset);
-      const card = document.createElement('div');
-      card.className = `detected-card ${d.available ? 'available' : ''}`;
-      card.innerHTML = `
-        <div class="detected-info">
-          <div class="detected-name">
-            <span class="dot ${d.available ? 'dot-live' : 'dot-off'}"></span>
-            <span>${escapeHtml(d.name)}</span>
-          </div>
-          <div class="detected-path" title="${escapeHtml(d.resolved_path || '')}">
-            ${d.available ? escapeHtml(d.version || d.resolved_path) : `未检测到 \`${escapeHtml(d.binary_name)}\``}
-          </div>
-        </div>
-        <button class="btn ${d.available ? 'btn-primary' : 'btn-secondary'} btn-xs">
-          ${linked ? '使用此 CLI' : (d.available ? '一键链接' : '手动配置')}
-        </button>
-      `;
-      card.querySelector('button').addEventListener('click', () => {
-        if (d.available) {
-          quickEnableDetectedCli(d.preset);
-        } else {
-          loadCliForm({
-            id: '',
-            name: d.name,
-            preset: d.preset,
-            command: d.binary_name,
-            args_template: [],
-            extra_args: [],
-            working_dir: '',
-            prompt_via_stdin: false,
-            env: {},
-            enabled: true,
-          });
-        }
-      });
-      grid.appendChild(card);
-    }
-
-    const list = $('cliProfileList');
-    list.innerHTML = '';
-    if (state.config.clis.length === 0) {
-      list.innerHTML = '<div class="text-muted" style="padding:8px">点击上方「一键链接」或添加自定义 CLI</div>';
-    } else {
-      for (const c of state.config.clis) {
-        const isActive = c.id === state.config.active_cli_id;
-        const isSel = c.id === state.editingCliId;
-        const item = document.createElement('div');
-        item.className = `profile-item ${isSel ? 'selected' : ''}`;
-        item.innerHTML = `
-          <div class="profile-item-title">
-            <span>⌘ ${escapeHtml(c.name)}</span>
-            ${isActive ? '<span class="pill pill-cyan">当前</span>' : ''}
-          </div>
-          <div class="profile-item-sub">${escapeHtml(c.command)}</div>
-        `;
-        item.addEventListener('click', () => loadCliForm(c));
-        list.appendChild(item);
-      }
-    }
-
-    if (!state.editingCliId && state.config.clis.length > 0 && !$('cliName').value) {
-      const active = state.config.clis.find((x) => x.id === state.config.active_cli_id) || state.config.clis[0];
-      loadCliForm(active);
-    }
-  }
-
-  async function quickEnableDetectedCli(preset) {
-    const existing = state.config.clis.find((c) => c.preset === preset);
-    if (existing) {
-      await updateGlobalConfig({ active_mode: 'cli', active_cli_id: existing.id });
-      loadCliForm(existing);
-      renderHubClis();
-      toast(`已切换到本地 CLI「${existing.name}」`, 'ok');
-      return;
-    }
-    const det = state.detectedClis.find((d) => d.preset === preset);
-    if (!det) return;
-    try {
-      const res = await api('POST', '/api/clis', {
-        id: det.id_hint,
-        name: det.name,
-        preset: det.preset,
-        command: det.resolved_path || det.binary_name,
-        args_template: [],
-        extra_args: [],
-        working_dir: null,
-        prompt_via_stdin: false,
-        env: {},
-        enabled: true,
-        set_active: true,
-      });
-      state.config = res.config;
-      state.editingCliId = res.id;
-      renderHubClis();
-      renderAll();
-      toast(`已链接并启用「${det.name}」`, 'ok');
-    } catch (e) {
-      toast(`链接失败：${e.message}`, 'err');
-    }
-  }
-
-  function loadCliForm(c) {
-    state.editingCliId = c && c.id ? c.id : null;
-    $('cliId').value = c && c.id ? c.id : '';
-    $('cliName').value = c ? c.name : '';
-    $('cliPreset').value = c ? (c.preset || 'custom') : 'custom';
-    $('cliCommand').value = c ? c.command : '';
-    $('cliArgsTemplate').value = c && c.args_template ? c.args_template.join('\n') : '';
-    $('cliExtraArgs').value = c && c.extra_args ? c.extra_args.join(' ') : '';
-    $('cliWorkDir').value = c && c.working_dir ? c.working_dir : '';
-    $('cliStdinPrompt').checked = !!(c && c.prompt_via_stdin);
-    const envLines = c && c.env ? Object.entries(c.env).map(([k, v]) => `${k}=${v}`).join('\n') : '';
-    $('cliEnvInput').value = envLines;
-    $('btnDeleteCli').classList.toggle('hidden', !(c && c.id));
-    $('cliTestBanner').classList.add('hidden');
-    syncCliPresetFields();
-    renderHubClis();
-  }
-
-  function syncCliPresetFields() {
-    const isCustom = $('cliPreset').value === 'custom';
-    $('cliCustomArgsWrap').classList.toggle('hidden', !isCustom);
-  }
-
-  function collectCliDraft() {
-    const env = {};
-    for (const line of $('cliEnvInput').value.split('\n')) {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith('#')) continue;
-      const idx = trimmed.indexOf('=');
-      if (idx > 0) {
-        env[trimmed.slice(0, idx).trim()] = trimmed.slice(idx + 1).trim();
-      }
-    }
-    const argsTemplate = $('cliArgsTemplate').value
-      .split('\n')
-      .map((s) => s.trim())
-      .filter(Boolean);
-    const extraArgs = $('cliExtraArgs').value
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean);
-
-    return {
-      id: $('cliId').value.trim() || null,
-      name: $('cliName').value.trim(),
-      preset: $('cliPreset').value,
-      command: $('cliCommand').value.trim(),
-      args_template: argsTemplate,
-      extra_args: extraArgs,
-      working_dir: $('cliWorkDir').value.trim() || null,
-      prompt_via_stdin: $('cliStdinPrompt').checked,
-      env,
-      enabled: true,
-      set_active: true,
-    };
-  }
-
-  async function saveCliForm() {
-    const draft = collectCliDraft();
-    if (!draft.name || !draft.command) {
-      toast('请填写 CLI 名称和可执行命令/路径', 'err');
-      return;
-    }
-    try {
-      const res = await api('POST', '/api/clis', draft);
-      state.config = res.config;
-      state.editingCliId = res.id;
-      const saved = state.config.clis.find((x) => x.id === res.id);
-      if (saved) loadCliForm(saved);
-      renderAll();
-      toast(`已保存并启用 CLI「${draft.name}」`, 'ok');
-    } catch (e) {
-      toast(`保存失败：${e.message}`, 'err');
-    }
-  }
-
-  async function testCliDraft() {
-    const draft = collectCliDraft();
-    if (!draft.command) {
-      toast('请先填写 CLI 命令或路径', 'err');
-      return;
-    }
-    const banner = $('cliTestBanner');
-    banner.className = 'test-banner';
-    banner.textContent = '正在检测本机 CLI 可执行性与版本…';
-    banner.classList.remove('hidden');
-    try {
-      const res = await api('POST', '/api/clis/test', { ...draft, id: draft.id || 'probe' });
-      banner.className = `test-banner ${res.ok ? 'ok' : 'err'}`;
-      banner.textContent = res.ok
-        ? `✓ ${res.message} (${res.resolved_path})`
-        : `✕ ${res.message}`;
-    } catch (e) {
-      banner.className = 'test-banner err';
-      banner.textContent = `✕ ${e.message}`;
-    }
-  }
-
-  async function deleteCurrentCli() {
-    const id = $('cliId').value.trim();
-    if (!id) return;
-    try {
-      const res = await api('DELETE', `/api/clis/${encodeURIComponent(id)}`);
-      state.config = res.config;
-      state.editingCliId = null;
-      loadCliForm(state.config.clis[0] || null);
-      renderAll();
-      toast('已删除该 CLI 配置');
-    } catch (e) {
-      toast(`删除失败：${e.message}`, 'err');
-    }
-  }
-
   async function updateGlobalConfig(patch) {
     try {
       const res = await api('PUT', '/api/config', patch);
@@ -1639,27 +1479,36 @@
   }
 
   function wireEvents() {
-    $('mcpCopyPill').addEventListener('click', () => copyText(state.mcpUrl, `已复制共享 MCP 地址：${state.mcpUrl}`));
+    $('mcpCopyPill').addEventListener('click', () => openHub('cli'));
     $('btnCopyMcpUrl').addEventListener('click', () => copyText(state.mcpUrl, `已复制共享 MCP 地址：${state.mcpUrl}`));
 
-    // Mode switch & active engine selector
-    $('modeBtnApi').addEventListener('click', () => updateGlobalConfig({ active_mode: 'api' }));
-    $('modeBtnCli').addEventListener('click', () => updateGlobalConfig({ active_mode: 'cli' }));
     $('activeEngineSelect').addEventListener('change', (e) => {
-      const val = e.target.value || null;
-      if (state.config.active_mode === 'api') {
-        updateGlobalConfig({ active_provider_id: val });
-      } else {
-        updateGlobalConfig({ active_cli_id: val });
-      }
+      updateGlobalConfig({ active_provider_id: e.target.value || null });
     });
 
-    $('btnOpenHub').addEventListener('click', () => openHub(state.config.active_mode || 'api'));
+    $('btnOpenApiHub').addEventListener('click', () => openHub('api'));
+    $('btnOpenCliHub').addEventListener('click', () => openHub('cli'));
     $('btnCloseHub').addEventListener('click', closeHub);
     $('hubModal').addEventListener('click', (e) => { if (e.target === $('hubModal')) closeHub(); });
     document.querySelectorAll('.hub-tab').forEach((b) => {
       b.addEventListener('click', () => switchHubTab(b.dataset.hubTab));
     });
+
+    // CLI prompt mode & copy buttons
+    $('promptModeLive').addEventListener('click', () => {
+      state.cliPromptMode = 'live';
+      renderCliPromptPanel();
+    });
+    $('promptModeStandalone').addEventListener('click', () => {
+      state.cliPromptMode = 'standalone';
+      renderCliPromptPanel();
+    });
+    $('btnCopyCliPrompt').addEventListener('click', () => {
+      copyText(buildCliConnectPrompt(state.cliPromptMode), '已复制接入提示词，直接发给你的 CLI 即可');
+    });
+    $('btnCopySnipClaude').addEventListener('click', () => copyText($('snipClaude').textContent, '已复制 Claude Code 命令'));
+    $('btnCopySnipCodex').addEventListener('click', () => copyText($('snipCodex').textContent, '已复制 Codex CLI 命令'));
+    $('btnCopySnipJson').addEventListener('click', () => copyText($('snipJson').textContent, '已复制 mcpServers JSON'));
 
     // Inspector toggle & tabs
     $('btnToggleInspector').addEventListener('click', () => {
@@ -1716,6 +1565,7 @@
         state.activeWorkspaceId = res.result?.workspace_id || state.workspaces[0]?.workspace_id;
         renderWorkspaces();
         renderComposerMeta();
+        renderCliPromptPanel();
         loadCodeUnits();
         toast('已创建空白 SWF 工作区', 'ok');
       } catch (e) {
@@ -1764,52 +1614,6 @@
     $('btnTestProvider').addEventListener('click', testProviderDraft);
     $('btnSaveProvider').addEventListener('click', saveProviderForm);
     $('btnDeleteProvider').addEventListener('click', deleteCurrentProvider);
-
-    // CLI Hub Controls
-    $('btnRescanClis').addEventListener('click', async () => {
-      try {
-        const res = await api('GET', '/api/clis/detect');
-        state.detectedClis = res.detected_clis || [];
-        renderHubClis();
-        toast('已重新扫描本机 CLI', 'ok');
-      } catch (e) { toast(e.message, 'err'); }
-    });
-    $('btnNewCli').addEventListener('click', () => loadCliForm({
-      id: '',
-      name: '',
-      preset: 'custom',
-      command: '',
-      args_template: ['--mcp-config', '{{mcp_config_file}}', '-p', '{{prompt}}'],
-      extra_args: [],
-      working_dir: '',
-      prompt_via_stdin: false,
-      env: {},
-      enabled: true,
-    }));
-    $('cliPreset').addEventListener('change', syncCliPresetFields);
-    $('btnPickCliBin').addEventListener('click', async () => {
-      try {
-        const res = await api('POST', '/api/picker', { kind: 'binary' });
-        if (res.path) $('cliCommand').value = res.path;
-      } catch (e) { toast(e.message, 'err'); }
-    });
-    $('btnPickCliWorkDir').addEventListener('click', async () => {
-      try {
-        const res = await api('POST', '/api/picker', { kind: 'folder' });
-        if (res.path) $('cliWorkDir').value = res.path;
-      } catch (e) { toast(e.message, 'err'); }
-    });
-    document.querySelectorAll('.placeholder-chips .mini-chip').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        const ta = $('cliArgsTemplate');
-        const sep = ta.value && !ta.value.endsWith('\n') ? '\n' : '';
-        ta.value = `${ta.value}${sep}${chip.dataset.ph}`;
-        ta.focus();
-      });
-    });
-    $('btnTestCli').addEventListener('click', testCliDraft);
-    $('btnSaveCli').addEventListener('click', saveCliForm);
-    $('btnDeleteCli').addEventListener('click', deleteCurrentCli);
 
     // General Settings
     $('btnSaveGeneral').addEventListener('click', async () => {

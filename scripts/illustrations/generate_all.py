@@ -5,7 +5,7 @@ Produces 6 publication-grade 2x Retina PNG visuals inside `docs/assets/`:
   1. hero-banner.png          - Afdec dark-obsidian vector studio Hero Banner
   2. studio-workbench.png     - Real live Afdec Studio UI (demo SWF + AI chat + live debug_overlay preview)
   3. studio-api-key.png       - Real live Connection Hub: BYOK API Key presets & live test
-  4. studio-cli-bridge.png    - Real live Connection Hub: Local CLI Bridge & shared MCP
+  4. studio-cli-bridge.png    - Real live Connection Hub: Zero-form CLI Prompt Copy & Shared MCP
   5. render-and-diff.png      - Real `afdec` tiny-skia headless render, debug_overlay & visual.diff showcase
   6. architecture-overview.png - High-craft system architecture & dual-mode client flow diagram
 """
@@ -527,11 +527,11 @@ def write_hero_html(path: Path, overlay_b64: str):
         </div>
       </div>
       <p class="sub">
-        100% 纯 Rust 构建的 AI 原生 SWF 反编译、双核编译（AVM2/AVM1）、无头视觉渲染与桌面工作台——填写自己的 API Key 或直连本机 AI CLI，零门槛实时检视与修改 Flash 工程。
+        100% 纯 Rust 构建的 AI 原生 SWF 反编译、双核编译（AVM2/AVM1）、无头视觉渲染与桌面工作台——填写自己的 API Key，或复制一段提示词直连本机 AI CLI，零门槛实时检视与修改 Flash 工程。
       </p>
       <div class="pills">
         <span class="pill amber">100% Pure Rust · Zero JVM</span>
-        <span class="pill cyan">BYOK API Key + Local CLI Bridge</span>
+        <span class="pill cyan">BYOK API Key + 1-Click CLI Prompt</span>
         <span class="pill green">28 MCP / JSON-RPC Tools</span>
         <span class="pill">AVM2 &amp; AVM1 Verifier</span>
         <span class="pill">macOS &amp; Windows Native Apps</span>
@@ -758,11 +758,11 @@ def write_architecture_html(path: Path):
           </div>
         </div>
         <div class="box">
-          <h4>⌘ 本地 CLI 桥接模式</h4>
-          <p>自动扫描并启动本机 Coding CLI，通过 <code>afdec mcp-proxy</code> 无缝共享同一份 SWF 工作区。</p>
+          <h4>⌘ 链接自己的 CLI（免填配置）</h4>
+          <p>一键复制接入提示词发给自己的 AI CLI，自动通过 <code>/mcp</code> 或 <code>afdec mcp-proxy</code> 实时共享工作区。</p>
           <div class="chips">
             <span class="chip">Claude Code</span><span class="chip">Codex CLI</span>
-            <span class="chip">Gemini CLI</span><span class="chip">自定义模板</span>
+            <span class="chip">Gemini CLI</span><span class="chip">Cursor</span>
           </div>
         </div>
         <div class="box">
@@ -1060,30 +1060,7 @@ def main():
             ]:
                 api_call(base_url, token, "POST", "/api/providers", prov)
 
-            for cli in [
-                {
-                    "id": "cli_claude",
-                    "name": "Claude Code",
-                    "preset": "claude_code",
-                    "command": "claude",
-                    "extra_args": ["--model", "sonnet"],
-                    "enabled": True,
-                    "set_active": False,
-                },
-                {
-                    "id": "cli_codex",
-                    "name": "OpenAI Codex CLI",
-                    "preset": "codex",
-                    "command": "codex",
-                    "extra_args": [],
-                    "enabled": True,
-                    "set_active": False,
-                },
-            ]:
-                api_call(base_url, token, "POST", "/api/clis", cli)
-
-            # Save demo sessions directly to isolated demo_home/sessions.json and restart?
-            # Even cleaner: inject the realistic demo chat session in-memory via JS setup on the live page!
+            # Inject realistic demo chat session in-memory via JS setup on the live page!
             print("[3/5] Capturing real live Afdec Studio UI screenshots (2x Retina)...")
 
             # Screenshot A: Main Workbench (with live demo chat + inline real render + right debug_overlay preview!)
@@ -1145,7 +1122,7 @@ def main():
             js_api_hub.write_text(
                 """
                 (() => {
-                  document.getElementById('btnOpenHub')?.click();
+                  document.getElementById('btnOpenApiHub')?.click();
                   setTimeout(() => {
                     const banner = document.getElementById('provTestBanner');
                     if (banner) {
@@ -1160,61 +1137,34 @@ def main():
             )
             subprocess.check_call([str(snap_bin), launch_url, str(ASSETS_DIR / "studio-api-key.png"), "1100", "760", "600", str(js_api_hub)])
 
-            # Screenshot C: Connection Hub — Local CLI Bridge tab with detected CLIs showcase
+            # Screenshot C: Connection Hub — Zero-Form CLI Prompt tab (mask local repo binary path for clean docs)
             js_cli_hub = tmp_root / "setup_cli_hub.js"
             js_cli_hub.write_text(
-                """
-                (() => {
-                  document.getElementById('btnOpenHub')?.click();
-                  setTimeout(() => {
-                    document.getElementById('hubTabCli')?.click();
-                    // Populate realistic cross-platform CLI detection statuses for documentation preview
-                    const grid = document.getElementById('detectedCliGrid');
-                    if (grid) {
-                      grid.innerHTML = `
-                        <div class="detected-card available">
-                          <div class="detected-info">
-                            <div class="detected-name"><span class="dot dot-live"></span><span>Claude Code</span></div>
-                            <div class="detected-path">2.1.x · /usr/local/bin/claude</div>
-                          </div>
-                          <button class="btn btn-primary btn-xs">使用此 CLI</button>
-                        </div>
-                        <div class="detected-card available">
-                          <div class="detected-info">
-                            <div class="detected-name"><span class="dot dot-live"></span><span>OpenAI Codex CLI</span></div>
-                            <div class="detected-path">0.46.0 · /opt/homebrew/bin/codex</div>
-                          </div>
-                          <button class="btn btn-primary btn-xs">使用此 CLI</button>
-                        </div>
-                        <div class="detected-card available">
-                          <div class="detected-info">
-                            <div class="detected-name"><span class="dot dot-live"></span><span>Gemini CLI</span></div>
-                            <div class="detected-path">0.12.x · ~/.npm-global/bin/gemini</div>
-                          </div>
-                          <button class="btn btn-primary btn-xs">一键链接</button>
-                        </div>
-                        <div class="detected-card">
-                          <div class="detected-info">
-                            <div class="detected-name"><span class="dot dot-off"></span><span>OpenCode CLI</span></div>
-                            <div class="detected-path">未检测到 opencode（可手动配置或添加自定义模板）</div>
-                          </div>
-                          <button class="btn btn-secondary btn-xs">手动配置</button>
-                        </div>`;
-                    }
-                    const envField = document.getElementById('cliEnvInput')?.closest('.field');
-                    if (envField) envField.style.display = 'none';
-                    const banner = document.getElementById('cliTestBanner');
-                    if (banner) {
-                      banner.className = 'test-banner ok';
-                      banner.textContent = '✓ 可用：claude 2.1.x — 运行时自动通过 afdec mcp-proxy 挂载共享 SWF 工作区';
-                      banner.classList.remove('hidden');
-                    }
-                  }, 180);
-                })();
+                f"""
+                (() => {{
+                  document.getElementById('btnOpenCliHub')?.click();
+                  setTimeout(() => {{
+                    const rawBin = {json.dumps(str(AFDEC_BIN))};
+                    const rawPort = {json.dumps(f":{port}/mcp")};
+                    for (const id of ['cliPromptPreview', 'snipClaude', 'snipCodex', 'snipJson']) {{
+                      const el = document.getElementById(id);
+                      if (el && el.textContent) {{
+                        el.textContent = el.textContent
+                          .split(rawBin).join('/usr/local/bin/afdec')
+                          .split(rawPort).join(':8788/mcp');
+                      }}
+                    }}
+                    const pill = document.getElementById('cliConnectStatusPill');
+                    if (pill) {{
+                      pill.className = 'pill pill-green';
+                      pill.textContent = '✓ 已联动外部 CLI · 最近调用 visual_render';
+                    }}
+                  }}, 180);
+                }})();
                 """,
                 encoding="utf-8",
             )
-            subprocess.check_call([str(snap_bin), launch_url, str(ASSETS_DIR / "studio-cli-bridge.png"), "1100", "810", "600", str(js_cli_hub)])
+            subprocess.check_call([str(snap_bin), launch_url, str(ASSETS_DIR / "studio-cli-bridge.png"), "1100", "760", "600", str(js_cli_hub)])
 
         finally:
             proc.terminate()

@@ -23,7 +23,7 @@ It requires **zero JVM**, **zero Flex SDK**, **zero Node/Python runtime**, and *
 
 ---
 
-## Afdec Studio — End-User Client (BYOK API Key & Local CLI Bridge)
+## Afdec Studio — End-User Client (BYOK API Key & 1-Click CLI Prompt)
 
 <p align="center">
   <img src="docs/assets/studio-workbench.png" alt="Afdec Studio Live SWF AI Workbench" width="100%" />
@@ -31,10 +31,10 @@ It requires **zero JVM**, **zero Flex SDK**, **zero Node/Python runtime**, and *
 
 Download prebuilt desktop apps from [**GitHub Releases (`v0.1.0`)**](https://github.com/XcilGin/afdec/releases/latest) or launch directly from the single binary (`afdec ui`):
 
-| Bring Your Own API Key (BYOK) | Bridge Your Local AI CLI |
+| Bring Your Own API Key (BYOK) | Link Your Own AI CLI (Zero-Form Prompt) |
 | :---: | :---: |
-| <img src="docs/assets/studio-api-key.png" alt="Afdec Studio BYOK API Key Connection Hub" width="100%" /> | <img src="docs/assets/studio-cli-bridge.png" alt="Afdec Studio Local CLI Bridge & Shared MCP" width="100%" /> |
-| **Multi-Protocol API Keys**: OpenAI / OpenAI-compatible (DeepSeek, OpenRouter, SiliconFlow, Ollama, custom base URL), Anthropic Claude, and Google Gemini — with live connectivity testing, model fetching, streaming 28-tool loops, multimodal PNG render feedback, and local `0600` key storage (`~/.afdec/studio.json`). | **Live Shared MCP CLI Bridge**: Auto-detects local `claude` (Claude Code), `codex` (OpenAI Codex CLI), `gemini` (Gemini CLI), `opencode`, and custom CLI templates — attaching them directly to Afdec Studio's live shared `/mcp` server via `afdec mcp-proxy` so edits and renders sync to the UI in real time. |
+| <img src="docs/assets/studio-api-key.png" alt="Afdec Studio BYOK API Key Connection Hub" width="100%" /> | <img src="docs/assets/studio-cli-bridge.png" alt="Afdec Studio Zero-Form CLI Prompt & Shared MCP" width="100%" /> |
+| **Multi-Protocol API Keys**: OpenAI / OpenAI-compatible (DeepSeek, OpenRouter, SiliconFlow, Ollama, custom base URL), Anthropic Claude, and Google Gemini — with live connectivity testing, model fetching, streaming 28-tool loops, multimodal PNG render feedback, and local `0600` key storage (`~/.afdec/studio.json`). | **Copy One Prompt, Zero Forms**: No binary paths, flags, or env forms to fill out — click once to copy a ready-to-send prompt (pre-filled with your live `/mcp` URL, `afdec mcp-proxy` stdio bridge, and currently open SWF workspaces) and paste it directly to **Claude Code**, **Codex CLI**, **Gemini CLI**, **Cursor**, or **Antigravity**. Every external tool call and `visual_render` syncs live to Studio. |
 
 ---
 

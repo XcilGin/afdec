@@ -1,12 +1,8 @@
-//! Unified Agent orchestrator executing turns in either:
-//! - **BYOK API Key Mode**: native multi-turn streaming & 28-tool loop against OpenAI/Compat, Anthropic, or Gemini
-//! - **Bridged Local CLI Mode**: spawns the user's linked CLI connected to Afdec Studio's live shared MCP server,
-//!   streaming stdout/stderr AND live MCP tool observations (including rendered PNGs) in real time.
+//! BYOK API Agent orchestrator: native multi-turn streaming & 28-tool Afdec execution loop
+//! against OpenAI / OpenAI-compatible, Anthropic Claude, and Google Gemini APIs.
 
-use crate::cli_bridge::{run_cli_turn, CliStreamEvent};
 use crate::config::{
-    generate_id, now_ms, ApiProviderProfile, ChatMessage, ChatMode, ChatSession, ChatToolStep,
-    CliProfile,
+    generate_id, now_ms, ApiProviderProfile, ChatMessage, ChatSession, ChatToolStep,
 };
 use crate::llm::{stream_llm_turn, CancelController, LlmMessage, LlmStreamDelta, LlmToolDef};
 use crate::server::StudioState;
@@ -30,7 +26,6 @@ pub enum AgentEvent {
     RunStarted {
         run_id: String,
         session_id: String,
-        mode: ChatMode,
         engine_label: String,
     },
     Status {
@@ -72,10 +67,8 @@ pub struct ChatTurnRequest {
     pub run_id: String,
     pub session_id: String,
     pub user_message: String,
-    pub mode: ChatMode,
     pub provider: Option<ApiProviderProfile>,
     pub proxy_url: Option<String>,
-    pub cli: Option<CliProfile>,
     pub active_workspace_id: Option<u64>,
     pub max_tool_turns: u32,
 }
@@ -160,37 +153,6 @@ fn build_api_system_prompt(engine: &Engine, active_workspace_id: Option<u64>) ->
     )
 }
 
-fn build_cli_prompt(
-    engine: &Engine,
-    active_workspace_id: Option<u64>,
-    prior_messages: &[ChatMessage],
-    user_message: &str,
-) -> String {
-    let ws_summary = describe_open_workspaces(engine, active_workspace_id);
-    let mut prompt = format!(
-        "[Afdec Studio Live Context]\n\
-         You are connected to Afdec Studio's live shared MCP server (`afdec`). \
-         All tools you call through the `afdec` MCP server operate directly on the live workspaces shown below, \
-         and your edits and renders update Afdec Studio's UI in real time.\n\n\
-         {ws_summary}\n"
-    );
-
-    // Include up to last 6 turns of compact conversation context for continuity
-    let recent_start = prior_messages.len().saturating_sub(6);
-    let recent = &prior_messages[recent_start..];
-    if !recent.is_empty() {
-        prompt.push_str("\n[Recent Conversation Context]\n");
-        for m in recent {
-            let snippet = truncate_chars(&m.content, 800);
-            prompt.push_str(&format!("{}: {}\n", m.role, snippet));
-        }
-    }
-
-    prompt.push_str("\n[Current User Request]\n");
-    prompt.push_str(user_message);
-    prompt
-}
-
 fn build_afdec_tool_defs() -> Vec<LlmToolDef> {
     all_mcp_tool_descriptors()
         .into_iter()
@@ -200,24 +162,6 @@ fn build_afdec_tool_defs() -> Vec<LlmToolDef> {
             parameters: d.input_schema,
         })
         .collect()
-}
-
-fn active_workspace_source_path(engine: &Engine, active_workspace_id: Option<u64>) -> Option<String> {
-    let ws_id = active_workspace_id
-        .map(afdec_engine::afdec_core::WorkspaceId)
-        .or_else(|| {
-            let mut ids = engine.list_workspaces();
-            ids.sort_by_key(|w| w.0);
-            ids.first().copied()
-        })?;
-    engine
-        .with_workspace_graph(ws_id, |g| {
-            Ok(g.root_path
-                .as_ref()
-                .map(|p| p.to_string_lossy().into_owned()))
-        })
-        .ok()
-        .flatten()
 }
 
 fn build_session_history_for_api(messages: &[ChatMessage]) -> Vec<LlmMessage> {
@@ -235,13 +179,7 @@ fn build_session_history_for_api(messages: &[ChatMessage]) -> Vec<LlmMessage> {
                 let summary: Vec<String> = msg
                     .tool_steps
                     .iter()
-                    .map(|s| {
-                        format!(
-                            "{}({})",
-                            s.name,
-                            if s.ok { "ok" } else { "err" }
-                        )
-                    })
+                    .map(|s| format!("{}({})", s.name, if s.ok { "ok" } else { "err" }))
                     .collect();
                 if !content.is_empty() {
                     content.push_str("\n\n");
@@ -258,7 +196,7 @@ fn build_session_history_for_api(messages: &[ChatMessage]) -> Vec<LlmMessage> {
     out
 }
 
-/// Executes one complete chat turn (API Key mode or Bridged CLI mode), streaming [`AgentEvent`]s.
+/// Executes one complete BYOK API Agent turn, streaming [`AgentEvent`]s.
 pub async fn run_chat_turn(
     state: Arc<StudioState>,
     req: ChatTurnRequest,
@@ -266,27 +204,18 @@ pub async fn run_chat_turn(
     cancel_tok: CancellationToken,
     tx: mpsc::UnboundedSender<AgentEvent>,
 ) {
-    let engine_label = match req.mode {
-        ChatMode::Api => req
-            .provider
-            .as_ref()
-            .map(|p| format!("{} · {}", p.name, p.model))
-            .unwrap_or_else(|| "API".to_owned()),
-        ChatMode::Cli => req
-            .cli
-            .as_ref()
-            .map(|c| format!("CLI · {}", c.name))
-            .unwrap_or_else(|| "CLI".to_owned()),
-    };
+    let engine_label = req
+        .provider
+        .as_ref()
+        .map(|p| format!("{} · {}", p.name, p.model))
+        .unwrap_or_else(|| "API".to_owned());
 
     let _ = tx.send(AgentEvent::RunStarted {
         run_id: req.run_id.clone(),
         session_id: req.session_id.clone(),
-        mode: req.mode,
         engine_label: engine_label.clone(),
     });
 
-    // Append user message to session immediately & snapshot prior messages
     let (prior_messages, session_title) = {
         let mut store = state.sessions.lock().unwrap_or_else(|e| e.into_inner());
         let sess = match store.sessions.iter_mut().find(|s| s.id == req.session_id) {
@@ -320,47 +249,26 @@ pub async fn run_chat_turn(
         (prior, title)
     };
 
-    let outcome = match req.mode {
-        ChatMode::Api => {
-            let Some(provider) = req.provider else {
-                let _ = tx.send(AgentEvent::RunError {
-                    error: "尚未配置或选择 API Key，请点击右上角「配置 API Key / 链接 CLI」添加。".to_owned(),
-                });
-                return;
-            };
-            run_api_agent_loop(
-                Arc::clone(&state),
-                provider,
-                req.proxy_url,
-                req.active_workspace_id,
-                req.max_tool_turns.clamp(1, 40),
-                &prior_messages,
-                &req.user_message,
-                cancel_ctrl,
-                cancel_tok,
-                tx.clone(),
-            )
-            .await
-        }
-        ChatMode::Cli => {
-            let Some(cli) = req.cli else {
-                let _ = tx.send(AgentEvent::RunError {
-                    error: "尚未链接或选择本地 CLI，请点击右上角「配置 API Key / 链接 CLI」启用或添加。".to_owned(),
-                });
-                return;
-            };
-            run_bridged_cli_turn(
-                Arc::clone(&state),
-                cli,
-                req.active_workspace_id,
-                &prior_messages,
-                &req.user_message,
-                cancel_ctrl,
-                tx.clone(),
-            )
-            .await
-        }
+    let Some(provider) = req.provider else {
+        let _ = tx.send(AgentEvent::RunError {
+            error: "尚未配置 API Key。请点击「配置 API Key」填入你的密钥，或点击「链接自己的 CLI」复制接入提示词直接发给你的本地 CLI。".to_owned(),
+        });
+        return;
     };
+
+    let outcome = run_api_agent_loop(
+        Arc::clone(&state),
+        provider,
+        req.proxy_url,
+        req.active_workspace_id,
+        req.max_tool_turns.clamp(1, 40),
+        &prior_messages,
+        &req.user_message,
+        cancel_ctrl,
+        cancel_tok,
+        tx.clone(),
+    )
+    .await;
 
     match outcome {
         Ok((text, thinking, tool_steps)) => {
@@ -645,119 +553,4 @@ async fn run_api_agent_loop(
         (!combined_thinking.is_empty()).then_some(combined_thinking),
         recorded_steps,
     ))
-}
-
-async fn run_bridged_cli_turn(
-    state: Arc<StudioState>,
-    cli: CliProfile,
-    active_workspace_id: Option<u64>,
-    prior_messages: &[ChatMessage],
-    user_message: &str,
-    cancel_ctrl: CancelController,
-    tx: mpsc::UnboundedSender<AgentEvent>,
-) -> Result<(String, Option<String>, Vec<ChatToolStep>), String> {
-    let prompt = build_cli_prompt(
-        &state.core.engine,
-        active_workspace_id,
-        prior_messages,
-        user_message,
-    );
-    let ws_path = active_workspace_source_path(&state.core.engine, active_workspace_id);
-    let mcp_url = state.mcp_url.clone();
-    let afdec_bin = state.afdec_bin.clone();
-
-    let mut obs_rx = state.tool_obs_bus.subscribe();
-    let (cli_ev_tx, mut cli_ev_rx) = mpsc::unbounded_channel::<CliStreamEvent>();
-
-    let mut handle = tokio::task::spawn_blocking(move || {
-        run_cli_turn(
-            &cli,
-            &prompt,
-            &mcp_url,
-            &afdec_bin,
-            ws_path.as_deref(),
-            &cancel_ctrl,
-            |ev| {
-                let _ = cli_ev_tx.send(ev);
-            },
-        )
-    });
-
-    let mut recorded_steps: Vec<ChatToolStep> = Vec::new();
-    let mut obs_seq: u64 = 1;
-
-    let forward_obs = |obs: ToolObservation,
-                       steps: &mut Vec<ChatToolStep>,
-                       seq: &mut u64,
-                       out_tx: &mpsc::UnboundedSender<AgentEvent>| {
-        // Only attach observations coming from non-default scopes (external/bridged MCP HTTP sessions)
-        if obs.scope_id == ClientScopeId::DEFAULT.0 {
-            return;
-        }
-        let call_id = format!("cli_mcp_{}", *seq);
-        *seq += 1;
-        let preview = obs
-            .result_json
-            .as_ref()
-            .and_then(|v| serde_json::to_string(v).ok())
-            .map(|s| truncate_chars(&s, MAX_UI_PREVIEW_CHARS))
-            .unwrap_or_default();
-        let step = ChatToolStep {
-            call_id: call_id.clone(),
-            name: obs.tool.mcp_name().to_owned(),
-            arguments: obs.arguments,
-            ok: obs.ok,
-            duration_ms: obs.duration_ms,
-            result_preview: preview.clone(),
-            error: obs.error_message.clone(),
-            image_png_base64: obs.image_png_base64.clone(),
-        };
-        let _ = out_tx.send(AgentEvent::ToolDone {
-            call_id,
-            name: step.name.clone(),
-            ok: step.ok,
-            duration_ms: step.duration_ms,
-            result_preview: preview,
-            error: step.error.clone(),
-            image_png_base64: step.image_png_base64.clone(),
-        });
-        steps.push(step);
-    };
-
-    let cli_result = loop {
-        tokio::select! {
-            res = &mut handle => break res,
-            Some(ev) = cli_ev_rx.recv() => {
-                match ev {
-                    CliStreamEvent::Thinking(d) => { let _ = tx.send(AgentEvent::ThinkingDelta { delta: d }); }
-                    CliStreamEvent::Text(d) => { let _ = tx.send(AgentEvent::TextDelta { delta: d }); }
-                    CliStreamEvent::Status(s) => { let _ = tx.send(AgentEvent::Status { text: s }); }
-                }
-            }
-            Ok(obs) = obs_rx.recv() => {
-                forward_obs(obs, &mut recorded_steps, &mut obs_seq, &tx);
-            }
-        }
-    };
-
-    // Drain any final events queued right before CLI exit
-    while let Ok(ev) = cli_ev_rx.try_recv() {
-        match ev {
-            CliStreamEvent::Thinking(d) => {
-                let _ = tx.send(AgentEvent::ThinkingDelta { delta: d });
-            }
-            CliStreamEvent::Text(d) => {
-                let _ = tx.send(AgentEvent::TextDelta { delta: d });
-            }
-            CliStreamEvent::Status(s) => {
-                let _ = tx.send(AgentEvent::Status { text: s });
-            }
-        }
-    }
-    while let Ok(obs) = obs_rx.try_recv() {
-        forward_obs(obs, &mut recorded_steps, &mut obs_seq, &tx);
-    }
-
-    let (text, thinking) = cli_result.map_err(|e| format!("CLI task join error: {e}"))??;
-    Ok((text, thinking, recorded_steps))
 }

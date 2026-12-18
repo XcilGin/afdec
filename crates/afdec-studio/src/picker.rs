@@ -10,7 +10,6 @@ pub enum PickerKind {
     File,
     Folder,
     Save,
-    Binary,
 }
 
 /// Opens a native OS dialog synchronously and returns `Ok(Some(path))`, `Ok(None)` on cancel,
@@ -45,10 +44,6 @@ fn pick_macos(kind: PickerKind, default_name: Option<&str>) -> Result<Option<Str
         }
         PickerKind::Folder => {
             r#"POSIX path of (choose folder with prompt "选择包含 SWF 的目录")"#.to_owned()
-        }
-        PickerKind::Binary => {
-            r#"POSIX path of (choose file with prompt "选择本地 CLI 可执行文件")"#
-                .to_owned()
         }
         PickerKind::Save => {
             let safe_name = default_name
@@ -100,9 +95,6 @@ fn pick_linux(kind: PickerKind, default_name: Option<&str>) -> Result<Option<Str
         }
         PickerKind::Folder => {
             cmd.args(["--directory", "--title=Select SWF Directory"]);
-        }
-        PickerKind::Binary => {
-            cmd.args(["--title=Select CLI Executable"]);
         }
         PickerKind::Save => {
             cmd.args(["--save", "--confirm-overwrite", "--title=Save SWF File"]);
@@ -163,13 +155,6 @@ fn pick_windows(kind: PickerKind, default_name: Option<&str>) -> Result<Option<S
             "$d = New-Object System.Windows.Forms.OpenFileDialog; \
              $d.Title = 'Select Flash SWF File'; \
              $d.Filter = 'SWF Files (*.swf)|*.swf|All Files (*.*)|*.*'; \
-             if ($d.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) { Write-Output $d.FileName }"
-                .to_owned()
-        }
-        PickerKind::Binary => {
-            "$d = New-Object System.Windows.Forms.OpenFileDialog; \
-             $d.Title = 'Select Local CLI Executable'; \
-             $d.Filter = 'Executables (*.exe;*.cmd;*.bat)|*.exe;*.cmd;*.bat|All Files (*.*)|*.*'; \
              if ($d.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) { Write-Output $d.FileName }"
                 .to_owned()
         }

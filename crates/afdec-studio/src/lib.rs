@@ -1,18 +1,15 @@
-//! Afdec Studio — Zero-dependency embedded local AI workbench & CLI bridge for Afdec.
+//! Afdec Studio — Zero-dependency embedded local AI workbench & live shared MCP host for Afdec.
 //!
 //! Features:
 //! - Bring Your Own API Key (BYOK): OpenAI / OpenAI-compatible, Anthropic Claude, Google Gemini
 //!   with full streaming + 28-tool Afdec execution loop & multimodal PNG rendering feedback.
-//! - Local CLI Bridge: Auto-detect and invoke local AI Coding CLIs (`claude`, `codex`, `gemini`,
-//!   `opencode`, or custom CLIs) attached directly to Afdec Studio's live shared MCP server via
-//!   Streamable HTTP or `afdec mcp-proxy`.
-//! - Live Shared SWF Workspace: Open/inspect/preview/verify/save SWF files synchronized in real
-//!   time across the UI, built-in API Agent, and bridged local CLIs.
+//! - Zero-Form CLI Linking: Generates a ready-to-paste prompt & live shared MCP bridge (`afdec mcp-proxy`)
+//!   so users simply send one prompt to their own CLI (Claude Code, Codex, Gemini CLI, Cursor, Antigravity)
+//!   and watch edits & renders sync live inside Afdec Studio.
 
 #![forbid(unsafe_code)]
 
 pub mod agent;
-pub mod cli_bridge;
 pub mod config;
 pub mod llm;
 pub mod mcp_proxy;

@@ -216,68 +216,11 @@ pub struct ApiProviderView {
     pub extra_headers: BTreeMap<String, String>,
 }
 
-/// Built-in CLI preset protocol for auto-injecting Afdec's live shared MCP server.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum CliPresetKind {
-    ClaudeCode,
-    Codex,
-    GeminiCli,
-    OpenCode,
-    Custom,
-}
-
-impl Default for CliPresetKind {
-    fn default() -> Self {
-        Self::Custom
-    }
-}
-
-/// User-linked local AI CLI profile bridged to Afdec's live shared MCP server.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct CliProfile {
-    pub id: String,
-    pub name: String,
-    #[serde(default)]
-    pub preset: CliPresetKind,
-    pub command: String,
-    #[serde(default)]
-    pub args_template: Vec<String>,
-    #[serde(default)]
-    pub extra_args: Vec<String>,
-    #[serde(default)]
-    pub working_dir: Option<String>,
-    #[serde(default)]
-    pub prompt_via_stdin: bool,
-    #[serde(default)]
-    pub env: BTreeMap<String, String>,
-    #[serde(default = "default_true")]
-    pub enabled: bool,
-}
-
-/// Active AI mode in the Studio top switcher.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum ChatMode {
-    Api,
-    Cli,
-}
-
-impl Default for ChatMode {
-    fn default() -> Self {
-        Self::Api
-    }
-}
-
 /// Persisted root configuration (`~/.afdec/studio.json`).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StudioConfig {
     #[serde(default)]
-    pub active_mode: ChatMode,
-    #[serde(default)]
     pub active_provider_id: Option<String>,
-    #[serde(default)]
-    pub active_cli_id: Option<String>,
     #[serde(default = "default_max_tool_turns")]
     pub max_tool_turns: u32,
     #[serde(default)]
@@ -286,21 +229,16 @@ pub struct StudioConfig {
     pub recent_workspaces: Vec<String>,
     #[serde(default)]
     pub providers: Vec<ApiProviderProfile>,
-    #[serde(default)]
-    pub clis: Vec<CliProfile>,
 }
 
 impl Default for StudioConfig {
     fn default() -> Self {
         Self {
-            active_mode: ChatMode::Api,
             active_provider_id: None,
-            active_cli_id: None,
             max_tool_turns: default_max_tool_turns(),
             global_proxy_url: None,
             recent_workspaces: Vec::new(),
             providers: Vec::new(),
-            clis: Vec::new(),
         }
     }
 }
@@ -308,27 +246,21 @@ impl Default for StudioConfig {
 /// UI-safe view of [`StudioConfig`] with masked API keys.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StudioConfigView {
-    pub active_mode: ChatMode,
     pub active_provider_id: Option<String>,
-    pub active_cli_id: Option<String>,
     pub max_tool_turns: u32,
     pub global_proxy_url: Option<String>,
     pub recent_workspaces: Vec<String>,
     pub providers: Vec<ApiProviderView>,
-    pub clis: Vec<CliProfile>,
 }
 
 impl StudioConfig {
     pub fn to_view(&self) -> StudioConfigView {
         StudioConfigView {
-            active_mode: self.active_mode,
             active_provider_id: self.active_provider_id.clone(),
-            active_cli_id: self.active_cli_id.clone(),
             max_tool_turns: self.max_tool_turns,
             global_proxy_url: self.global_proxy_url.clone(),
             recent_workspaces: self.recent_workspaces.clone(),
             providers: self.providers.iter().map(ApiProviderProfile::to_view).collect(),
-            clis: self.clis.clone(),
         }
     }
 
