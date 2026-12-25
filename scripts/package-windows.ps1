@@ -11,7 +11,7 @@ $ZipPath = Join-Path $DistDir "$PkgName.zip"
 Write-Host "[1/5] Building release afdec.exe..."
 Push-Location $RootDir
 try {
-    cargo build --release --bin afdec
+    cargo build --release --locked --bin afdec
     if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
 } finally {
     Pop-Location
@@ -53,7 +53,7 @@ try {
     if ($ClCmd) {
         Push-Location $TmpDir
         try {
-            & $ClCmd.Source /nologo /O2 /W3 /DUNICODE /D_UNICODE $SrcC $ResFile /Fe:$OutExe /link /SUBSYSTEM:WINDOWS user32.lib shell32.lib kernel32.lib advapi32.lib gdi32.lib
+            & $ClCmd.Source /nologo /utf-8 /O2 /W3 /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS $SrcC $ResFile "/Fe:$OutExe" /link /SUBSYSTEM:WINDOWS user32.lib shell32.lib kernel32.lib advapi32.lib gdi32.lib
             if ($LASTEXITCODE -ne 0) { throw "cl.exe failed" }
         } finally {
             Pop-Location

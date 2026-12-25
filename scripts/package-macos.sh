@@ -10,7 +10,7 @@ MACOS_DIR="$CONTENTS/MacOS"
 RES_DIR="$CONTENTS/Resources"
 
 echo "[1/5] Building release afdec binary..."
-(cd "$ROOT_DIR" && cargo build --release --bin afdec)
+(cd "$ROOT_DIR" && cargo build --release --locked --bin afdec)
 
 echo "[2/5] Preparing macOS .app bundle structure..."
 rm -rf "$APP_BUNDLE"

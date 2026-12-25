@@ -1,0 +1,171 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create or update (e.g. v0.2.0; leave empty for dry-run artifacts only)"
+        required: false
+        default: ""
+        type: string
+      publish_release:
+        description: "Publish artifacts to GitHub Release (requires non-empty tag)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos:
+    name: Build Afdec Studio (macOS arm64)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run workspace tests
+        run: cargo test --workspace --locked
+
+      - name: Package macOS Afdec Studio
+        run: |
+          bash scripts/package-macos.sh
+          "dist/Afdec Studio.app/Contents/Resources/afdec" --version
+          ARCH="$(uname -m)"
+          rm -f "dist/AfdecStudio-macOS-${ARCH}.zip"
+          (cd dist && zip -q -r -y "AfdecStudio-macOS-${ARCH}.zip" "Afdec Studio.app")
+          ls -lh "dist/AfdecStudio-macOS-${ARCH}.zip"
+
+      - name: Upload macOS release archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: dist/AfdecStudio-macOS-*.zip
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Afdec Studio (Windows x64)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Setup MSVC x64 developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Run workspace tests
+        shell: pwsh
+        run: cargo test --workspace --locked
+
+      - name: Package Windows x64 Afdec Studio
+        shell: pwsh
+        run: |
+          & ./scripts/package-windows.ps1
+          & "./dist/AfdecStudio-Windows-x64/afdec.exe" --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path "./dist/AfdecStudio-Windows-x64/Afdec Studio.exe")) {
+            throw "Missing dist/AfdecStudio-Windows-x64/Afdec Studio.exe"
+          }
+          if (-not (Test-Path "./dist/AfdecStudio-Windows-x64.zip")) {
+            throw "Missing dist/AfdecStudio-Windows-x64.zip"
+          }
+
+      - name: Upload Windows release archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: dist/AfdecStudio-Windows-x64.zip
+          if-no-files-found: error
+
+  build-linux:
+    name: Build Afdec CLI (Linux x86_64)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build and package Linux x86_64 CLI
+        run: |
+          cargo build --release --locked --bin afdec
+          ./target/release/afdec --version
+          rm -rf dist/afdec-linux-x86_64 dist/afdec-linux-x86_64.tar.gz
+          mkdir -p dist/afdec-linux-x86_64
+          cp target/release/afdec LICENSE README.md dist/afdec-linux-x86_64/
+          chmod +x dist/afdec-linux-x86_64/afdec
+          tar -C dist -czf dist/afdec-linux-x86_64.tar.gz afdec-linux-x86_64
+          ls -lh dist/afdec-linux-x86_64.tar.gz
+
+      - name: Upload Linux release archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          path: dist/afdec-linux-x86_64.tar.gz
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: [build-macos, build-windows, build-linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish_release == true && inputs.tag != '')
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd release-assets
+          sha256sum AfdecStudio-*.zip afdec-*.tar.gz > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG="$REF_NAME"
+          fi
+          if gh release view "$TAG" -R "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber -R "$REPO"
+          else
+            gh release create "$TAG" release-assets/* \
+              --title "Afdec $TAG" \
+              --generate-notes \
+              -R "$REPO"
+          fi
