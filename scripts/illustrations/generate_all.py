@@ -270,7 +270,7 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
         {"workspace_id": ws_id, "movie": "boss_stage", "format": "svg", "spec_or_svg": fireball_svg},
     )["result"]
 
-    # 5. Dynamic EditText HUD weapon status (tight bounds matching text, identical box across revisions)
+    # 5. Dynamic EditText HUD weapon status (bold 26px short word — readable even at small README thumbnails)
     weapon_txt = tool_call(
         base_url,
         token,
@@ -281,25 +281,25 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
             "format": "afdec_vg",
             "spec_or_svg": {
                 "kind": "edit_text",
-                "bounds_px": {"x": 24, "y": 30, "w": 178, "h": 19},
-                "font_size_px": 15,
+                "bounds_px": {"x": 24, "y": 24, "w": 84, "h": 22},
+                "font_size_px": 26,
                 "color": "#55544EFF",
-                "initial_text": "HERO // SWORD · ATK 18",
+                "initial_text": "SWORD",
                 "variable_name": "weaponTxt",
             },
         },
     )["result"]
 
-    # 6. Top-right Boss HP bar (v1: full charcoal HP bar)
+    # 6. Top-right Boss HP bar (bold high-contrast silhouette readable at small sizes)
     boss_hp_v1_svg = """<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">
-      <polygon points="370,34 374,29 376,34 381,34 383,29 387,34 385,43 378.5,46 372,43" fill="#181817"/>
-      <circle cx="375.5" cy="38.5" r="1.4" fill="#F5F4EE"/>
-      <circle cx="381.5" cy="38.5" r="1.4" fill="#F5F4EE"/>
-      <rect x="394" y="33" width="140" height="11" rx="5.5" fill="#E6E3DA" stroke="#BDB9AE" stroke-width="1.2"/>
-      <rect x="396" y="35" width="136" height="7" rx="3.5" fill="#23221F"/>
-      <rect x="429" y="35" width="1.2" height="7" fill="#F5F4EE" fill-opacity="0.45"/>
-      <rect x="463" y="35" width="1.2" height="7" fill="#F5F4EE" fill-opacity="0.45"/>
-      <rect x="497" y="35" width="1.2" height="7" fill="#F5F4EE" fill-opacity="0.45"/>
+      <polygon points="354,32 359,25 362,32 368,32 371,25 376,32 374,44 365,48 356,44" fill="#181817"/>
+      <circle cx="361" cy="38" r="1.8" fill="#F5F4EE"/>
+      <circle cx="369" cy="38" r="1.8" fill="#F5F4EE"/>
+      <rect x="384" y="29" width="152" height="16" rx="8" fill="#E6E3DA" stroke="#B5B1A6" stroke-width="1.6"/>
+      <rect x="387" y="32" width="146" height="10" rx="5" fill="#23221F"/>
+      <rect x="423" y="32" width="1.5" height="10" fill="#F5F4EE" fill-opacity="0.45"/>
+      <rect x="460" y="32" width="1.5" height="10" fill="#F5F4EE" fill-opacity="0.45"/>
+      <rect x="497" y="32" width="1.5" height="10" fill="#F5F4EE" fill-opacity="0.45"/>
     </svg>"""
     boss_hp_sym = tool_call(
         base_url,
@@ -459,24 +459,24 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
             "format": "afdec_vg",
             "spec_or_svg": {
                 "kind": "edit_text",
-                "bounds_px": {"x": 24, "y": 30, "w": 178, "h": 19},
-                "font_size_px": 15,
+                "bounds_px": {"x": 24, "y": 24, "w": 84, "h": 22},
+                "font_size_px": 26,
                 "color": "#4353E0FF",
-                "initial_text": "HERO // RAILGUN · ATK 9999",
+                "initial_text": "RAILGUN",
                 "variable_name": "weaponTxt",
             },
         },
     )
 
     boss_hp_v2_svg = """<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">
-      <polygon points="370,34 374,29 376,34 381,34 383,29 387,34 385,43 378.5,46 372,43" fill="#181817"/>
-      <path d="M 374 37 L 377 40 M 377 37 L 374 40 M 380 37 L 383 40 M 383 37 L 380 40" stroke="#F5F4EE" stroke-width="1.2" stroke-linecap="round" fill="none"/>
-      <rect x="394" y="33" width="140" height="11" rx="5.5" fill="#E6E3DA" stroke="#BDB9AE" stroke-width="1.2"/>
-      <rect x="396" y="35" width="54" height="7" rx="3.5" fill="#D83A10" fill-opacity="0.20"/>
-      <rect x="396" y="35" width="16" height="7" rx="3.5" fill="#D83A10"/>
-      <rect x="429" y="35" width="1.2" height="7" fill="#BDB9AE" fill-opacity="0.5"/>
-      <rect x="463" y="35" width="1.2" height="7" fill="#BDB9AE" fill-opacity="0.5"/>
-      <rect x="497" y="35" width="1.2" height="7" fill="#BDB9AE" fill-opacity="0.5"/>
+      <polygon points="354,32 359,25 362,32 368,32 371,25 376,32 374,44 365,48 356,44" fill="#181817"/>
+      <path d="M 359 36 L 363 40 M 363 36 L 359 40 M 367 36 L 371 40 M 371 36 L 367 40" stroke="#F5F4EE" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+      <rect x="384" y="29" width="152" height="16" rx="8" fill="#E6E3DA" stroke="#B5B1A6" stroke-width="1.6"/>
+      <rect x="387" y="32" width="58" height="10" rx="5" fill="#D83A10" fill-opacity="0.22"/>
+      <rect x="387" y="32" width="20" height="10" rx="5" fill="#D83A10"/>
+      <rect x="423" y="32" width="1.5" height="10" fill="#B5B1A6" fill-opacity="0.5"/>
+      <rect x="460" y="32" width="1.5" height="10" fill="#B5B1A6" fill-opacity="0.5"/>
+      <rect x="497" y="32" width="1.5" height="10" fill="#B5B1A6" fill-opacity="0.5"/>
     </svg>"""
     last_edit = tool_call(
         base_url,
@@ -511,6 +511,7 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
         },
     )
 
+    # Box-only overlay at 1.0x (crisp bounding boxes without unreadable 2px bitmap micro-text)
     render_overlay = tool_call(
         base_url,
         token,
@@ -518,11 +519,11 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
         {
             "workspace_id": ws_id,
             "target": {"kind": "stage", "movie": "boss_stage", "frame": 1},
-            "scale": 1.5,
+            "scale": 1.0,
             "debug_overlay": {
                 "show_bounds": True,
-                "show_labels": True,
-                "show_origin_crosshair": True,
+                "show_labels": False,
+                "show_origin_crosshair": False,
             },
         },
     )
@@ -536,7 +537,7 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
             "from_revision": rev_before,
             "to_revision": rev_after,
             "target": {"kind": "stage", "movie": "boss_stage", "frame": 1},
-            "scale": 1.5,
+            "scale": 1.0,
             "emit_diff_png": True,
         },
     )
@@ -563,86 +564,65 @@ AFDEC_MARK_SVG = """<svg width="22" height="22" viewBox="0 0 64 64" fill="none">
 
 
 def write_hero_html(path: Path, stage_b64: str):
-    """Stage Visual Language Hero Banner (warm #F3F3F1 casing, crisp #FFFFFF card, ink + single Indigo signal)."""
+    """High-impact Hero Banner designed for ~830px inline GitHub README legibility (960x360 @ 2x Retina)."""
     html = f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head><meta charset="utf-8">
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   html, body {{
-    width: 1200px; height: 420px; overflow: hidden;
+    width: 960px; height: 360px; overflow: hidden;
     background: #F3F3F1;
     color: #141414;
     font-family: "Instrument Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
   }}
   .sheet {{
-    width: 1200px; height: 420px;
+    width: 960px; height: 360px;
     border: 1px solid #DEDEDA;
     background: #F3F3F1;
-    display: flex; flex-direction: column;
-  }}
-  .meta-bar {{
-    height: 42px; flex-shrink: 0;
-    border-bottom: 1px solid #DEDEDA;
-    background: #F3F3F1;
-    padding: 0 32px;
-    display: flex; align-items: center; justify-content: space-between;
-  }}
-  .brand-lock {{
-    display: flex; align-items: center; gap: 9px;
-    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 12px; font-weight: 600;
-    letter-spacing: 0.04em; color: #141414;
-  }}
-  .brand-lock .ver {{ color: #6B6B66; font-weight: 500; }}
-  .spec-line {{
-    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 11px; color: #55554F;
-    letter-spacing: 0.03em;
-  }}
-  .spec-line b {{ color: #141414; font-weight: 600; }}
-
-  .body {{
-    height: 376px;
-    overflow: hidden;
-    display: grid; grid-template-columns: 1.14fr 0.86fr;
+    display: grid; grid-template-columns: 1.06fr 0.94fr;
   }}
   .left {{
-    height: 376px;
-    padding: 30px 36px 26px 32px;
+    padding: 32px 34px 28px 34px;
     border-right: 1px solid #DEDEDA;
-    display: flex; flex-direction: column; justify-content: space-between;
     background: #FFFFFF;
+    display: flex; flex-direction: column; justify-content: space-between;
   }}
-  .kicker {{
-    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 11px; font-weight: 600;
-    letter-spacing: 0.08em; text-transform: uppercase; color: #4353E0;
-    margin-bottom: 10px;
+  .brand-lock {{
+    display: flex; align-items: center; gap: 10px;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 14px; font-weight: 700;
+    letter-spacing: 0.04em; color: #141414;
+    margin-bottom: 14px;
+  }}
+  .brand-lock .ver {{
+    font-size: 12.5px; font-weight: 500; color: #6B6B66;
+    background: #F3F3F1; border: 1px solid #DEDEDA;
+    padding: 2px 8px; border-radius: 999px;
   }}
   h1 {{
-    font-size: 44px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.06;
+    font-size: 46px; font-weight: 750; letter-spacing: -0.035em; line-height: 1.05;
     color: #141414; margin-bottom: 14px;
   }}
   h1 span {{ color: #6B6B66; font-weight: 450; }}
   .sub {{
-    font-size: 14.5px; color: #55554F; line-height: 1.62; max-width: 560px;
+    font-size: 16px; color: #4A4A44; line-height: 1.6;
   }}
   .stats {{
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
     border-top: 1px solid #EAEAE7; padding-top: 16px;
   }}
   .stat-val {{
-    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 18px; font-weight: 650;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 21px; font-weight: 700;
     color: #141414; letter-spacing: -0.02em;
   }}
   .stat-lbl {{
-    font-size: 11.5px; color: #6B6B66; margin-top: 2px;
+    font-size: 13.5px; color: #5C5C56; margin-top: 3px;
   }}
 
   .right {{
-    height: 376px;
-    overflow: hidden;
     background: #F3F3F1;
-    padding: 18px 24px;
+    padding: 18px 20px;
     display: flex; align-items: center; justify-content: center;
   }}
   .specimen {{
@@ -655,20 +635,20 @@ def write_hero_html(path: Path, stage_b64: str):
   }}
   .diff-strip {{
     flex-shrink: 0;
-    padding: 9px 14px;
+    padding: 10px 14px;
     background: #FAF9F8;
     border-bottom: 1px solid #EAEAE7;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
     font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
-    font-size: 11.5px; line-height: 1.5;
+    font-size: 13px; line-height: 1.48; font-weight: 600;
   }}
-  .diff-lines {{ display: flex; flex-direction: column; gap: 2px; min-width: 0; }}
-  .diff-del {{ color: #B3261E; background: #F8EBEB; padding: 0 6px; border-radius: 4px; display: inline-block; }}
-  .diff-add {{ color: #1F7A45; background: #E6F0EA; padding: 0 6px; border-radius: 4px; display: inline-block; }}
+  .diff-lines {{ display: flex; flex-direction: column; gap: 3px; }}
+  .diff-del {{ color: #B3261E; background: #F8EBEB; padding: 1px 7px; border-radius: 4px; display: inline-block; }}
+  .diff-add {{ color: #1F7A45; background: #E6F0EA; padding: 1px 7px; border-radius: 4px; display: inline-block; }}
   .diff-badge {{
     flex-shrink: 0;
-    font-size: 10.5px; font-weight: 600; color: #1F7A45;
-    background: #E6F0EA; padding: 3px 8px; border-radius: 6px;
+    font-size: 12.5px; font-weight: 700; color: #1F7A45;
+    background: #E6F0EA; padding: 4px 10px; border-radius: 6px;
   }}
   .render-well {{
     flex: 1; min-height: 0; overflow: hidden;
@@ -682,50 +662,42 @@ def write_hero_html(path: Path, stage_b64: str):
 </style></head>
 <body>
   <div class="sheet">
-    <div class="meta-bar">
-      <div class="brand-lock">
-        {AFDEC_MARK_SVG}
-        <span>AFDEC</span>
-        <span class="ver">/ v0.1.0</span>
+    <div class="left">
+      <div>
+        <div class="brand-lock">
+          {AFDEC_MARK_SVG}
+          <span>AFDEC</span>
+          <span class="ver">Pure Rust · v0.1.0</span>
+        </div>
+        <h1>Afdec <span>Studio</span></h1>
+        <p class="sub">纯 Rust Flash/SWF 反编译引擎与 AI 工作台。<br>零涟漪回写 · 双核校验 · 无头矢量渲染。</p>
       </div>
-      <div class="spec-line"><b>PURE RUST</b> · #![forbid(unsafe_code)] · AVM2 &amp; AVM1 · MCP + JSON-RPC 2.0</div>
-    </div>
-    <div class="body">
-      <div class="left">
+      <div class="stats">
         <div>
-          <div class="kicker">SWF Semantic Engine &amp; Desktop Workbench</div>
-          <h1>Afdec <span>Studio</span></h1>
-          <p class="sub">
-            100% 纯 Rust 构建的 Flash/SWF 零涟漪反编译引擎、双核编译器、无头矢量渲染器与桌面工作台。支持自带 API Key，或复制一段提示词直连本机 AI CLI 实时检视与编辑。
-          </p>
+          <div class="stat-val">28</div>
+          <div class="stat-lbl">MCP 工具</div>
         </div>
-        <div class="stats">
-          <div>
-            <div class="stat-val">28</div>
-            <div class="stat-lbl">正交 MCP / JSON-RPC 工具</div>
-          </div>
-          <div>
-            <div class="stat-val">0 deps</div>
-            <div class="stat-lbl">无 JVM / Flex / GPU 运行时</div>
-          </div>
-          <div>
-            <div class="stat-val">AVM2 · 1</div>
-            <div class="stat-lbl">AS3 &amp; AS1/2 双射方言与校验</div>
-          </div>
+        <div>
+          <div class="stat-val">0 deps</div>
+          <div class="stat-lbl">零外部运行时</div>
+        </div>
+        <div>
+          <div class="stat-val">AVM2 · 1</div>
+          <div class="stat-lbl">AS3 / AS2 双核</div>
         </div>
       </div>
-      <div class="right">
-        <div class="specimen">
-          <div class="diff-strip">
-            <div class="diff-lines">
-              <span class="diff-del">- HERO_WEAPON = "SWORD";</span>
-              <span class="diff-add">+ HERO_WEAPON = "RAILGUN";</span>
-            </div>
-            <span class="diff-badge">avmplus PASS</span>
+    </div>
+    <div class="right">
+      <div class="specimen">
+        <div class="diff-strip">
+          <div class="diff-lines">
+            <span class="diff-del">- WEAPON = "SWORD";</span>
+            <span class="diff-add">+ WEAPON = "RAILGUN";</span>
           </div>
-          <div class="render-well">
-            <img src="data:image/png;base64,{stage_b64}" />
-          </div>
+          <span class="diff-badge">PASS</span>
+        </div>
+        <div class="render-well">
+          <img src="data:image/png;base64,{stage_b64}" />
         </div>
       </div>
     </div>
@@ -735,11 +707,10 @@ def write_hero_html(path: Path, stage_b64: str):
 
 
 def write_render_diff_html(path: Path, demo):
-    """Typst-inspired architectural specimen plate for real `tiny-skia` headless outputs."""
+    """Crisp 3-panel headless render & diff plate sized for 100% no-zoom GitHub readability (960x364)."""
     dj = demo["diff_json"]
     pix_pct = dj.get("changed_ratio", 0.0) * 100.0
     text_cnt = len(dj.get("text_changes", []))
-    app_cnt = len(dj.get("appearance_changes", []))
     geom_cnt = len(dj.get("geometry_changes", []))
     html = f"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -747,109 +718,97 @@ def write_render_diff_html(path: Path, demo):
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   html, body {{
-    width: 1280px; height: 464px; overflow: hidden;
+    width: 960px; height: 364px; overflow: hidden;
     background: #F3F3F1; color: #141414;
     font-family: "Instrument Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
   }}
   .wrap {{
-    width: 1280px; height: 464px; padding: 22px 28px;
+    width: 960px; height: 364px; padding: 20px 24px;
     border: 1px solid #DEDEDA;
     background: #F3F3F1;
     display: flex; flex-direction: column; gap: 14px;
   }}
   .hdr {{
-    display: flex; align-items: flex-end; justify-content: space-between;
-    padding-bottom: 14px; border-bottom: 1px solid #DEDEDA;
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 12px; border-bottom: 1px solid #DEDEDA;
   }}
-  .hdr h2 {{ font-size: 20px; font-weight: 700; letter-spacing: -0.025em; color: #141414; }}
-  .hdr p {{ font-size: 12.5px; color: #55554F; margin-top: 3px; }}
-  .hdr code {{
-    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 11.5px;
-    background: #E8E8E4; border: 1px solid #DEDEDA; padding: 0 5px; border-radius: 4px; color: #141414;
-  }}
+  .hdr h2 {{ font-size: 21px; font-weight: 700; letter-spacing: -0.025em; color: #141414; }}
   .metrics {{
-    display: flex; background: #FFFFFF; border: 1px solid #DEDEDA; border-radius: 9px; overflow: hidden;
+    display: flex; background: #FFFFFF; border: 1px solid #DEDEDA; border-radius: 8px; overflow: hidden;
   }}
   .mcell {{
-    padding: 6px 12px; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 11px; color: #6B6B66;
+    padding: 6px 12px; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 13px; color: #5C5C56;
     border-right: 1px solid #EAEAE7;
   }}
   .mcell:last-child {{ border-right: none; }}
-  .mcell b {{ color: #141414; font-weight: 650; margin-left: 4px; }}
+  .mcell b {{ color: #141414; font-weight: 700; margin-left: 4px; }}
   .mcell.hi b {{ color: #4353E0; }}
   .mcell.ok b {{ color: #1F7A45; }}
 
-  .grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; flex: 1; min-height: 0; }}
+  .grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; flex: 1; min-height: 0; }}
   .card {{
     background: #FFFFFF; border: 1px solid #DEDEDA;
-    border-radius: 12px; padding: 13px; display: flex; flex-direction: column; gap: 10px;
+    border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
   }}
   .card-top {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; }}
   .card-title {{
     display: flex; align-items: baseline; gap: 7px;
-    font-size: 13.5px; font-weight: 650; color: #141414;
+    font-size: 15px; font-weight: 700; color: #141414;
   }}
-  .idx {{ font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 11px; color: #6B6B66; font-weight: 600; }}
+  .idx {{ font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 13px; color: #6B6B66; font-weight: 700; }}
   .idx.accent {{ color: #4353E0; }}
   .tag {{
-    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 10.5px;
-    padding: 2px 7px; border-radius: 6px;
-    background: #F3F3F1; border: 1px solid #DEDEDA; color: #55554F;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 12.5px; font-weight: 600;
+    padding: 2px 8px; border-radius: 6px;
+    background: #F3F3F1; border: 1px solid #DEDEDA; color: #4A4A44;
   }}
   .tag.ok {{ background: #E6F0EA; border-color: transparent; color: #1F7A45; }}
 
   .img-box {{
     width: 100%; aspect-ratio: 560 / 340;
-    border-radius: 9px; overflow: hidden;
+    border-radius: 8px; overflow: hidden;
     border: 1px solid #DEDEDA; background: #F5F4EE;
-    display: flex; align-items: center; justify-content: center; padding: 0;
+    display: flex; align-items: center; justify-content: center;
   }}
-  .img-box img {{ width: 100%; height: 100%; object-fit: contain; display: block; }}
-  .foot {{ font-size: 12px; color: #55554F; line-height: 1.5; }}
-  .foot code {{
-    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; color: #141414; font-size: 11px;
-    background: #EFEFED; padding: 0 4px; border-radius: 4px;
-  }}
+  .img-box img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
+  .foot {{ font-size: 13.5px; color: #55554F; line-height: 1.4; }}
 </style></head>
 <body>
   <div class="wrap">
     <div class="hdr">
-      <div>
-        <h2>无头矢量渲染、多模态标注与组件级视觉差分</h2>
-        <p>由纯 Rust <code>afdec-render</code> (<code>tiny-skia</code>) 无 GPU 确定性光栅化输出，无需 Flash Player 或浏览器</p>
-      </div>
+      <h2>无头矢量渲染、组件标注与视觉差分</h2>
       <div class="metrics">
-        <div class="mcell hi">PIXEL DIFF <b>{pix_pct:.1f}%</b></div>
+        <div class="mcell hi">DIFF <b>{pix_pct:.1f}%</b></div>
         <div class="mcell">TEXT <b>{text_cnt}</b></div>
-        <div class="mcell ok">APPEARANCE <b>{app_cnt}</b> · GEOM <b>{geom_cnt}</b></div>
+        <div class="mcell ok">GEOM <b>{geom_cnt}</b></div>
       </div>
     </div>
     <div class="grid">
       <div class="card">
         <div class="card-top">
-          <span class="card-title"><span class="idx">01</span> 基线无头光栅渲染</span>
-          <span class="tag">r{demo['rev_before']} · Before</span>
+          <span class="card-title"><span class="idx">01</span> 基线渲染</span>
+          <span class="tag">Before</span>
         </div>
         <div class="img-box"><img src="data:image/png;base64,{demo['before_b64']}"/></div>
-        <div class="foot">通过 <code>visual_write_vg</code> 合成矢量舞台角色与动态文本，由 <code>visual_render</code> 毫秒级输出 RGBA8 PNG。</div>
+        <div class="foot">纯 Rust CPU 确定性光栅输出</div>
       </div>
       <div class="card">
         <div class="card-top">
-          <span class="card-title"><span class="idx accent">02</span> 多模态 Debug Overlay</span>
-          <span class="tag">r{demo['rev_after']} · --debug-overlay</span>
+          <span class="card-title"><span class="idx accent">02</span> 组件包围盒</span>
+          <span class="tag">Overlay</span>
         </div>
         <div class="img-box"><img src="data:image/png;base64,{demo['overlay_b64']}"/></div>
-        <div class="foot">自动叠加子实例包围盒、实例名（<code>hero_knight</code> / <code>attack_fx</code> / <code>boss_dragon</code>）与原点准星，便于视觉模型定位。</div>
+        <div class="foot">自动标定舞台角色与组件边界</div>
       </div>
       <div class="card">
         <div class="card-top">
-          <span class="card-title"><span class="idx">03</span> 组件级 + 像素级差分</span>
+          <span class="card-title"><span class="idx">03</span> 视觉差分</span>
           <span class="tag ok">r{demo['rev_before']} → r{demo['rev_after']}</span>
         </div>
         <div class="img-box"><img src="data:image/png;base64,{demo['diff_b64']}"/></div>
-        <div class="foot">精准高亮武器魔改、激光光束、受击姿态与血条变化，并同步返回结构化组件差异 JSON 供闭环验证。</div>
+        <div class="foot">高亮改动区域并输出差异 JSON</div>
       </div>
     </div>
   </div>
@@ -858,12 +817,11 @@ def write_render_diff_html(path: Path, demo):
 
 
 def write_architecture_html(path: Path):
-    """Swiss Technical Block Architecture Diagram with crisp SVG orthogonal connectors & Lucide icons.
-    Zero neon borders, zero radial glow, zero emojis."""
-    ic_key = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1C1B18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="#1C1B18"/></svg>'
-    ic_term = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1C1B18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg>'
-    ic_layers = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1C1B18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg>'
-    arrow_svg = '<svg width="12" height="22" viewBox="0 0 12 22" fill="none"><line x1="6" y1="0" x2="6" y2="18" stroke="#9B9890" stroke-width="1.3"/><path d="M2.5 14.5L6 18.5L9.5 14.5" stroke="#9B9890" stroke-width="1.3" stroke-linecap="square"/></svg>'
+    """Bold, no-zoom-required block architecture diagram (960x496 @ 2x Retina). Zero dense micro-paragraphs."""
+    ic_key = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".6" fill="#141414"/></svg>'
+    ic_term = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg>'
+    ic_layers = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg>'
+    arrow_svg = '<svg width="14" height="20" viewBox="0 0 14 20" fill="none"><line x1="7" y1="0" x2="7" y2="16" stroke="#8C8980" stroke-width="1.6"/><path d="M3 12.5L7 17L11 12.5" stroke="#8C8980" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
     html = f"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -871,52 +829,48 @@ def write_architecture_html(path: Path):
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   html, body {{
-    width: 1280px; height: 680px; overflow: hidden;
+    width: 960px; height: 496px; overflow: hidden;
     background: #F3F3F1; color: #141414;
     font-family: "Instrument Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
   }}
   .wrap {{
-    width: 1280px; height: 680px; padding: 24px 32px;
+    width: 960px; height: 496px; padding: 20px 24px;
     border: 1px solid #DEDEDA;
     background: #F3F3F1;
-    display: flex; flex-direction: column; gap: 0;
+    display: flex; flex-direction: column;
   }}
   .top-title {{
     display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
-    padding-bottom: 14px; margin-bottom: 14px;
+    padding-bottom: 12px; margin-bottom: 12px;
     border-bottom: 1px solid #DEDEDA;
   }}
-  .top-title h2 {{ font-size: 19px; font-weight: 700; letter-spacing: -0.025em; color: #141414; white-space: nowrap; }}
-  .top-title span {{ font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 11px; color: #6B6B66; white-space: nowrap; }}
+  .top-title h2 {{ font-size: 21px; font-weight: 700; letter-spacing: -0.025em; color: #141414; }}
+  .top-title span {{ font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 13px; color: #5C5C56; font-weight: 600; }}
 
   .tier {{
     background: #FFFFFF;
     border: 1px solid #DEDEDA;
     border-radius: 12px;
-    padding: 13px 16px;
+    padding: 12px 14px;
     display: flex; flex-direction: column; gap: 10px;
   }}
   .tier.recessed {{ background: #FAF9F8; }}
-  .tier.core {{ flex: 1; }}
 
   .tier-head {{ display: flex; align-items: center; justify-content: space-between; }}
-  .tier-left {{ display: flex; align-items: center; gap: 8px; }}
+  .tier-left {{ display: flex; align-items: center; gap: 9px; }}
   .tier-idx {{
-    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 10.5px; font-weight: 700;
-    padding: 2px 7px; border-radius: 6px;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 12.5px; font-weight: 700;
+    padding: 2px 8px; border-radius: 6px;
     background: #141414; color: #FFFFFF;
   }}
   .tier-idx.brand {{ background: #4353E0; color: #FFFFFF; }}
-  .tier-label {{
-    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 11.5px; font-weight: 650;
-    letter-spacing: 0.04em; text-transform: uppercase; color: #141414;
-  }}
-  .tier-meta {{ font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 11px; color: #6B6B66; }}
+  .tier-label {{ font-size: 14.5px; font-weight: 700; color: #141414; }}
+  .tier-meta {{ font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 13px; color: #6B6B66; }}
 
-  .row-3 {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }}
-  .row-4 {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }}
-  .row-5 {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; flex: 1; }}
+  .row-3 {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }}
+  .row-4 {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }}
+  .row-5 {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; }}
 
   .box {{
     background: #FAF9F8; border: 1px solid #EAEAE7;
@@ -924,152 +878,126 @@ def write_architecture_html(path: Path):
     display: flex; flex-direction: column; gap: 5px;
   }}
   .tier.recessed .box {{ background: #FFFFFF; border-color: #DEDEDA; }}
-  .box.kernel {{ border-top: 2px solid #141414; background: #FFFFFF; border-color: #DEDEDA; border-top-color: #141414; }}
+  .box.kernel {{
+    background: #FFFFFF; border: 1px solid #DEDEDA; border-top: 3px solid #141414;
+    padding: 11px 11px;
+  }}
   .box.kernel.accent {{ border-top-color: #4353E0; }}
 
   .box h4 {{
-    font-size: 13px; font-weight: 600; color: #1C1B18;
+    font-size: 14.5px; font-weight: 700; color: #141414;
     display: flex; align-items: center; gap: 7px;
+    white-space: nowrap;
   }}
-  .box .crate-tag {{
-    font-family: "SF Mono", Menlo, monospace; font-size: 10.5px; color: #84827A; font-weight: 500;
-  }}
-  .box p {{ font-size: 11.8px; color: #5C5B55; line-height: 1.48; }}
-  .box code {{
-    font-family: "SF Mono", Menlo, monospace; font-size: 10.8px; color: #1C1B18;
-    background: #EFEEE9; padding: 0 4px; border-radius: 3px;
-  }}
-  .chips {{ display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }}
-  .chip {{
-    font-size: 10.5px; font-family: "SF Mono", Menlo, monospace;
-    padding: 1px 6px; border-radius: 3px;
-    background: #FFFFFF; color: #5C5B55;
-    border: 1px solid #DFDDD6;
-  }}
+  .box.kernel h4 {{ font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 14px; }}
+  .box p {{ font-size: 13px; color: #55554F; line-height: 1.4; }}
 
   .bus {{
     height: 30px;
-    display: flex; align-items: center; justify-content: center; gap: 36px;
+    display: flex; align-items: center; justify-content: center; gap: 32px;
   }}
   .bus-item {{
     display: inline-flex; align-items: center; gap: 7px;
-    font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #63625C;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 13px; font-weight: 600; color: #55554F;
   }}
 </style></head>
 <body>
   <div class="wrap">
     <div class="top-title">
-      <h2>Afdec 全栈架构 — 双模式 AI 客户端 · 共享 MCP 协议层 · 纯 Rust 零涟漪内核</h2>
-      <span>SINGLE BINARY · #![forbid(unsafe_code)] · ZERO RUNTIME</span>
+      <h2>Afdec 全栈架构</h2>
+      <span>纯 Rust · #![forbid(unsafe_code)] · 零外部运行时</span>
     </div>
 
-    <!-- Layer 5 -->
     <div class="tier">
       <div class="tier-head">
         <div class="tier-left">
           <span class="tier-idx brand">L5</span>
-          <span class="tier-label">End-User Clients</span>
+          <span class="tier-label">桌面工作台与外部 AI 接入</span>
         </div>
-        <span class="tier-meta">macOS Afdec Studio.app · Windows Afdec Studio.exe · afdec ui</span>
+        <span class="tier-meta">macOS · Windows · CLI</span>
       </div>
       <div class="row-3">
         <div class="box">
-          <h4>{ic_key} <span>BYOK API Key 直连</span></h4>
-          <p>原生流式对话 + 28 工具闭环 + 多模态渲染图回看，Key 以 <code>0600</code> 权限仅存本机。</p>
-          <div class="chips">
-            <span class="chip">OpenAI / 兼容</span><span class="chip">DeepSeek</span><span class="chip">Claude</span><span class="chip">Gemini</span><span class="chip">Ollama</span>
-          </div>
+          <h4>{ic_key} <span>BYOK API Key</span></h4>
+          <p>直连 OpenAI / Claude / Gemini</p>
         </div>
         <div class="box">
-          <h4>{ic_term} <span>链接自己的 CLI（免填配置）</span></h4>
-          <p>一键复制接入提示词发给外部 AI CLI，通过 <code>/mcp</code> 或 <code>mcp-proxy</code> 实时共享工作区。</p>
-          <div class="chips">
-            <span class="chip">Claude Code</span><span class="chip">Codex CLI</span><span class="chip">Gemini CLI</span><span class="chip">Cursor</span>
-          </div>
+          <h4>{ic_term} <span>外部 AI CLI</span></h4>
+          <p>一键接入 Claude Code / Codex</p>
         </div>
         <div class="box">
-          <h4>{ic_layers} <span>实时可视化工作台</span></h4>
-          <p>原生文件/目录选择器、AS3/AS2 单元浏览器、舞台无头预览与共享引擎实时活动流。</p>
-          <div class="chips">
-            <span class="chip">Stage Render</span><span class="chip">Debug Overlay</span><span class="chip">SSE Live Sync</span>
-          </div>
+          <h4>{ic_layers} <span>实时工作台</span></h4>
+          <p>舞台预览 · 代码浏览 · 同步</p>
         </div>
       </div>
     </div>
 
     <div class="bus">
-      <span class="bus-item">{arrow_svg} <span>Streamable HTTP /mcp + SSE</span></span>
-      <span class="bus-item">{arrow_svg} <span>afdec mcp-proxy (stdio ↔ HTTP)</span></span>
-      <span class="bus-item">{arrow_svg} <span>Local JSON-RPC 2.0 (Socket / Pipe / TCP)</span></span>
+      <span class="bus-item">{arrow_svg} <span>HTTP /mcp + SSE</span></span>
+      <span class="bus-item">{arrow_svg} <span>mcp-proxy (stdio)</span></span>
+      <span class="bus-item">{arrow_svg} <span>Local JSON-RPC 2.0</span></span>
     </div>
 
-    <!-- Layer 4 -->
     <div class="tier recessed">
       <div class="tier-head">
         <div class="tier-left">
           <span class="tier-idx">L4</span>
-          <span class="tier-label">Dual-Protocol Daemon &amp; MVCC Transaction Engine</span>
+          <span class="tier-label">共享协议层与 MVCC 事务引擎</span>
         </div>
-        <span class="tier-meta">afdec-proto · afdec-daemon · afdec-engine</span>
+        <span class="tier-meta">daemon · engine</span>
       </div>
       <div class="row-4">
         <div class="box">
-          <h4>28 个正交语义工具</h4>
-          <p><code>serde</code> + <code>schemars</code> 单一契约源，覆盖工作区、语义图、场景、双核代码与视觉。</p>
+          <h4>28 语义工具</h4>
+          <p>工作区 · 代码 · 矢量</p>
         </div>
         <div class="box">
-          <h4>MVCC 快照 DAG</h4>
-          <p><code>TxId</code> 隔离防脏读，<code>RevisionId</code> O(1) 切版本，失败自动原子回滚。</p>
+          <h4>MVCC 快照</h4>
+          <p>原子事务 · O(1) 回滚</p>
         </div>
         <div class="box">
-          <h4>提交前静态校验</h4>
-          <p>每次 <code>code_write</code> / <code>commit</code> 必经 AVM2 <code>avmplus</code> + AVM1 边界 + 拓扑校验。</p>
+          <h4>提交前校验</h4>
+          <p>avmplus + AVM1 验证</p>
         </div>
         <div class="box">
-          <h4>抗漂移补丁与编译</h4>
-          <p><code>SemanticPatchRecipe</code> 跨版本重放，及链接宿主域的独立 <code>Patch SWF</code> 编译。</p>
+          <h4>抗漂移补丁</h4>
+          <p>跨版本重放与编译</p>
         </div>
       </div>
     </div>
 
     <div class="bus">
-      <span class="bus-item">{arrow_svg} <span>Sync Deterministic Core · All Types Send + Sync · Zero Global Mutable State</span></span>
+      <span class="bus-item">{arrow_svg} <span>纯同步确定性内核 · Send + Sync · 无全局可变状态</span></span>
     </div>
 
-    <!-- Layer 0-3 -->
-    <div class="tier core">
+    <div class="tier">
       <div class="tier-head">
         <div class="tier-left">
           <span class="tier-idx">L0–L3</span>
-          <span class="tier-label">Pure-Rust Zero-Ripple Kernel Crates</span>
+          <span class="tier-label">纯 Rust 零涟漪内核</span>
         </div>
-        <span class="tier-meta">Zero JVM · Zero Flex SDK · Zero GPU Dependency</span>
+        <span class="tier-meta">Zero JVM / Flex / GPU</span>
       </div>
       <div class="row-5">
         <div class="box kernel">
-          <span class="crate-tag">LAYER 0</span>
           <h4>afdec-swf</h4>
-          <p>FWS / CWS / ZWS 无损容器，保留强制长头与未修改 Tag 原字节直出，零涟漪回写。</p>
+          <p>无损容器回写</p>
         </div>
         <div class="box kernel">
-          <span class="crate-tag">LAYER 1</span>
           <h4>afdec-graph</h4>
-          <p>多 SWF 语义图、<code>SymbolCard</code> 预制体、时间轴轨道、9 类 <code>XrefGraph</code> 与 <code>impact</code> 切片。</p>
+          <p>多 SWF 语义图</p>
         </div>
         <div class="box kernel accent">
-          <span class="crate-tag">LAYER 2</span>
           <h4>avm2 / avm1</h4>
-          <p><code>Afdec-AS3</code> / <code>AS2</code> 双射方言、<code>raw_bytecode</code> 混淆隔离与 Tag 253 跨跳对抗。</p>
+          <p>AS3 &amp; AS2 双核</p>
         </div>
         <div class="box kernel">
-          <span class="crate-tag">LAYER 3A</span>
           <h4>afdec-vg</h4>
-          <p><code>DefineShape1..4</code> 平面半边网格 ↔ <code>Afdec-VG</code> / SVG 双向无损转换与九宫格。</p>
+          <p>矢量 ↔ SVG</p>
         </div>
         <div class="box kernel">
-          <span class="crate-tag">LAYER 3B</span>
           <h4>afdec-render</h4>
-          <p><code>tiny-skia</code> 确定性 CPU 渲染、按需字体 LRU、<code>debug_overlay</code> 与组件级 <code>visual.diff</code>。</p>
+          <p>CPU 渲染差分</p>
         </div>
       </div>
     </div>
@@ -1079,31 +1007,30 @@ def write_architecture_html(path: Path):
 
 
 def frame_screenshot_html(out_html: Path, raw_png_path: Path, title_text: str, subtitle: str):
-    """Frames live Studio Paper desktop screenshots on a calm neutral studio mat (#EFEEEA)
-    with crisp macOS Light window chrome (inspired by Typst & Zed README presentation)."""
+    """Frames live Afdec Studio desktop screenshot compactly (1136x738 @ 2x Retina, above 1080px docked breakpoint)."""
     b64 = base64.b64encode(raw_png_path.read_bytes()).decode("ascii")
     html = f"""<!DOCTYPE html>
 <html><head><meta charset="utf-8">
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   html {{
-    width: 1400px; height: 900px; overflow: hidden;
+    width: 1136px; height: 738px; overflow: hidden;
     background: #EFEEEA;
   }}
   body {{
-    width: 1400px; height: 900px; overflow: hidden;
+    width: 1136px; height: 738px; overflow: hidden;
     background: #EFEEEA;
-    display: flex; align-items: center; justify-content: center; padding: 26px;
+    display: flex; align-items: center; justify-content: center; padding: 18px;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
   }}
   .window {{
-    width: 1348px; height: 848px; border-radius: 12px; overflow: hidden;
+    width: 1100px; height: 702px; border-radius: 12px; overflow: hidden;
     border: 1px solid #DEDEDA;
-    box-shadow: 0 22px 54px rgba(20, 20, 20, 0.12), 0 2px 6px rgba(20, 20, 20, 0.05);
+    box-shadow: 0 20px 48px rgba(20, 20, 20, 0.12), 0 2px 6px rgba(20, 20, 20, 0.05);
     display: flex; flex-direction: column; background: #F3F3F1;
   }}
   .titlebar {{
-    height: 34px; flex-shrink: 0; background: #F3F3F1;
+    height: 32px; flex-shrink: 0; background: #F3F3F1;
     border-bottom: 1px solid #DEDEDA;
     display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
   }}
@@ -1112,8 +1039,8 @@ def frame_screenshot_html(out_html: Path, raw_png_path: Path, title_text: str, s
     width: 11px; height: 11px; border-radius: 50%; display: block;
     border: 0.5px solid rgba(0, 0, 0, 0.12);
   }}
-  .tb-title {{ font-size: 12px; font-weight: 600; color: #3A3934; letter-spacing: -0.01em; }}
-  .tb-sub {{ font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #84827A; }}
+  .tb-title {{ font-size: 13px; font-weight: 600; color: #3A3934; letter-spacing: -0.01em; }}
+  .tb-sub {{ font-family: "SF Mono", Menlo, monospace; font-size: 12px; color: #787670; }}
   .content {{ flex: 1; min-height: 0; overflow: hidden; background: #F3F3F1; }}
   .content img {{ width: 100%; height: 100%; object-fit: contain; display: block; }}
 </style></head>
@@ -1135,61 +1062,56 @@ def frame_screenshot_html(out_html: Path, raw_png_path: Path, title_text: str, s
 
 
 def write_flashaimaster_card_html(path: Path):
-    """Restrained Swiss Editorial Callout Card (zero radial glow, zero gradient pill button)."""
-    arrow_up_right = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>'
+    """Bold, no-zoom editorial callout card for FlashAIMaster (960x172 @ 2x Retina)."""
+    arrow_up_right = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>'
     html = f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head><meta charset="utf-8">
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   html, body {{
-    width: 1200px; height: 210px; overflow: hidden;
+    width: 960px; height: 172px; overflow: hidden;
     background: #F3F3F1;
     font-family: "Instrument Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
     color: #141414;
     -webkit-font-smoothing: antialiased;
   }}
   .card {{
-    position: relative; width: 1200px; height: 210px;
-    padding: 28px 40px 28px 44px;
+    position: relative; width: 960px; height: 172px;
+    padding: 24px 32px 24px 36px;
     background: #FFFFFF;
     border: 1px solid #DEDEDA;
-    border-left: 4px solid #4353E0;
-    display: flex; align-items: center; justify-content: space-between; gap: 36px;
+    border-left: 5px solid #4353E0;
+    display: flex; align-items: center; justify-content: space-between; gap: 28px;
   }}
-  .left {{ display: flex; flex-direction: column; gap: 9px; max-width: 840px; }}
+  .left {{ display: flex; flex-direction: column; gap: 9px; max-width: 660px; }}
   .eyebrow {{
-    font-family: "JetBrains Mono", "SF Mono", Menlo, "PingFang SC", sans-serif; font-size: 11px; font-weight: 600;
-    color: #4353E0; letter-spacing: 0.06em;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, "PingFang SC", sans-serif; font-size: 13px; font-weight: 700;
+    color: #4353E0; letter-spacing: 0.04em;
   }}
-  h2 {{ font-size: 25px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: #141414; }}
-  .desc {{ font-size: 13.8px; color: #55554F; line-height: 1.6; }}
+  h2 {{ font-size: 24px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.22; color: #141414; }}
+  .desc {{ font-size: 14.5px; color: #55554F; line-height: 1.55; }}
   .desc code {{
-    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 12.5px; color: #141414;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 13.5px; color: #141414;
     background: #EFEFED; border: 1px solid #DEDEDA; padding: 0 5px; border-radius: 4px;
-  }}
-  .specs {{
-    font-family: "JetBrains Mono", "SF Mono", Menlo, "PingFang SC", sans-serif; font-size: 11.5px; color: #6B6B66;
-    margin-top: 3px; letter-spacing: 0.01em;
   }}
   .right {{
     flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
   }}
   .cta {{
     display: inline-flex; align-items: center; gap: 8px;
-    padding: 11px 22px; border-radius: 9px;
+    padding: 12px 22px; border-radius: 9px;
     background: #141414; color: #FFFFFF;
-    font-size: 14px; font-weight: 600; letter-spacing: -0.01em;
+    font-size: 15px; font-weight: 650; letter-spacing: -0.01em;
   }}
-  .url {{ font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 11.5px; color: #6B6B66; }}
+  .url {{ font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 13px; color: #5C5C56; }}
 </style></head>
 <body>
   <div class="card">
     <div class="left">
-      <div class="eyebrow">AFDEC 作者打造的官方旗舰桌面端 · 开箱即用</div>
+      <div class="eyebrow">AFDEC 官方旗舰桌面端 · 开箱即用</div>
       <h2>FlashAIMaster — 拖入、游玩并魔改经典 Flash 游戏</h2>
-      <p class="desc">免去手动配置 MCP 与 CLI。拖入任意经典 <code>.swf</code> 游戏即可在原生桌面工作台内实时游玩、即时试玩验证，并用自然语言让 AI 修改玩法、数值与界面。</p>
-      <div class="specs">零 CLI / MCP 配置  ·  内置原生 Flash 实时游玩  ·  自然语言 AI 魔改  ·  macOS &amp; Windows</div>
+      <p class="desc">零 CLI / MCP 配置。拖入任意 <code>.swf</code> 即可原生实时试玩，并用自然语言 AI 修改玩法与界面。</p>
     </div>
     <div class="right">
       <div class="cta"><span>体验 FlashAIMaster</span>{arrow_up_right}</div>
@@ -1277,12 +1199,13 @@ def main():
 
             print("[3/5] Capturing real live Afdec Studio UI screenshots (2x Retina)...")
 
-            # Screenshot A: Main Workbench (Stage Light Indigo + Flash Timeline RunCard + centered real preview)
+            # Screenshot A: Main Workbench (compact 982x644 viewport with sidebar collapsed -> +38% larger inline on GitHub!)
             js_workbench = tmp_root / "setup_workbench.js"
             js_workbench.write_text(
                 f"""
                 (async () => {{
                   if (window.afdecSetPalette) window.afdecSetPalette('white-indigo');
+                  document.getElementById('btnToggleSidebar')?.click();
                   const stageB64 = {json.dumps(demo['after_clean_b64'])};
                   const chatMsgs = document.getElementById('chatMessages');
                   const emptyEl = document.getElementById('chatEmptyState');
@@ -1294,7 +1217,7 @@ def main():
                   if (chatMsgs) {{
                     chatMsgs.innerHTML = `
                       <div class="msg-row user">
-                        <div class="msg-bubble">请检查 boss_stage.swf 的主角武器逻辑，把铁剑魔改成激光炮（RAILGUN），同步更新舞台光束与 Boss 血条并渲染预览。</div>
+                        <div class="msg-bubble">把 boss_stage.swf 的主角武器从铁剑改成激光炮，同步更新舞台和 Boss 血条。</div>
                       </div>
                       <div class="msg-row assistant">
                         <div class="msg-bubble">
@@ -1302,35 +1225,31 @@ def main():
                             <button type="button" class="run-chip">
                               <span class="run-chip-marks"><span class="kf kf-hollow"></span><span class="kf kf-diamond"></span></span>
                               <span class="run-chip-label">已执行 3 步</span>
-                              <span class="run-chip-sum">${{icEngine}}<span>31ms · 已写入修改 · Anthropic Claude</span></span>
+                              <span class="run-chip-sum">${{icEngine}}<span>31ms · 已写入修改</span></span>
                               <span class="run-chip-chev">${{icChev}}</span>
                             </button>
                             <div class="run-card">
                               <div class="run-ruler" aria-hidden="true"></div>
                               <div class="run-entries">
-                                <details class="run-step is-mutating"><summary><span class="run-step-rail"><span class="kf kf-diamond"></span></span><span class="run-step-name">code_write</span><span class="run-step-detail">swf://boss_stage/as3/game.BattleStage · HERO_WEAPON → "RAILGUN"</span><span class="run-step-dur is-ok">16ms</span></summary></details>
-                                <details class="run-step"><summary><span class="run-step-rail"><span class="kf kf-hollow"></span></span><span class="run-step-name">code_verify</span><span class="run-step-detail">all_movies · avmplus 0 errors</span><span class="run-step-dur is-ok">3ms</span></summary></details>
-                                <details class="run-step"><summary><span class="run-step-rail"><span class="kf kf-hollow"></span></span><span class="run-step-name">visual_render</span><span class="run-step-detail">stage · boss_stage · debug_overlay</span><span class="run-step-dur is-ok">12ms</span></summary></details>
+                                <details class="run-step is-mutating"><summary><span class="run-step-rail"><span class="kf kf-diamond"></span></span><span class="run-step-name">code_write</span><span class="run-step-detail">game.BattleStage · HERO_WEAPON → "RAILGUN"</span><span class="run-step-dur is-ok">16ms</span></summary></details>
+                                <details class="run-step"><summary><span class="run-step-rail"><span class="kf kf-hollow"></span></span><span class="run-step-name">code_verify</span><span class="run-step-detail">avmplus · 0 errors</span><span class="run-step-dur is-ok">3ms</span></summary></details>
+                                <details class="run-step"><summary><span class="run-step-rail"><span class="kf kf-hollow"></span></span><span class="run-step-name">visual_render</span><span class="run-step-detail">boss_stage · frame 1</span><span class="run-step-dur is-ok">12ms</span></summary></details>
                               </div>
                             </div>
                           </div>
                           <div class="inline-renders">
                             <div class="inline-render-wrap">
-                              <img class="inline-render-img" style="max-height:192px" src="data:image/png;base64,${{stageB64}}" />
+                              <img class="inline-render-img" style="max-height:146px" src="data:image/png;base64,${{stageB64}}" />
                             </div>
                           </div>
                           <div class="md-body">
-                            <p>已完成 <strong>boss_stage.swf</strong> 武器魔改与舞台同步，并提交为快照 <code>r{demo['rev_after']}</code>：</p>
-                            <ul>
-                              <li><strong>AS3 微创修改</strong>：<code>game.BattleStage</code> 中 <code>HERO_WEAPON</code> 已改为 <code>"RAILGUN"</code>，其余字节码零漂移。</li>
-                              <li><strong>舞台矢量同步</strong>：已更新 <code>hero_knight</code> / <code>attack_fx</code> 激光光束与 <code>boss_hp</code> 血条，<code>avmplus</code> 校验通过。</li>
-                            </ul>
+                            <p>已完成 <strong>boss_stage.swf</strong> 武器魔改与舞台同步（快照 <code>r{demo['rev_after']}</code>），<code>avmplus</code> 校验通过。</p>
                           </div>
                         </div>
                       </div>`;
                   }}
                   const chk = document.getElementById('renderOverlayCheck');
-                  if (chk) chk.checked = true;
+                  if (chk) chk.checked = false;
                   const btn = document.getElementById('btnRenderNow');
                   if (btn) btn.click();
                 }})();
@@ -1338,12 +1257,12 @@ def main():
                 encoding="utf-8",
             )
             raw_wb = tmp_root / "raw_workbench.png"
-            subprocess.check_call([str(snap_bin), launch_url, str(raw_wb), "1346", "812", "950", str(js_workbench)])
+            subprocess.check_call([str(snap_bin), launch_url, str(raw_wb), "1098", "668", "950", str(js_workbench)])
             wb_frame_html = tmp_root / "frame_workbench.html"
             frame_screenshot_html(wb_frame_html, raw_wb, "Afdec Studio", "macOS / Windows · MCP Live")
-            subprocess.check_call([str(snap_bin), str(wb_frame_html), str(ASSETS_DIR / "studio-workbench.png"), "1400", "900", "300"])
+            subprocess.check_call([str(snap_bin), str(wb_frame_html), str(ASSETS_DIR / "studio-workbench.png"), "1136", "738", "300"])
 
-            # Screenshot B: Connection Hub — API Key (BYOK) tab
+            # Screenshot B: Connection Hub — API Key (BYOK) tab (960x740 keeps full bottom action row visible)
             js_api_hub = tmp_root / "setup_api_hub.js"
             js_api_hub.write_text(
                 """
@@ -1362,9 +1281,9 @@ def main():
                 """,
                 encoding="utf-8",
             )
-            subprocess.check_call([str(snap_bin), launch_url, str(ASSETS_DIR / "studio-api-key.png"), "1100", "740", "600", str(js_api_hub)])
+            subprocess.check_call([str(snap_bin), launch_url, str(ASSETS_DIR / "studio-api-key.png"), "960", "740", "600", str(js_api_hub)])
 
-            # Screenshot C: Connection Hub — Zero-Form CLI Prompt tab
+            # Screenshot C: Connection Hub — Zero-Form CLI Prompt tab (960x740 matching API modal height)
             js_cli_hub = tmp_root / "setup_cli_hub.js"
             js_cli_hub.write_text(
                 f"""
@@ -1392,7 +1311,7 @@ def main():
                 """,
                 encoding="utf-8",
             )
-            subprocess.check_call([str(snap_bin), launch_url, str(ASSETS_DIR / "studio-cli-bridge.png"), "1100", "740", "600", str(js_cli_hub)])
+            subprocess.check_call([str(snap_bin), launch_url, str(ASSETS_DIR / "studio-cli-bridge.png"), "960", "740", "600", str(js_cli_hub)])
 
         finally:
             proc.terminate()
@@ -1404,19 +1323,19 @@ def main():
         print("[4/5] Rendering Hero Banner, Render/Diff plate, Architecture diagram, and FlashAIMaster card...")
         hero_html = tmp_root / "hero.html"
         write_hero_html(hero_html, demo["after_clean_b64"])
-        subprocess.check_call([str(snap_bin), str(hero_html), str(ASSETS_DIR / "hero-banner.png"), "1200", "420", "300"])
+        subprocess.check_call([str(snap_bin), str(hero_html), str(ASSETS_DIR / "hero-banner.png"), "960", "360", "300"])
 
         rd_html = tmp_root / "render_diff.html"
         write_render_diff_html(rd_html, demo)
-        subprocess.check_call([str(snap_bin), str(rd_html), str(ASSETS_DIR / "render-and-diff.png"), "1280", "464", "300"])
+        subprocess.check_call([str(snap_bin), str(rd_html), str(ASSETS_DIR / "render-and-diff.png"), "960", "364", "300"])
 
         arch_html = tmp_root / "arch.html"
         write_architecture_html(arch_html)
-        subprocess.check_call([str(snap_bin), str(arch_html), str(ASSETS_DIR / "architecture-overview.png"), "1280", "680", "300"])
+        subprocess.check_call([str(snap_bin), str(arch_html), str(ASSETS_DIR / "architecture-overview.png"), "960", "496", "300"])
 
         fam_html = tmp_root / "flashaimaster_card.html"
         write_flashaimaster_card_html(fam_html)
-        subprocess.check_call([str(snap_bin), str(fam_html), str(ASSETS_DIR / "flashaimaster-card.png"), "1200", "210", "250"])
+        subprocess.check_call([str(snap_bin), str(fam_html), str(ASSETS_DIR / "flashaimaster-card.png"), "960", "172", "250"])
 
         print("[5/5] Done! Generated illustrations in docs/assets/:")
         for p in sorted(ASSETS_DIR.glob("*.png")):
