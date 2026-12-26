@@ -1,136 +1,182 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="light" data-accent="indigo">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
   <title>Afdec Studio</title>
   <script>
     (function () {
       try {
-        var t = localStorage.getItem('afdec_theme');
-        if (t === 'dark' || t === 'light') {
-          document.documentElement.setAttribute('data-theme', t);
+        var pal = localStorage.getItem('afdec_palette');
+        var legacy = localStorage.getItem('afdec_theme');
+        var mode = 'light';
+        var accent = 'indigo';
+        if (pal) {
+          if (pal === 'mono') { mode = 'light'; accent = 'mono'; }
+          else if (pal === 'black-mono') { mode = 'dark'; accent = 'mono'; }
+          else if (pal.indexOf('black-') === 0) { mode = 'dark'; accent = pal.slice(6); }
+          else if (pal.indexOf('white-') === 0) { mode = 'light'; accent = pal.slice(6); }
+        } else if (legacy === 'dark' || legacy === 'light') {
+          mode = legacy;
         }
+        if (['indigo', 'vermilion', 'green', 'mono'].indexOf(accent) === -1) accent = 'indigo';
+        document.documentElement.setAttribute('data-theme', mode);
+        document.documentElement.setAttribute('data-accent', accent);
       } catch (e) {}
     })();
   </script>
   <link rel="stylesheet" href="/app.css" />
 </head>
 <body>
-  <!-- Real Lucide SVG Icon Sprite (ISC License, uniform 1.5px stroke geometry) -->
+  <!-- Stage Vector Icon Sprite (24-unit grid, crisp 1.6px round-cap stroke matching FlashAIMaster) -->
   <svg id="iconSprite" xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
-    <symbol id="ic-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></symbol>
-    <symbol id="ic-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></symbol>
-    <symbol id="ic-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></symbol>
-    <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></symbol>
-    <symbol id="ic-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></symbol>
-    <symbol id="ic-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></symbol>
-    <symbol id="ic-code-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4" /><path d="m6 8-4 4 4 4" /><path d="m14.5 4-5 16" /></symbol>
-    <symbol id="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
-    <symbol id="ic-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v2" /><path d="M12 2v2" /><path d="M17 20v2" /><path d="M17 2v2" /><path d="M2 12h2" /><path d="M2 17h2" /><path d="M2 7h2" /><path d="M20 12h2" /><path d="M20 17h2" /><path d="M20 7h2" /><path d="M7 20v2" /><path d="M7 2v2" /><rect x="4" y="4" width="16" height="16" rx="2" /><rect x="8" y="8" width="8" height="8" rx="1" /></symbol>
-    <symbol id="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" /></symbol>
-    <symbol id="ic-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49" /><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /><path d="m2 2 20 20" /></symbol>
-    <symbol id="ic-file-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 12.5 8 15l2 2.5" /><path d="m14 12.5 2 2.5-2 2.5" /></symbol>
-    <symbol id="ic-folder-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></symbol>
-    <symbol id="ic-git-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6a9 9 0 0 0-9 9V3" /><circle cx="18" cy="6" r="3" /><circle cx="6" cy="18" r="3" /></symbol>
-    <symbol id="ic-key-round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
-    <symbol id="ic-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol>
-    <symbol id="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
-    <symbol id="ic-panel-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M15 3v18" /></symbol>
-    <symbol id="ic-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol>
-    <symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
-    <symbol id="ic-refresh-cw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol>
-    <symbol id="ic-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /><path d="M7 3v4a1 1 0 0 0 1 1h7" /></symbol>
-    <symbol id="ic-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
-    <symbol id="ic-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" /><path d="M20.7 3.3 9.34 14.66" /></symbol>
-    <symbol id="ic-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></symbol>
-    <symbol id="ic-sliders-horizontal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3" /><path d="M12 19H3" /><path d="M14 3v4" /><path d="M16 17v4" /><path d="M21 12h-9" /><path d="M21 19h-5" /><path d="M21 5h-7" /><path d="M8 10v4" /><path d="M8 12H3" /></symbol>
-    <symbol id="ic-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /></symbol>
-    <symbol id="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
-    <symbol id="ic-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></symbol>
-    <symbol id="ic-trash-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
-    <symbol id="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+    <symbol id="ic-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5H9L11.2 8H21V19H3Z" /></symbol>
+    <symbol id="ic-folder-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5H9L11.2 8H21V19H3Z" /></symbol>
+    <symbol id="ic-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15V20H20V15" /><line x1="12" y1="4" x2="12" y2="15" /><path d="M7.5 10.5L12 15L16.5 10.5" /></symbol>
+    <symbol id="ic-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15V20H20V15" /><line x1="12" y1="15" x2="12" y2="4" /><path d="M7.5 8.5L12 4L16.5 8.5" /></symbol>
+    <symbol id="ic-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="12.6" y2="6" /><line x1="17.4" y1="6" x2="21" y2="6" /><circle cx="15" cy="6" r="2.4" /><line x1="3" y1="12" x2="5.6" y2="12" /><line x1="10.4" y1="12" x2="21" y2="12" /><circle cx="8" cy="12" r="2.4" /><line x1="3" y1="18" x2="11.6" y2="18" /><line x1="16.4" y1="18" x2="21" y2="18" /><circle cx="14" cy="18" r="2.4" /></symbol>
+    <symbol id="ic-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L21 7.5L12 12L3 7.5Z" /><path d="M3 12L12 16.5L21 12" /><path d="M3 16.5L12 21L21 16.5" /></symbol>
+    <symbol id="ic-diamond" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5L20.5 12L12 20.5L3.5 12Z" /></symbol>
+    <symbol id="ic-engine" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8L20 7.4V16.6L12 21.2L4 16.6V7.4Z" /><path d="M12 7.4C12.55 10.25 13.75 11.45 16.6 12C13.75 12.55 12.55 13.75 12 16.6C11.45 13.75 10.25 12.55 7.4 12C10.25 11.45 11.45 10.25 12 7.4Z" fill="currentColor" stroke="none" /></symbol>
+    <symbol id="ic-plan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5L5.2 8.2L8 5" /><line x1="11" y1="6.5" x2="20.5" y2="6.5" /><path d="M3.5 12.5L5.2 14.2L8 11" /><line x1="11" y1="12.5" x2="20.5" y2="12.5" /><circle cx="5.7" cy="18.5" r="1.7" /><line x1="11" y1="18.5" x2="17.5" y2="18.5" /></symbol>
+    <symbol id="ic-think" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 12.4A6 6 0 1 1 16.6 12.4L14.8 15.5H9.2Z" /><line x1="9.6" y1="18.4" x2="14.4" y2="18.4" /><line x1="10.6" y1="21" x2="13.4" y2="21" /></symbol>
+    <symbol id="ic-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5.5" /><path d="M6 11.5L12 5.5L18 11.5" /></symbol>
+    <symbol id="ic-stop" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6.5" y="6.5" width="11" height="11" rx="3" /></symbol>
+    <symbol id="ic-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.8L19 12L7 19.2Z" /></symbol>
+    <symbol id="ic-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L19.5 6V11.5C19.5 16.2 16.3 19.6 12 21.2C7.7 19.6 4.5 16.2 4.5 11.5V6Z" /><path d="M9 12.2L11.2 14.4L15.4 9.8" /></symbol>
+    <symbol id="ic-contrast" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5A8.5 8.5 0 0 1 12 20.5Z" fill="currentColor" stroke="none" /></symbol>
+    <symbol id="ic-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><line x1="9.5" y1="14.5" x2="14.5" y2="9.5" /><path d="M10.5 7L12.5 5H16.5L19 7.5V11.5L17 13.5" /><path d="M13.5 17L11.5 19H7.5L5 16.5V12.5L7 10.5" /></symbol>
+    <symbol id="ic-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="5.8" /><line x1="14.3" y1="14.3" x2="19.8" y2="19.8" /></symbol>
+    <symbol id="ic-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5L12 15L17.5 9.5" /></symbol>
+    <symbol id="ic-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6.5L15 12L9.5 17.5" /></symbol>
+    <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5L9.8 17.3L19 7" /></symbol>
+    <symbol id="ic-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" /></symbol>
+    <symbol id="ic-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8L21.5 20H2.5Z" /><line x1="12" y1="10" x2="12" y2="14" /><line x1="12" y1="17" x2="12" y2="17.3" /></symbol>
+    <symbol id="ic-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><line x1="12" y1="11" x2="12" y2="16.5" /><line x1="12" y1="7.8" x2="12" y2="8.1" /></symbol>
+    <symbol id="ic-key-round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18.5V21H6V19H8V17H10L11.5 15.5A6 6 0 1 0 8.5 12.5Z" /><circle cx="16.2" cy="7.8" r="1" fill="currentColor" stroke="none" /></symbol>
+    <symbol id="ic-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17L10 11.5L4.5 6" /><line x1="12" y1="18" x2="19.5" y2="18" /></symbol>
+    <symbol id="ic-code-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 16L21.5 12L17.5 8" /><path d="M6.5 8L2.5 12L6.5 16" /><line x1="14.2" y1="4.5" x2="9.8" y2="19.5" /></symbol>
+    <symbol id="ic-file-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3H14.5L19.5 8V20A1.5 1.5 0 0 1 18 21.5H6A1.5 1.5 0 0 1 4.5 20V4.5A1.5 1.5 0 0 1 6 3Z" /><path d="M14.5 3V8H19.5" /><path d="M10 12.5L8 14.8L10 17" /><path d="M14 12.5L16 14.8L14 17" /></symbol>
+    <symbol id="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2" /><path d="M5.5 15.5H4.5A1.5 1.5 0 0 1 3 14V4.5A1.5 1.5 0 0 1 4.5 3H14A1.5 1.5 0 0 1 15.5 4.5V5.5" /></symbol>
+    <symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12" /><line x1="12" y1="5" x2="12" y2="19" /></symbol>
+    <symbol id="ic-refresh-cw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 8A9 9 0 1 0 21 12" /><path d="M21 3V8H16" /></symbol>
+    <symbol id="ic-panel-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="17" rx="2.5" /><line x1="15" y1="3.5" x2="15" y2="20.5" /></symbol>
+    <symbol id="ic-panel-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="17" rx="2.5" /><line x1="9" y1="3.5" x2="9" y2="20.5" /></symbol>
+    <symbol id="ic-notes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3" /><line x1="8.5" y1="8.5" x2="15.5" y2="8.5" /><line x1="8.5" y1="12" x2="15.5" y2="12" /><line x1="8.5" y1="15.5" x2="12.5" y2="15.5" /></symbol>
+    <symbol id="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13A8.5 8.5 0 1 1 11 3.5A6.5 6.5 0 0 0 20.5 13Z" /></symbol>
+    <symbol id="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><line x1="12" y1="2.5" x2="12" y2="4.5" /><line x1="12" y1="19.5" x2="12" y2="21.5" /><line x1="4.8" y1="4.8" x2="6.3" y2="6.3" /><line x1="17.7" y1="17.7" x2="19.2" y2="19.2" /><line x1="2.5" y1="12" x2="4.5" y2="12" /><line x1="19.5" y1="12" x2="21.5" y2="12" /><line x1="4.8" y1="19.2" x2="6.3" y2="17.7" /><line x1="17.7" y1="6.3" x2="19.2" y2="4.8" /></symbol>
   </svg>
 
   <div id="app" class="app-shell">
-    <div class="workbench-body">
-      <!-- Left Sidebar: SWF Workspaces, Code Tree & Sessions (Zed / shadcn sidebar-15) -->
-      <aside id="sidebar" class="sidebar">
-        <div class="brand-bar">
-          <div class="brand-title">
-            <span class="brand-mark" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                <path d="M5.5 19.5L12 4.5L18.5 19.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter"/>
-                <path d="M8.4 14.5H15.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/>
-                <rect x="10.25" y="2.75" width="3.5" height="3.5" fill="var(--text)"/>
-              </svg>
-            </span>
-            <div class="brand-text">
-              <span class="brand-name">Afdec</span>
-              <span class="brand-sep">/</span>
-              <span class="brand-sub" id="appVersion">Studio</span>
-            </div>
-          </div>
-          <button id="mcpCopyPill" class="mcp-chip" title="打开 CLI / MCP 接入提示词">
-            <span class="status-dot dot-live"></span>
-            <span id="mcpPortLabel">MCP</span>
-          </button>
-        </div>
+    <!-- Unified Top Titlebar resting directly on the warm device casing (--bg) -->
+    <header class="titlebar">
+      <div class="titlebar-left">
+        <button id="btnToggleSidebar" class="btn-stage btn-ghost btn-icon" type="button" title="切换左侧工作区栏" aria-label="切换左侧工作区栏">
+          <svg class="ic" aria-hidden="true"><use href="#ic-panel-left" /></svg>
+        </button>
 
-        <!-- SWF Workspaces Section -->
+        <!-- Signature Stage Brand Mark (playhead + spark on ink rounded square) -->
+        <span class="stage-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
+            <rect width="64" height="64" rx="15" fill="var(--ink)" />
+            <rect x="25" y="8" width="14" height="10" rx="3" fill="var(--mark-signal)" />
+            <rect x="31" y="16" width="2" height="40" fill="var(--mark-signal)" />
+            <path d="M32 22C33.3 31 37 34.7 46 36C37 37.3 33.3 41 32 50C30.7 41 27 37.3 18 36C27 34.7 30.7 31 32 22Z" fill="var(--on-ink)" />
+          </svg>
+        </span>
+
+        <!-- Workspace Selector Button (FlashAIMaster nameBtn) -->
+        <button id="wsNameBtn" class="btn-stage btn-ghost btn-title" type="button" aria-haspopup="menu" aria-expanded="false">
+          <span id="titleStatusDot" class="title-dot hidden"></span>
+          <span id="wsNameText">Afdec Studio</span>
+          <svg class="ic ic-caret" aria-hidden="true"><use href="#ic-chevron-down" /></svg>
+        </button>
+
+        <span id="titleVmTag" class="mono-tag hidden">AVM2</span>
+        <span id="titleRevTag" class="mono-tag hidden">r0</span>
+        <span id="appVersion" class="title-version mono">v0.1.0</span>
+      </div>
+
+      <div class="titlebar-right">
+        <button id="btnOpenApiHub" class="btn-stage btn-ghost btn-compact" type="button" title="配置个人 API Key">
+          <span id="apiKeyDot" class="btn-status-dot hidden"></span>
+          <svg class="ic" aria-hidden="true"><use href="#ic-key-round" /></svg>
+          <span>API Key</span>
+        </button>
+        <button id="btnOpenCliHub" class="btn-stage btn-outline btn-compact btn-cli-link" type="button" title="链接 Claude Code / Codex / Gemini CLI / Cursor">
+          <span id="cliLiveDot" class="status-dot dot-muted"></span>
+          <svg class="ic" aria-hidden="true"><use href="#ic-terminal" /></svg>
+          <span id="cliLinkBtnLabel">链接 CLI</span>
+        </button>
+        <button id="btnToggleInspector" class="btn-stage btn-ghost btn-compact" type="button" title="切换右侧检查器">
+          <svg class="ic" aria-hidden="true"><use href="#ic-panel-right" /></svg>
+          <span>检查器</span>
+          <span id="inspectorSignalDot" class="signal-dot-inline hidden"></span>
+        </button>
+        <button id="btnToggleTheme" class="btn-stage btn-ghost btn-icon" type="button" title="切换浅色 / 深色外观" aria-label="切换浅色 / 深色外观">
+          <svg class="ic" id="themeIconUse" aria-hidden="true"><use href="#ic-moon" /></svg>
+        </button>
+        <button id="btnOpenSettings" class="btn-stage btn-ghost btn-icon" type="button" title="设置与主题配色" aria-label="设置与主题配色">
+          <svg class="ic" aria-hidden="true"><use href="#ic-settings" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workbench Body -->
+    <div class="workbench-body">
+      <!-- Collapsible Left Rail: Workspaces, Code Units & Sessions -->
+      <aside id="sidebar" class="sidebar" aria-label="工作区与会话">
         <section class="rail-section rail-workspaces">
           <div class="section-head">
-            <span class="section-title">工作区</span>
-            <div class="section-actions">
-              <button id="btnCreateSwf" class="icon-btn" title="新建空白 SWF">
-                <svg class="ic" aria-hidden="true"><use href="#ic-plus" /></svg>
-              </button>
-            </div>
+            <span class="caption-label">工作区</span>
+            <button id="btnCreateSwf" class="btn-stage btn-ghost btn-xs-icon" type="button" title="新建空白 SWF" aria-label="新建空白 SWF">
+              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-plus" /></svg>
+            </button>
           </div>
 
           <div class="ws-open-bar">
-            <button id="btnPickFile" class="btn btn-outline btn-sm flex-1">
-              <svg class="ic" aria-hidden="true"><use href="#ic-file-code" /></svg>
+            <button id="btnPickFile" class="btn-stage btn-outline btn-compact flex-1" type="button">
+              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-open" /></svg>
               <span>打开 SWF</span>
             </button>
-            <button id="btnPickFolder" class="btn btn-outline btn-sm flex-1">
-              <svg class="ic" aria-hidden="true"><use href="#ic-folder-open" /></svg>
-              <span>打开目录</span>
+            <button id="btnPickFolder" class="btn-stage btn-outline btn-compact flex-1" type="button">
+              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-folder-open" /></svg>
+              <span>目录</span>
             </button>
           </div>
 
           <div class="path-input-row">
-            <input id="manualPathInput" class="input input-sm mono" type="text" placeholder="输入 .swf 或目录路径回车…" />
+            <input id="manualPathInput" class="stage-input stage-input-sm mono" type="text" placeholder="输入 .swf 或目录路径回车…" />
           </div>
 
           <div id="recentWorkspacesWrap" class="recent-wrap hidden">
-            <select id="recentSelect" class="select select-sm">
+            <select id="recentSelect" class="stage-select stage-input-sm" aria-label="最近打开的工作区">
               <option value="">最近打开的工作区…</option>
             </select>
           </div>
 
           <div id="workspaceList" class="workspace-list"></div>
 
-          <!-- Code Unit Tree inside active workspace -->
+          <!-- Active Workspace AS3/AS2 Code Unit Browser -->
           <div id="wsQuickBrowser" class="ws-browser hidden">
             <div class="ws-browser-bar">
               <div class="search-input-wrap flex-1">
-                <svg class="ic search-ic" aria-hidden="true"><use href="#ic-search" /></svg>
-                <input id="unitFilterInput" class="input input-sm input-with-ic" type="text" placeholder="过滤 AS3 / AS2 单元…" />
+                <svg class="ic ic-xs search-ic" aria-hidden="true"><use href="#ic-search" /></svg>
+                <input id="unitFilterInput" class="stage-input stage-input-sm input-with-ic" type="text" placeholder="过滤 AS3 / AS2 单元…" />
               </div>
-              <button id="btnRefreshUnits" class="icon-btn" title="刷新单元列表">
-                <svg class="ic" aria-hidden="true"><use href="#ic-refresh-cw" /></svg>
+              <button id="btnRefreshUnits" class="btn-stage btn-ghost btn-xs-icon" type="button" title="刷新单元列表" aria-label="刷新单元列表">
+                <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-refresh-cw" /></svg>
               </button>
             </div>
             <div id="unitList" class="unit-list"></div>
           </div>
         </section>
 
-        <!-- Chat Sessions Section -->
         <section class="rail-section rail-sessions">
           <div class="section-head">
-            <span class="section-title">对话历史</span>
-            <button id="btnNewChat" class="btn btn-ghost btn-xs">
+            <span class="caption-label">对话历史</span>
+            <button id="btnNewChat" class="btn-stage btn-ghost btn-xs" type="button">
               <svg class="ic ic-xs" aria-hidden="true"><use href="#ic-plus" /></svg>
               <span>新对话</span>
             </button>
@@ -139,101 +185,104 @@
         </section>
       </aside>
 
-      <!-- Main Center Pane -->
+      <!-- Center Main Stage: Action Bar + Stage/Transcript + Elevated Composer -->
       <main class="main-pane">
-        <!-- Compact 40px Workbench Header -->
-        <header class="topbar">
-          <div class="topbar-left">
-            <div class="active-engine-wrap">
-              <select id="activeEngineSelect" class="select select-engine" aria-label="当前 API 模型"></select>
-            </div>
-            <button id="btnOpenApiHub" class="btn btn-outline btn-sm">
-              <svg class="ic" aria-hidden="true"><use href="#ic-key-round" /></svg>
-              <span>API Key</span>
+        <!-- Workspace Action Bar (FlashAIMaster actionBar; visible once a SWF workspace is open) -->
+        <div id="actionBar" class="action-bar hidden">
+          <div class="action-bar-left">
+            <button id="btnActRender" class="btn-stage btn-ghost btn-compact" type="button" title="无头光栅化渲染当前舞台">
+              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-play" /></svg>
+              <span>渲染舞台</span>
+            </button>
+            <button id="btnActVerify" class="btn-stage btn-ghost btn-compact" type="button" title="运行 AVM2 avmplus / AVM1 静态校验">
+              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-shield" /></svg>
+              <span>静态校验</span>
+            </button>
+            <span class="action-sep" aria-hidden="true"></span>
+            <button id="btnActCode" class="btn-stage btn-ghost btn-compact" type="button" title="打开代码检查器">
+              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-code-2" /></svg>
+              <span>代码</span>
+            </button>
+            <button id="btnActActivity" class="btn-stage btn-ghost btn-compact" type="button" title="查看共享引擎实时调用流">
+              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-layers" /></svg>
+              <span>活动</span>
+              <span id="actActivityBadge" class="signal-pill hidden">0</span>
             </button>
           </div>
-          <div class="topbar-right">
-            <button id="btnOpenCliHub" class="btn btn-outline btn-sm btn-cli-link">
-              <span id="cliLiveDot" class="status-dot dot-muted"></span>
-              <svg class="ic" aria-hidden="true"><use href="#ic-terminal" /></svg>
-              <span id="cliLinkBtnLabel">链接 CLI</span>
-            </button>
-            <button id="btnToggleInspector" class="btn btn-ghost btn-sm" title="切换右侧检查器">
-              <svg class="ic" aria-hidden="true"><use href="#ic-panel-right" /></svg>
-              <span>检查器</span>
-            </button>
-            <button id="btnToggleTheme" class="icon-btn" title="切换浅色 / 深色主题" aria-label="切换主题">
-              <svg class="ic" id="themeIconUse" aria-hidden="true"><use href="#ic-moon" /></svg>
+          <div class="action-bar-right">
+            <button id="btnActSave" class="btn-stage btn-outline btn-compact" type="button" title="保存修改后的 .swf（零涟漪回写）">
+              <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-save" /></svg>
+              <span>保存 SWF</span>
             </button>
           </div>
-        </header>
+        </div>
 
-        <!-- Document-Style Chat Timeline -->
+        <!-- Stage Empty Canvas OR Conversation Transcript -->
         <section id="chatScroll" class="chat-scroll">
-          <div id="chatEmptyState" class="empty-state hidden"></div>
+          <div id="chatEmptyState" class="stage-empty hidden"></div>
           <div id="chatMessages" class="chat-messages"></div>
         </section>
 
-        <!-- Bottom Composer -->
-        <footer class="composer-wrap">
-          <div id="quickChips" class="quick-chips"></div>
-          <div class="composer-box">
+        <!-- Elevated Floating Composer Card (exact FlashAIMaster RoundPanel + Chips + SendButton) -->
+        <div class="composer-holder">
+          <div id="quickChips" class="quick-chips hidden"></div>
+          <div id="composerBox" class="composer-box">
             <textarea
               id="chatInput"
               class="composer-input"
               rows="1"
-              placeholder="输入指令分析、反编译或修改当前 SWF（Enter 发送，Shift+Enter 换行）…"
+              placeholder="输入想分析或修改的内容…（Enter 发送，Shift+Enter 换行）"
             ></textarea>
-            <div class="composer-footer">
-              <div class="composer-meta">
-                <span id="composerWsPill" class="meta-tag">未打开 SWF</span>
-                <span id="composerModeHint" class="meta-hint"></span>
-              </div>
-              <div class="composer-actions">
-                <button id="btnStop" class="btn btn-danger btn-sm hidden">
-                  <svg class="ic ic-xs" aria-hidden="true"><use href="#ic-square" /></svg>
-                  <span>停止</span>
+            <div class="composer-bottom">
+              <div class="composer-chips">
+                <button id="modelChipBtn" class="stage-chip" type="button" aria-haspopup="menu" aria-expanded="false" title="选择内置对话模型">
+                  <svg class="ic ic-chip" aria-hidden="true"><use href="#ic-diamond" /></svg>
+                  <span id="modelChipLabel" class="chip-label">配置模型</span>
+                  <svg class="ic ic-caret-sm" aria-hidden="true"><use href="#ic-chevron-down" /></svg>
                 </button>
-                <button id="btnSend" class="btn btn-primary btn-sm">
-                  <span>发送</span>
-                  <svg class="ic ic-xs" aria-hidden="true"><use href="#ic-send" /></svg>
+                <button id="wsChipBtn" class="stage-chip" type="button" aria-haspopup="menu" aria-expanded="false" title="切换或打开 SWF 工作区">
+                  <svg class="ic ic-chip" aria-hidden="true"><use href="#ic-layers" /></svg>
+                  <span id="wsChipLabel" class="chip-label">未打开 SWF</span>
+                  <svg class="ic ic-caret-sm" aria-hidden="true"><use href="#ic-chevron-down" /></svg>
+                </button>
+                <button id="quickPromptsChip" class="stage-chip" type="button" aria-pressed="false" title="展开或收起快捷指令建议">
+                  <svg class="ic ic-chip" aria-hidden="true"><use href="#ic-plan" /></svg>
+                  <span class="chip-label">快捷指令</span>
                 </button>
               </div>
+              <button id="btnSend" class="send-btn" type="button" disabled title="发送" aria-label="发送">
+                <svg class="ic ic-send" id="sendBtnIcon" aria-hidden="true"><use href="#ic-send" /></svg>
+              </button>
             </div>
           </div>
-        </footer>
+        </div>
       </main>
 
-      <!-- Right Collapsible Inspector Drawer -->
-      <aside id="inspector" class="inspector">
-        <div class="inspector-tabs" role="tablist">
-          <button class="tab-btn active" data-tab="preview" role="tab">
-            <svg class="ic ic-xs" aria-hidden="true"><use href="#ic-layers" /></svg>
-            <span>视觉预览</span>
-          </button>
-          <button class="tab-btn" data-tab="code" role="tab">
-            <svg class="ic ic-xs" aria-hidden="true"><use href="#ic-code-2" /></svg>
-            <span>代码</span>
-          </button>
-          <button class="tab-btn" data-tab="activity" role="tab">
-            <svg class="ic ic-xs" aria-hidden="true"><use href="#ic-activity" /></svg>
-            <span>活动</span>
-            <span id="activityBadge" class="badge-count hidden">0</span>
-          </button>
+      <!-- Collapsible Right Inspector Drawer Sheet (on --sheet surface with Segmented tabs) -->
+      <aside id="inspector" class="inspector" aria-label="检查器">
+        <div class="inspector-head">
+          <div class="segmented inspector-segmented" role="tablist">
+            <button class="seg-opt active" data-tab="preview" role="tab" aria-selected="true" type="button">视觉预览</button>
+            <button class="seg-opt" data-tab="code" role="tab" aria-selected="false" type="button">代码</button>
+            <button class="seg-opt" data-tab="activity" role="tab" aria-selected="false" type="button">
+              <span>活动</span>
+              <span id="activityBadge" class="seg-badge hidden">0</span>
+            </button>
+          </div>
         </div>
 
         <!-- Tab: Visual Preview -->
         <div id="tabPreview" class="inspector-panel active">
-          <div class="preview-controls">
-            <input id="renderTargetInput" class="input input-sm mono" type="text" value="stage" placeholder="stage 或 swf://movie/symbol/..." />
+          <div class="surface-card preview-controls">
+            <input id="renderTargetInput" class="stage-input stage-input-sm mono" type="text" value="stage" placeholder="stage 或 swf://movie/symbol/..." />
             <div class="preview-row">
               <label class="field-inline">
                 <span>帧</span>
-                <input id="renderFrameInput" class="input input-xs mono" type="number" min="1" value="1" />
+                <input id="renderFrameInput" class="stage-input stage-input-xs mono" type="number" min="1" value="1" />
               </label>
               <label class="field-inline">
                 <span>缩放</span>
-                <select id="renderScaleSelect" class="select select-xs mono">
+                <select id="renderScaleSelect" class="stage-select stage-input-xs mono">
                   <option value="1">1x</option>
                   <option value="1.5">1.5x</option>
                   <option value="2">2x</option>
@@ -244,7 +293,7 @@
                 <span>标注框</span>
               </label>
               <div class="spacer"></div>
-              <button id="btnRenderNow" class="btn btn-outline btn-xs">
+              <button id="btnRenderNow" class="btn-stage btn-ink btn-xs" type="button">
                 <svg class="ic ic-xs" aria-hidden="true"><use href="#ic-play" /></svg>
                 <span>渲染</span>
               </button>
@@ -253,7 +302,7 @@
           <div id="previewCanvasWrap" class="preview-canvas-wrap">
             <div class="preview-placeholder">打开 SWF 后点击「渲染」，或由外部 CLI 调用 visual_render 自动同步预览</div>
           </div>
-          <div id="previewMeta" class="preview-meta"></div>
+          <div id="previewMeta" class="preview-meta mono"></div>
         </div>
 
         <!-- Tab: Code Inspector -->
@@ -261,8 +310,8 @@
           <div class="code-panel-head">
             <span id="codeUriTitle" class="mono code-uri-title">点击左侧代码单元或校验结果查看</span>
             <div class="code-panel-btns">
-              <button id="btnInsertUri" class="btn btn-ghost btn-xs hidden">@ 引用</button>
-              <button id="btnCopyCode" class="btn btn-ghost btn-xs hidden">
+              <button id="btnInsertUri" class="btn-stage btn-ghost btn-xs hidden" type="button">@ 引用</button>
+              <button id="btnCopyCode" class="btn-stage btn-ghost btn-xs hidden" type="button">
                 <svg class="ic ic-xs" aria-hidden="true"><use href="#ic-copy" /></svg>
                 <span>复制</span>
               </button>
@@ -274,304 +323,376 @@
         <!-- Tab: Live Activity Feed -->
         <div id="tabActivity" class="inspector-panel">
           <div class="activity-head">
-            <span class="text-muted">共享引擎实时调用流</span>
-            <button id="btnClearActivity" class="btn btn-ghost btn-xs">清空</button>
+            <span class="caption-label">共享引擎调用流</span>
+            <button id="btnClearActivity" class="btn-stage btn-ghost btn-xs" type="button">清空</button>
           </div>
           <div id="activityList" class="activity-list"></div>
         </div>
       </aside>
     </div>
 
-    <!-- Zed-style 24px Bottom Status Bar -->
+    <!-- Bottom Status Footer (exact FlashAIMaster 27px mono hairline strip) -->
     <footer class="statusbar">
       <div class="statusbar-left">
-        <span class="sb-item sb-ws">
-          <svg class="ic ic-xxs" aria-hidden="true"><use href="#ic-box" /></svg>
-          <span id="statusWsText">无打开工作区</span>
-        </span>
-        <span class="sb-sep"></span>
-        <span class="sb-item" id="statusEngineText">未配置 API 模型</span>
+        <span id="statusWsText" class="sb-item mono">未打开工作区</span>
+        <span class="sb-dot" aria-hidden="true">·</span>
+        <span id="statusEngineText" class="sb-item mono">未配置 API 模型</span>
       </div>
       <div class="statusbar-right">
-        <button id="statusMcpBtn" class="sb-btn" title="点击配置或复制 CLI / MCP 接入提示词">
-          <span id="statusMcpDot" class="status-dot dot-live"></span>
+        <button id="statusMcpBtn" class="sb-btn mono" type="button" title="查看共享实时 MCP 端点与 CLI 接入提示词">
+          <svg class="ic ic-xs" aria-hidden="true"><use href="#ic-engine" /></svg>
           <span id="statusMcpLabel">MCP Live</span>
+          <span class="sb-muted">· AVM2 · AVM1 · 28 Tools</span>
         </button>
-        <span class="sb-sep"></span>
-        <span class="sb-item mono">AVM2 · AVM1 · 28 Tools</span>
       </div>
     </footer>
   </div>
 
-  <!-- Connection Hub Modal: API Keys & Zero-Form CLI Prompt -->
-  <div id="hubModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="hubTitle">
-    <div class="modal-card modal-hub">
-      <div class="modal-header">
-        <div>
-          <h2 id="hubTitle">连接中心</h2>
-          <p class="modal-sub">配置个人 API Key 进行内置对话，或复制接入提示词将当前工作区实时挂载到你的外部 AI CLI</p>
-        </div>
-        <button id="btnCloseHub" class="icon-btn" title="关闭">
-          <svg class="ic" aria-hidden="true"><use href="#ic-x" /></svg>
-        </button>
-      </div>
+  <!-- Anchored Floating Popovers (Model Picker & Workspace Menu) -->
+  <div id="modelPopover" class="stage-popover hidden" role="menu" aria-label="选择模型"></div>
+  <div id="wsPopover" class="stage-popover hidden" role="menu" aria-label="工作区菜单"></div>
 
-      <div class="hub-tabs" role="tablist">
-        <button id="hubTabApi" class="hub-tab active" data-hub-tab="api" role="tab">
-          <svg class="ic ic-xs" aria-hidden="true"><use href="#ic-key-round" /></svg>
-          <span>API Key 配置</span>
+  <!-- Full-Window Drop Overlay (exact FlashAIMaster DropOverlay) -->
+  <div id="dropOverlay" class="drop-overlay hidden" aria-hidden="true">
+    <div class="drop-overlay-frame">
+      <span class="drop-overlay-text">松开以打开</span>
+    </div>
+  </div>
+
+  <!-- Settings & Connection Dialog (exact FlashAIMaster SettingsDialog two-column anatomy) -->
+  <dialog id="hubModal" class="stage-dialog dialog-settings" closedby="any" aria-labelledby="hubPageTitle">
+    <div class="settings-shell">
+      <nav class="settings-side" aria-label="设置分类">
+        <div class="settings-side-head">设置</div>
+        <button class="settings-nav-btn active" data-hub-tab="api" type="button">
+          <svg class="ic ic-nav" aria-hidden="true"><use href="#ic-key-round" /></svg>
+          <span>API 模型</span>
         </button>
-        <button id="hubTabCli" class="hub-tab" data-hub-tab="cli" role="tab">
-          <svg class="ic ic-xs" aria-hidden="true"><use href="#ic-terminal" /></svg>
-          <span>链接自己的 CLI</span>
+        <button class="settings-nav-btn" data-hub-tab="cli" type="button">
+          <svg class="ic ic-nav" aria-hidden="true"><use href="#ic-terminal" /></svg>
+          <span>外部 CLI</span>
         </button>
-        <button id="hubTabGeneral" class="hub-tab" data-hub-tab="general" role="tab">
-          <svg class="ic ic-xs" aria-hidden="true"><use href="#ic-sliders-horizontal" /></svg>
+        <button class="settings-nav-btn" data-hub-tab="look" type="button">
+          <svg class="ic ic-nav" aria-hidden="true"><use href="#ic-contrast" /></svg>
+          <span>外观与配色</span>
+        </button>
+        <button class="settings-nav-btn" data-hub-tab="general" type="button">
+          <svg class="ic ic-nav" aria-hidden="true"><use href="#ic-settings" /></svg>
           <span>引擎与代理</span>
         </button>
-      </div>
+      </nav>
 
-      <!-- Hub Panel 1: API Keys -->
-      <div id="hubPanelApi" class="hub-panel active">
-        <div class="preset-strip">
-          <span class="preset-label">预设</span>
-          <button class="preset-chip" data-preset="openai">OpenAI</button>
-          <button class="preset-chip" data-preset="deepseek">DeepSeek</button>
-          <button class="preset-chip" data-preset="anthropic">Anthropic Claude</button>
-          <button class="preset-chip" data-preset="gemini">Google Gemini</button>
-          <button class="preset-chip" data-preset="openrouter">OpenRouter</button>
-          <button class="preset-chip" data-preset="siliconflow">硅基流动</button>
-          <button class="preset-chip" data-preset="ollama">Ollama 本地</button>
-          <button class="preset-chip" data-preset="custom">自定义兼容</button>
-        </div>
-
-        <div class="hub-split">
-          <div class="hub-list-col">
-            <div class="hub-col-head">
-              <span>已保存配置</span>
-              <button id="btnNewProvider" class="btn btn-ghost btn-xs">
-                <svg class="ic ic-xs" aria-hidden="true"><use href="#ic-plus" /></svg>
-                <span>新建</span>
-              </button>
-            </div>
-            <div id="providerList" class="profile-list"></div>
+      <div class="settings-main">
+        <div class="settings-main-head">
+          <div class="settings-head-copy">
+            <h1 id="hubPageTitle" class="settings-page-title">API 模型</h1>
+            <p id="hubPageSub" class="settings-page-sub">配置个人 API Key 进行内置对话，密钥以 0600 权限仅存本机。</p>
           </div>
-
-          <div class="hub-form-col">
-            <input type="hidden" id="provId" />
-            <div class="form-grid">
-              <label class="field">
-                <span>配置名称</span>
-                <input id="provName" class="input" type="text" placeholder="例如：DeepSeek / OpenAI" />
-              </label>
-              <label class="field">
-                <span>API 协议类型</span>
-                <select id="provKind" class="select">
-                  <option value="open_ai_compat">OpenAI / 兼容协议 (Chat Completions)</option>
-                  <option value="anthropic">Anthropic Messages (Claude)</option>
-                  <option value="gemini">Google Gemini API</option>
-                </select>
-              </label>
-            </div>
-
-            <label class="field">
-              <span>API Base URL</span>
-              <input id="provBaseUrl" class="input mono" type="text" placeholder="https://api.openai.com/v1" />
-            </label>
-
-            <label class="field">
-              <div class="field-label-row">
-                <span>API Key <small class="text-muted">（以 0600 权限存于本机 ~/.afdec/studio.json，支持 env:VAR_NAME）</small></span>
-                <span id="provKeyStatus" class="key-status"></span>
-              </div>
-              <div class="input-group">
-                <input id="provApiKey" class="input mono flex-1" type="password" autocomplete="off" placeholder="sk-... 或留空保持已存 Key" />
-                <button id="btnToggleKeyVis" class="btn btn-outline btn-sm" type="button">显示</button>
-              </div>
-              <div id="envKeyChips" class="env-chips"></div>
-            </label>
-
-            <label class="field">
-              <span>模型名称</span>
-              <div class="input-group">
-                <input id="provModel" class="input mono flex-1" type="text" list="fetchedModelsList" placeholder="gpt-4.1 / deepseek-chat / claude-sonnet-4-20250514 / gemini-2.5-pro" />
-                <datalist id="fetchedModelsList"></datalist>
-                <button id="btnFetchModels" class="btn btn-outline btn-sm" type="button">拉取模型列表</button>
-              </div>
-            </label>
-
-            <div class="form-row-inline">
-              <label class="checkbox-inline">
-                <input id="provVision" type="checkbox" checked />
-                <span>启用视觉多模态（自动将 SWF 渲染图发送给模型检查）</span>
-              </label>
-            </div>
-
-            <details class="advanced-box">
-              <summary>高级参数（Max Tokens / Temperature / 独立代理）</summary>
-              <div class="form-grid mt-8">
-                <label class="field">
-                  <span>Max Tokens</span>
-                  <input id="provMaxTokens" class="input mono" type="number" min="128" max="131072" value="8192" />
-                </label>
-                <label class="field">
-                  <span>Temperature（留空默认）</span>
-                  <input id="provTemp" class="input mono" type="number" step="0.1" min="0" max="2" placeholder="默认" />
-                </label>
-              </div>
-              <label class="field mt-8">
-                <span>独立代理地址（可选，覆盖全局代理）</span>
-                <input id="provProxy" class="input mono" type="text" placeholder="http://127.0.0.1:7890 或 socks5://127.0.0.1:7890" />
-              </label>
-            </details>
-
-            <div id="provTestBanner" class="test-banner hidden"></div>
-
-            <div class="form-actions">
-              <button id="btnTestProvider" class="btn btn-outline" type="button">测试连接</button>
-              <button id="btnDeleteProvider" class="btn btn-danger-ghost hidden" type="button">删除</button>
-              <div class="spacer"></div>
-              <button id="btnSaveProvider" class="btn btn-primary" type="button">保存并设为当前使用</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Hub Panel 2: Zero-Form Prompt-Based CLI Linking -->
-      <div id="hubPanelCli" class="hub-panel">
-        <div class="mcp-banner">
-          <div class="mcp-banner-main">
-            <div class="mcp-banner-title">
-              <span class="status-dot dot-live"></span>
-              <span>共享实时 MCP 引擎运行中</span>
-              <span id="cliConnectStatusPill" class="tag tag-info">等待 CLI 接入</span>
-            </div>
-            <div class="mcp-banner-sub">
-              无需填写路径或配置表单——复制下方提示词发给 <strong>Claude Code / Codex / Gemini CLI / Cursor / Antigravity</strong>，外部调用与 SWF 渲染将实时同步到当前窗口。
-            </div>
-          </div>
-          <button id="btnCopyMcpUrl" class="btn btn-outline btn-sm">
-            <svg class="ic ic-xs" aria-hidden="true"><use href="#ic-copy" /></svg>
-            <span>复制 MCP 地址</span>
+          <button id="btnCloseHub" class="btn-stage btn-ghost btn-icon" type="button" title="关闭" aria-label="关闭设置">
+            <svg class="ic" aria-hidden="true"><use href="#ic-close" /></svg>
           </button>
         </div>
 
-        <div class="cli-prompt-card">
-          <div class="cli-prompt-head">
-            <div class="segmented">
-              <button id="promptModeLive" class="seg-btn active" data-pmode="live" type="button">实时联动当前窗口（推荐）</button>
-              <button id="promptModeStandalone" class="seg-btn" data-pmode="standalone" type="button">独立常驻模式</button>
+        <!-- Page 1: API Models (BYOK) -->
+        <div id="hubPanelApi" class="hub-panel active">
+          <div class="preset-strip">
+            <span class="caption-label">预设</span>
+            <button class="preset-chip" data-preset="openai" type="button">OpenAI</button>
+            <button class="preset-chip" data-preset="deepseek" type="button">DeepSeek</button>
+            <button class="preset-chip" data-preset="anthropic" type="button">Anthropic Claude</button>
+            <button class="preset-chip" data-preset="gemini" type="button">Google Gemini</button>
+            <button class="preset-chip" data-preset="openrouter" type="button">OpenRouter</button>
+            <button class="preset-chip" data-preset="siliconflow" type="button">硅基流动</button>
+            <button class="preset-chip" data-preset="ollama" type="button">Ollama 本地</button>
+            <button class="preset-chip" data-preset="custom" type="button">自定义兼容</button>
+          </div>
+
+          <div class="hub-split">
+            <div class="hub-list-col">
+              <div class="hub-col-head">
+                <span class="caption-label">已保存配置</span>
+                <button id="btnNewProvider" class="btn-stage btn-ghost btn-xs" type="button">
+                  <svg class="ic ic-xs" aria-hidden="true"><use href="#ic-plus" /></svg>
+                  <span>新建</span>
+                </button>
+              </div>
+              <div id="providerList" class="profile-list"></div>
             </div>
-            <button id="btnCopyCliPrompt" class="btn btn-primary btn-sm" type="button">
+
+            <div class="hub-form-col">
+              <input type="hidden" id="provId" />
+              <div class="form-grid">
+                <label class="field">
+                  <span>配置名称</span>
+                  <input id="provName" class="stage-input" type="text" placeholder="例如：DeepSeek / OpenAI" />
+                </label>
+                <label class="field">
+                  <span>API 协议类型</span>
+                  <select id="provKind" class="stage-select">
+                    <option value="open_ai_compat">OpenAI / 兼容协议 (Chat Completions)</option>
+                    <option value="anthropic">Anthropic Messages (Claude)</option>
+                    <option value="gemini">Google Gemini API</option>
+                  </select>
+                </label>
+              </div>
+
+              <label class="field">
+                <span>API Base URL</span>
+                <input id="provBaseUrl" class="stage-input mono" type="text" placeholder="https://api.openai.com/v1" />
+              </label>
+
+              <label class="field">
+                <div class="field-label-row">
+                  <span>API Key <small class="field-tip">（0600 仅存 ~/.afdec/studio.json，支持 env:VAR_NAME）</small></span>
+                  <span id="provKeyStatus" class="key-status mono"></span>
+                </div>
+                <div class="input-group">
+                  <input id="provApiKey" class="stage-input mono flex-1" type="password" autocomplete="off" placeholder="sk-... 或留空保持已存 Key" />
+                  <button id="btnToggleKeyVis" class="btn-stage btn-outline btn-compact" type="button">显示</button>
+                </div>
+                <div id="envKeyChips" class="env-chips"></div>
+              </label>
+
+              <label class="field">
+                <span>模型名称</span>
+                <div class="input-group">
+                  <input id="provModel" class="stage-input mono flex-1" type="text" list="fetchedModelsList" placeholder="gpt-4.1 / deepseek-chat / claude-sonnet-4-20250514 / gemini-2.5-pro" />
+                  <datalist id="fetchedModelsList"></datalist>
+                  <button id="btnFetchModels" class="btn-stage btn-outline btn-compact" type="button">拉取模型列表</button>
+                </div>
+              </label>
+
+              <div class="form-row-inline">
+                <label class="checkbox-inline">
+                  <input id="provVision" type="checkbox" checked />
+                  <span>启用视觉多模态（自动将 SWF 渲染图发送给模型检查）</span>
+                </label>
+              </div>
+
+              <details class="advanced-box">
+                <summary>高级参数（Max Tokens / Temperature / 独立代理）</summary>
+                <div class="form-grid mt-8">
+                  <label class="field">
+                    <span>Max Tokens</span>
+                    <input id="provMaxTokens" class="stage-input mono" type="number" min="128" max="131072" value="8192" />
+                  </label>
+                  <label class="field">
+                    <span>Temperature（留空默认）</span>
+                    <input id="provTemp" class="stage-input mono" type="number" step="0.1" min="0" max="2" placeholder="默认" />
+                  </label>
+                </div>
+                <label class="field mt-8">
+                  <span>独立代理地址（可选，覆盖全局代理）</span>
+                  <input id="provProxy" class="stage-input mono" type="text" placeholder="http://127.0.0.1:7890 或 socks5://127.0.0.1:7890" />
+                </label>
+              </details>
+
+              <div id="provTestBanner" class="test-banner hidden"></div>
+
+              <div class="form-actions">
+                <button id="btnTestProvider" class="btn-stage btn-outline" type="button">
+                  <svg class="ic ic-sm" aria-hidden="true"><use href="#ic-link" /></svg>
+                  <span>测试连接</span>
+                </button>
+                <button id="btnDeleteProvider" class="btn-stage btn-danger hidden" type="button">删除</button>
+                <div class="spacer"></div>
+                <button id="btnSaveProvider" class="btn-stage btn-ink" type="button">保存并设为当前使用</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Page 2: Zero-Form CLI Prompt Linking -->
+        <div id="hubPanelCli" class="hub-panel">
+          <div class="bg-card mcp-banner">
+            <div class="mcp-banner-main">
+              <div class="mcp-banner-title">
+                <span class="status-dot dot-live"></span>
+                <span>共享实时 MCP 引擎运行中</span>
+                <span id="cliConnectStatusPill" class="status-pill pill-info">等待 CLI 接入</span>
+              </div>
+              <div class="mcp-banner-sub">
+                无需填写路径或配置表单——复制下方提示词发给 <strong>Claude Code / Codex / Gemini CLI / Cursor / Antigravity</strong>，外部调用与 SWF 渲染将实时同步到当前窗口。
+              </div>
+            </div>
+            <button id="btnCopyMcpUrl" class="btn-stage btn-outline btn-compact" type="button">
               <svg class="ic ic-xs" aria-hidden="true"><use href="#ic-copy" /></svg>
-              <span>一键复制接入提示词</span>
+              <span>复制地址</span>
             </button>
           </div>
-          <pre id="cliPromptPreview" class="cli-prompt-pre"></pre>
+
+          <div class="cli-prompt-card">
+            <div class="cli-prompt-head">
+              <div class="segmented cli-mode-seg">
+                <button id="promptModeLive" class="seg-opt active" data-pmode="live" type="button">实时联动当前窗口（推荐）</button>
+                <button id="promptModeStandalone" class="seg-opt" data-pmode="standalone" type="button">独立常驻模式</button>
+              </div>
+              <button id="btnCopyCliPrompt" class="btn-stage btn-ink btn-compact" type="button">
+                <svg class="ic ic-xs" aria-hidden="true"><use href="#ic-copy" /></svg>
+                <span>一键复制接入提示词</span>
+              </button>
+            </div>
+            <pre id="cliPromptPreview" class="cli-prompt-pre"></pre>
+          </div>
+
+          <details class="advanced-box mt-12">
+            <summary>手动命令行 / mcpServers JSON 参考</summary>
+            <div class="snippet-list mt-8">
+              <div class="snippet-row">
+                <div class="snippet-meta">
+                  <span class="snippet-title">Claude Code</span>
+                  <code id="snipClaude" class="mono snippet-code"></code>
+                </div>
+                <button id="btnCopySnipClaude" class="btn-stage btn-outline btn-xs" type="button">复制</button>
+              </div>
+              <div class="snippet-row">
+                <div class="snippet-meta">
+                  <span class="snippet-title">OpenAI Codex CLI</span>
+                  <code id="snipCodex" class="mono snippet-code"></code>
+                </div>
+                <button id="btnCopySnipCodex" class="btn-stage btn-outline btn-xs" type="button">复制</button>
+              </div>
+              <div class="snippet-row">
+                <div class="snippet-meta">
+                  <span class="snippet-title">mcpServers JSON（Cursor / Gemini CLI / Antigravity）</span>
+                  <pre id="snipJson" class="mono snippet-pre"></pre>
+                </div>
+                <button id="btnCopySnipJson" class="btn-stage btn-outline btn-xs" type="button">复制</button>
+              </div>
+            </div>
+          </details>
         </div>
 
-        <details class="advanced-box mt-12">
-          <summary>手动命令行 / mcpServers JSON 参考</summary>
-          <div class="snippet-list mt-8">
-            <div class="snippet-row">
-              <div class="snippet-meta">
-                <span class="snippet-title">Claude Code</span>
-                <code id="snipClaude" class="mono snippet-code"></code>
+        <!-- Page 3: Appearance & Palette (Exact FlashAIMaster SettingsDialog lookPage!) -->
+        <div id="hubPanelLook" class="hub-panel">
+          <div class="look-stack">
+            <div class="look-group">
+              <div class="field-label">外观模式</div>
+              <div class="segmented look-mode-seg" role="radiogroup" aria-label="外观模式">
+                <button id="modeDayBtn" class="seg-opt active" data-mode="light" type="button">日间浅色</button>
+                <button id="modeNightBtn" class="seg-opt" data-mode="dark" type="button">夜间深色</button>
               </div>
-              <button id="btnCopySnipClaude" class="btn btn-outline btn-xs" type="button">复制</button>
             </div>
-            <div class="snippet-row">
-              <div class="snippet-meta">
-                <span class="snippet-title">OpenAI Codex CLI</span>
-                <code id="snipCodex" class="mono snippet-code"></code>
-              </div>
-              <button id="btnCopySnipCodex" class="btn btn-outline btn-xs" type="button">复制</button>
-            </div>
-            <div class="snippet-row">
-              <div class="snippet-meta">
-                <span class="snippet-title">mcpServers JSON（Cursor / Gemini CLI / Antigravity）</span>
-                <pre id="snipJson" class="mono snippet-pre"></pre>
-              </div>
-              <button id="btnCopySnipJson" class="btn btn-outline btn-xs" type="button">复制</button>
-            </div>
-          </div>
-        </details>
-      </div>
 
-      <!-- Hub Panel 3: General & Proxy -->
-      <div id="hubPanelGeneral" class="hub-panel">
-        <div class="general-box">
-          <label class="field">
-            <span>全局 HTTP / SOCKS 代理（可选，对所有 API Key 请求生效）</span>
-            <input id="cfgGlobalProxy" class="input mono" type="text" placeholder="http://127.0.0.1:7890（留空则沿用系统环境变量 HTTPS_PROXY）" />
-          </label>
-          <label class="field">
-            <span>API Agent 单轮最大工具调用步数</span>
-            <input id="cfgMaxTurns" class="input mono" type="number" min="1" max="40" value="18" />
-          </label>
-          <div class="info-kv">
-            <div class="info-kv-row"><span class="info-k">本机二进制</span><code id="infoAfdecBin" class="mono"></code></div>
-            <div class="info-kv-row"><span class="info-k">共享 MCP 端点</span><code id="infoMcpUrl" class="mono"></code></div>
-            <div class="info-kv-row"><span class="info-k">配置文件路径</span><code class="mono">~/.afdec/studio.json (0600)</code></div>
+            <div class="look-group">
+              <div class="field-label">信号强调色</div>
+              <div class="swatch-row" role="radiogroup" aria-label="信号强调色">
+                <button class="swatch-btn" data-accent="indigo" type="button" aria-label="靛蓝" title="靛蓝">
+                  <span class="swatch-dot"></span>
+                </button>
+                <button class="swatch-btn" data-accent="vermilion" type="button" aria-label="朱红" title="朱红">
+                  <span class="swatch-dot"></span>
+                </button>
+                <button class="swatch-btn" data-accent="green" type="button" aria-label="翠绿" title="翠绿">
+                  <span class="swatch-dot"></span>
+                </button>
+                <button class="swatch-btn" data-accent="mono" type="button" aria-label="单色" title="单色">
+                  <span class="swatch-dot"></span>
+                </button>
+                <span id="accentNameLabel" class="swatch-name">靛蓝</span>
+              </div>
+              <p class="look-tip">中性机身搭配克制的单色交互，强调色仅在运行态、关键改动与生效操作处点亮。</p>
+            </div>
+
+            <div class="hairline-sep"></div>
+
+            <div class="look-group">
+              <div class="field-label">工作台面板</div>
+              <div class="toggle-row">
+                <div class="toggle-copy">
+                  <div class="toggle-title">左侧工作区与单元栏</div>
+                  <div class="toggle-sub">收起后主舞台呈现极简紧凑工作台视野。</div>
+                </div>
+                <button id="swSidebar" class="stage-switch" role="switch" aria-checked="true" type="button">
+                  <span class="switch-knob"></span>
+                </button>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-copy">
+                  <div class="toggle-title">右侧实时检查器抽屉</div>
+                  <div class="toggle-sub">查看无头舞台渲染预览、反编译代码与共享引擎调用流。</div>
+                </div>
+                <button id="swInspector" class="stage-switch" role="switch" aria-checked="true" type="button">
+                  <span class="switch-knob"></span>
+                </button>
+              </div>
+            </div>
           </div>
-          <div class="form-actions">
-            <div class="spacer"></div>
-            <button id="btnSaveGeneral" class="btn btn-primary" type="button">保存设置</button>
+        </div>
+
+        <!-- Page 4: Engine & Proxy -->
+        <div id="hubPanelGeneral" class="hub-panel">
+          <div class="general-box">
+            <label class="field">
+              <span>全局 HTTP / SOCKS 代理（可选，对所有 API Key 请求生效）</span>
+              <input id="cfgGlobalProxy" class="stage-input mono" type="text" placeholder="http://127.0.0.1:7890（留空则沿用系统环境变量 HTTPS_PROXY）" />
+            </label>
+            <label class="field">
+              <span>API Agent 单轮最大工具调用步数</span>
+              <input id="cfgMaxTurns" class="stage-input mono" type="number" min="1" max="40" value="18" />
+            </label>
+            <div class="bg-card info-kv">
+              <div class="info-kv-row"><span class="info-k">本机二进制</span><code id="infoAfdecBin" class="mono"></code></div>
+              <div class="info-kv-row"><span class="info-k">共享 MCP 端点</span><code id="infoMcpUrl" class="mono"></code></div>
+              <div class="info-kv-row"><span class="info-k">配置文件路径</span><code class="mono">~/.afdec/studio.json (0600)</code></div>
+            </div>
+            <div class="form-actions">
+              <div class="spacer"></div>
+              <button id="btnSaveGeneral" class="btn-stage btn-ink" type="button">保存设置</button>
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- Create Blank SWF Modal -->
-  <div id="createSwfModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card modal-sm">
-      <div class="modal-header">
-        <h3>新建空白 SWF 工作区</h3>
-        <button id="btnCloseCreateSwf" class="icon-btn" title="关闭">
-          <svg class="ic" aria-hidden="true"><use href="#ic-x" /></svg>
-        </button>
+  <dialog id="createSwfModal" class="stage-dialog dialog-sm" closedby="any" aria-labelledby="createSwfTitle">
+    <div class="dialog-header">
+      <h1 id="createSwfTitle" class="settings-page-title">新建空白 SWF 工作区</h1>
+      <button id="btnCloseCreateSwf" class="btn-stage btn-ghost btn-icon" type="button" title="关闭" aria-label="关闭">
+        <svg class="ic" aria-hidden="true"><use href="#ic-close" /></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="form-grid">
+        <label class="field">
+          <span>影片别名</span>
+          <input id="newSwfAlias" class="stage-input mono" type="text" value="main" />
+        </label>
+        <label class="field">
+          <span>虚拟机版本</span>
+          <select id="newSwfVm" class="stage-select">
+            <option value="avm2">AVM2 (ActionScript 3)</option>
+            <option value="avm1">AVM1 (ActionScript 1/2)</option>
+          </select>
+        </label>
       </div>
-      <div class="modal-body">
-        <div class="form-grid">
-          <label class="field">
-            <span>影片别名</span>
-            <input id="newSwfAlias" class="input mono" type="text" value="main" />
-          </label>
-          <label class="field">
-            <span>虚拟机版本</span>
-            <select id="newSwfVm" class="select">
-              <option value="avm2">AVM2 (ActionScript 3)</option>
-              <option value="avm1">AVM1 (ActionScript 1/2)</option>
-            </select>
-          </label>
-        </div>
-        <div class="form-grid-3">
-          <label class="field"><span>宽 (px)</span><input id="newSwfW" class="input mono" type="number" value="800" /></label>
-          <label class="field"><span>高 (px)</span><input id="newSwfH" class="input mono" type="number" value="600" /></label>
-          <label class="field"><span>FPS</span><input id="newSwfFps" class="input mono" type="number" value="30" /></label>
-        </div>
-      </div>
-      <div class="form-actions modal-footer-pad">
-        <div class="spacer"></div>
-        <button id="btnConfirmCreateSwf" class="btn btn-primary">创建工作区</button>
+      <div class="form-grid-3">
+        <label class="field"><span>宽 (px)</span><input id="newSwfW" class="stage-input mono" type="number" value="800" /></label>
+        <label class="field"><span>高 (px)</span><input id="newSwfH" class="stage-input mono" type="number" value="600" /></label>
+        <label class="field"><span>FPS</span><input id="newSwfFps" class="stage-input mono" type="number" value="30" /></label>
       </div>
     </div>
-  </div>
+    <div class="dialog-footer">
+      <button id="btnCancelCreateSwf" class="btn-stage btn-outline" type="button">取消</button>
+      <button id="btnConfirmCreateSwf" class="btn-stage btn-ink" type="button">创建工作区</button>
+    </div>
+  </dialog>
 
-  <!-- Image Lightbox -->
-  <div id="lightbox" class="modal-backdrop hidden">
+  <!-- Image Lightbox Modal -->
+  <dialog id="lightbox" class="stage-dialog dialog-lightbox" closedby="any" aria-label="渲染预览放大视图">
     <div class="lightbox-inner">
       <img id="lightboxImg" alt="SWF Render Preview" />
       <div class="lightbox-bar">
         <span id="lightboxCaption" class="mono"></span>
-        <button id="btnCloseLightbox" class="btn btn-outline btn-sm">关闭</button>
+        <button id="btnCloseLightbox" class="btn-stage btn-outline btn-compact" type="button">关闭</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- Toast Stack -->
-  <div id="toastStack" class="toast-stack"></div>
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
 
   <script src="/app.js"></script>
 </body>

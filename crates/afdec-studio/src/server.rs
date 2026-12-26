@@ -33,6 +33,10 @@ use tokio::sync::{broadcast, mpsc};
 const INDEX_HTML: &str = include_str!("assets/index.html");
 const STYLE_CSS: &str = include_str!("assets/style.css");
 const APP_JS: &str = include_str!("assets/app.js");
+const FONT_SANS_REG: &[u8] = include_bytes!("assets/fonts/InstrumentSans-Regular.ttf");
+const FONT_SANS_BOLD: &[u8] = include_bytes!("assets/fonts/InstrumentSans-Bold.ttf");
+const FONT_MONO_REG: &[u8] = include_bytes!("assets/fonts/JetBrainsMono-Regular.ttf");
+const FONT_MONO_BOLD: &[u8] = include_bytes!("assets/fonts/JetBrainsMono-Bold.ttf");
 
 /// Startup options for `afdec ui`.
 #[derive(Debug, Clone)]
@@ -312,7 +316,7 @@ async fn handle_connection(state: Arc<StudioState>, mut stream: TcpStream) -> io
         return write_all_and_flush(&mut stream, &resp).await;
     }
 
-    // 3. Embedded static UI assets
+    // 3. Embedded static UI assets & OFL fonts
     if req.method == "GET" && path_clean == "/app.css" {
         let resp = format_studio_response(
             "200 OK",
@@ -331,13 +335,31 @@ async fn handle_connection(state: Arc<StudioState>, mut stream: TcpStream) -> io
         );
         return write_all_and_flush(&mut stream, &resp).await;
     }
+    if req.method == "GET" && path_clean.starts_with("/fonts/") {
+        let font_bytes: Option<&[u8]> = match path_clean.as_str() {
+            "/fonts/InstrumentSans-Regular.ttf" => Some(FONT_SANS_REG),
+            "/fonts/InstrumentSans-Bold.ttf" => Some(FONT_SANS_BOLD),
+            "/fonts/JetBrainsMono-Regular.ttf" => Some(FONT_MONO_REG),
+            "/fonts/JetBrainsMono-Bold.ttf" => Some(FONT_MONO_BOLD),
+            _ => None,
+        };
+        if let Some(bytes) = font_bytes {
+            let resp = format_studio_response(
+                "200 OK",
+                "font/ttf",
+                &[("Cache-Control", "public, max-age=31536000, immutable")],
+                bytes,
+            );
+            return write_all_and_flush(&mut stream, &resp).await;
+        }
+    }
     if req.method == "GET" && (path_clean == "/" || path_clean == "/index.html") {
         if state.auth_required && !is_authorized(&state, &req) {
             let html = r#"<!doctype html><html><head><meta charset="utf-8"><title>Afdec Studio</title></head>
-<body style="background:#0b0d11;color:#e5e7eb;font-family:-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">
-<div style="max-width:440px;padding:28px;border-radius:14px;background:#141821;border:1px solid rgba(255,255,255,.1)">
-<h2 style="margin:0 0 10px;color:#f59e0b">需要会话令牌</h2>
-<p style="margin:0;line-height:1.6;color:#9ca3af">请使用终端中 <code>afdec ui</code> 打印的完整链接（包含 <code>?token=...</code>）或直接通过 <strong>Afdec Studio.app</strong> 打开。</p>
+<body style="background:#F3F3F1;color:#141414;font-family:-apple-system,'PingFang SC',sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">
+<div style="max-width:420px;padding:26px 28px;border-radius:16px;background:#FFFFFF;border:1px solid #DEDEDA;box-shadow:0 12px 32px rgba(0,0,0,.07)">
+<h2 style="margin:0 0 8px;font-size:18px;font-weight:700;color:#141414">需要会话令牌</h2>
+<p style="margin:0;line-height:1.6;font-size:13.5px;color:#55554F">请使用终端中 <code style="background:#EDEDEA;padding:1px 5px;border-radius:4px">afdec ui</code> 打印的完整链接（包含 <code style="background:#EDEDEA;padding:1px 5px;border-radius:4px">?token=...</code>）或直接通过 <strong>Afdec Studio.app</strong> 打开。</p>
 </div></body></html>"#;
             let resp = format_studio_response(
                 "401 Unauthorized",

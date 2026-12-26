@@ -27,7 +27,7 @@ final class DropWebView: WKWebView {
     }
 }
 
-final class AfdecAppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDelegate {
+final class AfdecAppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDelegate, WKScriptMessageHandler {
     private var window: NSWindow!
     private var webView: DropWebView!
     private var serverProcess: Process?
@@ -180,14 +180,15 @@ final class AfdecAppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKN
             defer: false
         )
         window.title = "Afdec Studio"
-        window.minSize = NSSize(width: 960, height: 640)
+        window.minSize = NSSize(width: 480, height: 560)
         window.center()
         window.appearance = NSAppearance(named: .aqua)
-        window.backgroundColor = NSColor(calibratedRed: 0.961, green: 0.957, blue: 0.941, alpha: 1.0)
+        window.backgroundColor = NSColor(calibratedRed: 0.953, green: 0.953, blue: 0.945, alpha: 1.0)
         window.titlebarAppearsTransparent = true
 
         let config = WKWebViewConfiguration()
         config.preferences.setValue(true, forKey: "developerExtrasEnabled")
+        config.userContentController.add(self, name: "afdecTheme")
 
         webView = DropWebView(frame: window.contentView!.bounds, configuration: config)
         webView.autoresizingMask = [.width, .height]
@@ -286,6 +287,26 @@ final class AfdecAppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKN
         let js = "if (window.afdecOpenPath) { window.afdecOpenPath((\(jsonArr))[0]); }"
         DispatchQueue.main.async {
             self.webView.evaluateJavaScript(js, completionHandler: nil)
+        }
+    }
+
+    // MARK: - WKScriptMessageHandler
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == "afdecTheme",
+              let body = message.body as? [String: Any],
+              let isDark = body["dark"] as? Bool else {
+            return
+        }
+        DispatchQueue.main.async { [weak self] in
+            guard let win = self?.window else { return }
+            if isDark {
+                win.appearance = NSAppearance(named: .darkAqua)
+                win.backgroundColor = NSColor(calibratedRed: 0.055, green: 0.055, blue: 0.051, alpha: 1.0)
+            } else {
+                win.appearance = NSAppearance(named: .aqua)
+                win.backgroundColor = NSColor(calibratedRed: 0.953, green: 0.953, blue: 0.945, alpha: 1.0)
+            }
         }
     }
 

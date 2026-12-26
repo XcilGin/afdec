@@ -985,14 +985,14 @@ def frame_screenshot_html(out_html: Path, raw_png_path: Path, title_text: str, s
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
   }}
   .window {{
-    width: 1348px; height: 848px; border-radius: 11px; overflow: hidden;
-    border: 1px solid #D4D2CA;
-    box-shadow: 0 22px 54px rgba(28, 27, 24, 0.12), 0 2px 6px rgba(28, 27, 24, 0.05);
-    display: flex; flex-direction: column; background: #FDFDFC;
+    width: 1348px; height: 848px; border-radius: 12px; overflow: hidden;
+    border: 1px solid #DEDEDA;
+    box-shadow: 0 22px 54px rgba(20, 20, 20, 0.12), 0 2px 6px rgba(20, 20, 20, 0.05);
+    display: flex; flex-direction: column; background: #F3F3F1;
   }}
   .titlebar {{
-    height: 34px; flex-shrink: 0; background: #F5F4F0;
-    border-bottom: 1px solid #E3E1DB;
+    height: 34px; flex-shrink: 0; background: #F3F3F1;
+    border-bottom: 1px solid #DEDEDA;
     display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
   }}
   .lights {{ display: flex; gap: 7px; }}
@@ -1002,7 +1002,7 @@ def frame_screenshot_html(out_html: Path, raw_png_path: Path, title_text: str, s
   }}
   .tb-title {{ font-size: 12px; font-weight: 600; color: #3A3934; letter-spacing: -0.01em; }}
   .tb-sub {{ font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #84827A; }}
-  .content {{ flex: 1; min-height: 0; overflow: hidden; background: #FDFDFC; }}
+  .content {{ flex: 1; min-height: 0; overflow: hidden; background: #F3F3F1; }}
   .content img {{ width: 100%; height: 100%; object-fit: contain; display: block; }}
 </style></head>
 <body>
@@ -1165,34 +1165,46 @@ def main():
 
             print("[3/5] Capturing real live Afdec Studio UI screenshots (2x Retina)...")
 
-            # Screenshot A: Main Workbench (Studio Paper Light + Basecoat trace rows + centered real preview)
+            # Screenshot A: Main Workbench (Stage Light Indigo + Flash Timeline RunCard + centered real preview)
             js_workbench = tmp_root / "setup_workbench.js"
             js_workbench.write_text(
                 f"""
                 (async () => {{
-                  if (window.afdecSetTheme) window.afdecSetTheme('light');
+                  if (window.afdecSetPalette) window.afdecSetPalette('white-indigo');
                   const overlayB64 = {json.dumps(demo['overlay_b64'])};
                   const chatMsgs = document.getElementById('chatMessages');
                   const emptyEl = document.getElementById('chatEmptyState');
                   if (emptyEl) emptyEl.classList.add('hidden');
                   const chips = document.getElementById('quickChips');
                   if (chips) chips.classList.add('hidden');
-                  const chev = '<svg class="ic ic-xs tool-chev" aria-hidden="true"><use href="#ic-chevron-right"></use></svg>';
+                  const icEngine = '<svg class="ic ic-xs" aria-hidden="true"><use href="#ic-engine"></use></svg>';
+                  const icChev = '<svg class="ic ic-xs" aria-hidden="true"><use href="#ic-chevron-right"></use></svg>';
                   if (chatMsgs) {{
                     chatMsgs.innerHTML = `
                       <div class="msg-row user">
-                        <div class="msg-head">你</div>
                         <div class="msg-bubble">请检查 rpg_hud.swf 的背包容量逻辑，把 MAX_SLOTS 从 30 扩容到 60，更新界面并渲染舞台预览。</div>
                       </div>
                       <div class="msg-row assistant">
-                        <div class="msg-head">Anthropic Claude · claude-sonnet-4-20250514</div>
                         <div class="msg-bubble">
-                          <div class="tool-steps">
-                            <details class="tool-card"><summary><span class="tool-card-left">${{chev}}<strong>code_read → code_write → visual_write_vg</strong></span><span class="tag tag-ok">16ms</span></summary></details>
-                            <details class="tool-card"><summary><span class="tool-card-left">${{chev}}<strong>code_verify (avmplus)</strong></span><span class="tag tag-ok">3ms · 0 errors</span></summary></details>
-                            <details class="tool-card"><summary><span class="tool-card-left">${{chev}}<strong>visual_render (--debug-overlay)</strong></span><span class="tag tag-ok">12ms</span></summary></details>
+                          <div class="run-block expanded">
+                            <button type="button" class="run-chip">
+                              <span class="run-chip-marks"><span class="kf kf-hollow"></span><span class="kf kf-diamond"></span></span>
+                              <span class="run-chip-label">已执行 3 步</span>
+                              <span class="run-chip-sum">${{icEngine}}<span>31ms · 已写入修改 · Anthropic Claude</span></span>
+                              <span class="run-chip-chev">${{icChev}}</span>
+                            </button>
+                            <div class="run-card">
+                              <div class="run-ruler" aria-hidden="true"></div>
+                              <div class="run-entries">
+                                <details class="run-step is-mutating"><summary><span class="run-step-rail"><span class="kf kf-diamond"></span></span><span class="run-step-name">code_write</span><span class="run-step-detail">swf://rpg_hud/as3/game.HudMain · MAX_SLOTS 30 → 60</span><span class="run-step-dur is-ok">16ms</span></summary></details>
+                                <details class="run-step"><summary><span class="run-step-rail"><span class="kf kf-hollow"></span></span><span class="run-step-name">code_verify</span><span class="run-step-detail">all_movies · avmplus 0 errors</span><span class="run-step-dur is-ok">3ms</span></summary></details>
+                                <details class="run-step"><summary><span class="run-step-rail"><span class="kf kf-hollow"></span></span><span class="run-step-name">visual_render</span><span class="run-step-detail">stage · rpg_hud · debug_overlay</span><span class="run-step-dur is-ok">12ms</span></summary></details>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="inline-renders">
                             <div class="inline-render-wrap">
-                              <img class="inline-render-img" style="max-height:205px" src="data:image/png;base64,${{overlayB64}}" />
+                              <img class="inline-render-img" style="max-height:196px" src="data:image/png;base64,${{overlayB64}}" />
                             </div>
                           </div>
                           <div class="md-body">
@@ -1260,7 +1272,7 @@ def main():
                     }}
                     const pill = document.getElementById('cliConnectStatusPill');
                     if (pill) {{
-                      pill.className = 'tag tag-ok';
+                      pill.className = 'status-pill pill-ok';
                       pill.textContent = '已联动 · 最近 visual_render';
                     }}
                   }}, 180);
