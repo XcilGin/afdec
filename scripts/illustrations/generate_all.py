@@ -49,224 +49,309 @@ def tool_call(base_url, token, tool, arguments):
 
 
 def build_demo_swf_and_renders(base_url, token, tmp_dir):
-    """Uses the real Afdec engine to author a restrained ink-and-parchment Flash RPG HUD SWF,
-    mutate it across revisions (Before -> After), and capture real `tiny-skia` PNG renders + `visual_diff`."""
+    """Uses the real Afdec engine to author a hand-crafted ink-and-paper Flash battle stage SWF
+    (Knight vs Dragon: Sword -> Sci-Fi Railgun mod), mutate it across revisions (Before -> After),
+    and capture real `tiny-skia` PNG renders + `visual_diff`."""
     ws = tool_call(
         base_url,
         token,
         "workspace_create",
         {
-            "alias": "rpg_hud",
+            "alias": "boss_stage",
             "vm": "avm2",
             "swf_version": 18,
             "width_px": 560,
             "height_px": 340,
             "fps": 60,
-            "bg_color": "#ECEAE4FF",
-            "document_class": "game.HudMain",
+            "bg_color": "#F5F4EEFF",
+            "document_class": "game.BattleStage",
         },
     )["result"]
     ws_id = ws["workspace_id"]
 
-    # 1. Outer archival paper RPG HUD panel (warm ivory + crisp charcoal Flash vector outline)
-    panel_svg = """<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">
-      <rect x="20" y="20" width="520" height="300" rx="14" fill="#FDFCFA" stroke="#1F1E1B" stroke-width="2.2"/>
-      <rect x="21" y="21" width="518" height="48" rx="12" fill="#F3F1EB"/>
-      <rect x="21" y="55" width="518" height="14" fill="#F3F1EB"/>
-      <rect x="20" y="69" width="520" height="1.5" fill="#D4D1C8"/>
+    # 1. Full-stage Flash scenic backdrop (sky gradient, sun halo, clouds, layered peaks, castle keep, ground)
+    backdrop_svg = """<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FCFCFA"/>
+          <stop offset="76%" stop-color="#F5F3EC"/>
+          <stop offset="100%" stop-color="#ECE9E0"/>
+        </linearGradient>
+        <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ECEAE2"/>
+          <stop offset="100%" stop-color="#DFDCD2"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="560" height="268" fill="url(#skyGrad)"/>
+      <circle cx="272" cy="144" r="66" fill="#FFFFFF" fill-opacity="0.32"/>
+      <circle cx="272" cy="144" r="42" fill="#FFFFFF" fill-opacity="0.62"/>
+      <path d="M 96 94 L 178 94 C 183 94 186 90 186 86 C 186 81 182 78 177 78 C 175 69 167 64 157 64 C 148 64 140 69 137 76 C 134 74 130 73 126 74 C 119 75 114 80 113 86 L 96 86 C 92 86 90 88 90 90 C 90 92 92 94 96 94 Z" fill="#EAE7DF"/>
+      <path d="M 326 88 L 388 88 C 392 88 394 85 394 82 C 394 78 391 76 387 76 C 385 70 379 66 372 66 C 365 66 360 70 357 75 C 353 73 348 75 346 79 L 326 79 C 323 79 321 81 321 83.5 C 321 86 323 88 326 88 Z" fill="#EAE7DF"/>
+      <polygon points="0,268 0,214 48,184 98,210 162,162 218,200 272,150 330,196 394,158 458,202 518,172 560,196 560,268" fill="#E3E0D7"/>
+      <polygon points="162,162 218,200 184,206" fill="#EEECE4" fill-opacity="0.58"/>
+      <polygon points="272,150 330,196 296,204" fill="#EEECE4" fill-opacity="0.58"/>
+      <polygon points="394,158 458,202 422,208" fill="#EEECE4" fill-opacity="0.58"/>
+      <rect x="253" y="156" width="38" height="58" fill="#CCC8BC"/>
+      <rect x="240" y="142" width="16" height="72" fill="#C2BEB1"/>
+      <rect x="240" y="136" width="4" height="6" fill="#C2BEB1"/>
+      <rect x="246" y="136" width="4" height="6" fill="#C2BEB1"/>
+      <rect x="252" y="136" width="4" height="6" fill="#C2BEB1"/>
+      <polygon points="247,136 247,122 248.5,122 248.5,124 259,126.5 248.5,129 248.5,136" fill="#AEA99C"/>
+      <rect x="288" y="142" width="16" height="72" fill="#C2BEB1"/>
+      <rect x="288" y="136" width="4" height="6" fill="#C2BEB1"/>
+      <rect x="294" y="136" width="4" height="6" fill="#C2BEB1"/>
+      <rect x="300" y="136" width="4" height="6" fill="#C2BEB1"/>
+      <polygon points="295,136 295,122 296.5,122 296.5,124 307,126.5 296.5,129 296.5,136" fill="#AEA99C"/>
+      <rect x="263" y="136" width="18" height="22" fill="#C7C3B6"/>
+      <polygon points="260,137 272,119 284,137" fill="#B5B1A4"/>
+      <path d="M 265 214 L 265 194 Q 272 185 279 194 L 279 214 Z" fill="#A5A194"/>
+      <rect x="246.5" y="154" width="3" height="9" rx="1.5" fill="#F4F2EC"/>
+      <rect x="294.5" y="154" width="3" height="9" rx="1.5" fill="#F4F2EC"/>
+      <rect x="270" y="144" width="4" height="8" rx="2" fill="#F4F2EC"/>
+      <polygon points="0,268 0,236 66,216 140,242 214,208 282,236 352,212 428,238 498,218 560,234 560,268" fill="#D5D2C8"/>
+      <rect x="0" y="266" width="560" height="74" fill="url(#groundGrad)"/>
+      <rect x="0" y="265.5" width="560" height="1.5" fill="#B9B5AA"/>
+      <path d="M 0 294 C 110 286 200 298 310 292 C 420 286 490 296 560 290 L 560 340 L 0 340 Z" fill="#E2DFD6"/>
+      <rect x="34" y="278" width="22" height="2.4" rx="1.2" fill="#C6C2B7"/>
+      <rect x="136" y="283" width="16" height="2.2" rx="1.1" fill="#C6C2B7"/>
+      <rect x="234" y="277" width="26" height="2.4" rx="1.2" fill="#C6C2B7"/>
+      <rect x="344" y="282" width="18" height="2.2" rx="1.1" fill="#C6C2B7"/>
+      <rect x="464" y="278" width="24" height="2.4" rx="1.2" fill="#C6C2B7"/>
+      <rect x="78" y="308" width="28" height="2.4" rx="1.2" fill="#CCC8BD"/>
+      <rect x="288" y="314" width="22" height="2.2" rx="1.1" fill="#CCC8BD"/>
+      <rect x="438" y="310" width="30" height="2.4" rx="1.2" fill="#CCC8BD"/>
     </svg>"""
-    panel_sym = tool_call(
+    backdrop_sym = tool_call(
         base_url,
         token,
         "visual_write_vg",
-        {"workspace_id": ws_id, "movie": "rpg_hud", "format": "svg", "spec_or_svg": panel_svg},
+        {"workspace_id": ws_id, "movie": "boss_stage", "format": "svg", "spec_or_svg": backdrop_svg},
     )["result"]
 
-    # 2. Restrained ink-and-stone HP / MP technical bars (zero neon rainbow)
-    bars_svg = """<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">
-      <rect x="42" y="88" width="215" height="16" rx="8" fill="#E8E5DD" stroke="#CFCBC1" stroke-width="1.2"/>
-      <rect x="44" y="90" width="172" height="12" rx="6" fill="#23221F"/>
-      <rect x="42" y="114" width="215" height="16" rx="8" fill="#E8E5DD" stroke="#CFCBC1" stroke-width="1.2"/>
-      <rect x="44" y="116" width="136" height="12" rx="6" fill="#7C7970"/>
-    </svg>"""
-    bars_sym = tool_call(
-        base_url,
-        token,
-        "visual_write_vg",
-        {"workspace_id": ws_id, "movie": "rpg_hud", "format": "svg", "spec_or_svg": bars_svg},
-    )["result"]
-
-    def make_slot_row1(parts):
-        for col in range(4):
-            x = 42 + col * 120
-            y = 152
-            cx = x + 28
-            fill = "#FFFFFF" if col < 3 else "#F6F4EE"
-            stroke = "#1F1E1B" if col == 0 else "#CFCBC1"
-            sw = "2" if col == 0 else "1.4"
-            parts.append(
-                f'<rect x="{x}" y="{y}" width="106" height="58" rx="9" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"/>'
-            )
-            if col == 0:
-                # Minimalist Flash vector broadsword
-                parts.append(f'<polygon points="{cx},{y+11} {cx+4},{y+17} {cx+3},{y+34} {cx-3},{y+34} {cx-4},{y+17}" fill="#1F1E1B"/>')
-                parts.append(f'<rect x="{cx-9}" y="{y+33}" width="18" height="3.5" rx="1.5" fill="#1F1E1B"/>')
-                parts.append(f'<rect x="{cx-2}" y="{y+36}" width="4" height="7" rx="1" fill="#6B6860"/>')
-                parts.append(f'<circle cx="{cx}" cy="{y+44}" r="2.4" fill="#1F1E1B"/>')
-                parts.append(f'<rect x="{x+50}" y="{y+19}" width="42" height="6.5" rx="3" fill="#23221F"/>')
-                parts.append(f'<rect x="{x+50}" y="{y+31}" width="26" height="5.5" rx="2.5" fill="#9E9B92"/>')
-            elif col == 1:
-                # Minimalist kite shield
-                parts.append(f'<polygon points="{cx-10},{y+14} {cx+10},{y+14} {cx+10},{y+29} {cx},{y+44} {cx-10},{y+29}" fill="#1F1E1B"/>')
-                parts.append(f'<polygon points="{cx-6},{y+18} {cx+6},{y+18} {cx+6},{y+28} {cx},{y+38} {cx-6},{y+28}" fill="#F3F1EB"/>')
-                parts.append(f'<rect x="{cx-1.5}" y="{y+20}" width="3" height="13" rx="1" fill="#1F1E1B"/>')
-                parts.append(f'<rect x="{x+50}" y="{y+19}" width="40" height="6.5" rx="3" fill="#23221F"/>')
-                parts.append(f'<rect x="{x+50}" y="{y+31}" width="30" height="5.5" rx="2.5" fill="#9E9B92"/>')
-            elif col == 2:
-                # Minimalist alchemy flask
-                parts.append(f'<rect x="{cx-3.5}" y="{y+12}" width="7" height="4" rx="1" fill="#6B6860"/>')
-                parts.append(f'<rect x="{cx-4.5}" y="{y+16}" width="9" height="6" rx="1.5" fill="#1F1E1B"/>')
-                parts.append(f'<circle cx="{cx}" cy="{y+32}" r="11" fill="#1F1E1B"/>')
-                parts.append(f'<circle cx="{cx}" cy="{y+32}" r="7.5" fill="#F3F1EB"/>')
-                parts.append(f'<rect x="{cx-5.5}" y="{y+32}" width="11" height="5.5" rx="2" fill="#55544E"/>')
-                parts.append(f'<rect x="{x+50}" y="{y+19}" width="38" height="6.5" rx="3" fill="#23221F"/>')
-                parts.append(f'<rect x="{x+50}" y="{y+31}" width="22" height="5.5" rx="2.5" fill="#9E9B92"/>')
-
-    # 3. Inventory Slot Grid v1 (row 1 active, row 2 locked with clean padlocks)
-    slots_v1_parts = []
-    make_slot_row1(slots_v1_parts)
-    for col in range(4):
-        x = 42 + col * 120
-        y = 224
-        lx = x + 53
-        slots_v1_parts.append(
-            f'<rect x="{x}" y="{y}" width="106" height="58" rx="9" fill="#EFECE5" stroke="#D8D4CA" stroke-width="1.3"/>'
+    def make_knight_svg(railgun: bool) -> str:
+        hx = 98 if railgun else 106
+        cape = (
+            f'<path d="M {hx-8} 202 C {hx-29} 210 {hx-42} 228 {hx-52} 246 L {hx-22} 245 C {hx-18} 231 {hx-12} 218 {hx-4} 206 Z" fill="#575651"/>'
+            f'<path d="M {hx-10} 208 C {hx-24} 218 {hx-34} 232 {hx-42} 245 L {hx-22} 245 C {hx-18} 232 {hx-12} 220 {hx-6} 210 Z" fill="#3B3A36"/>'
+            if railgun
+            else f'<path d="M {hx-8} 202 C {hx-26} 212 {hx-38} 232 {hx-48} 253 L {hx-22} 249 C {hx-19} 234 {hx-12} 218 {hx-4} 206 Z" fill="#575651"/>'
+            f'<path d="M {hx-10} 208 C {hx-22} 220 {hx-31} 236 {hx-38} 251 L {hx-22} 249 C {hx-18} 234 {hx-12} 220 {hx-6} 210 Z" fill="#3B3A36"/>'
         )
-        slots_v1_parts.append(f'<rect x="{lx-5}" y="{y+17}" width="10" height="10" rx="5" fill="#ACA89E"/>')
-        slots_v1_parts.append(f'<rect x="{lx-2.6}" y="{y+19.5}" width="5.2" height="6" rx="2.5" fill="#EFECE5"/>')
-        slots_v1_parts.append(f'<rect x="{lx-7.5}" y="{y+24}" width="15" height="12" rx="2.5" fill="#ACA89E"/>')
-        slots_v1_parts.append(f'<circle cx="{lx}" cy="{y+30}" r="1.7" fill="#EFECE5"/>')
-    slots_v1_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">' + "".join(slots_v1_parts) + "</svg>"
-    slots_sym = tool_call(
+        visor_eye = (
+            f'<circle cx="{hx+9.2}" cy="184.1" r="1.8" fill="#4353E0"/>'
+            if railgun
+            else ""
+        )
+        weapon = (
+            # Sci-Fi Dual-Rail Indigo Railgun (muzzle cleanly at x=185, y=210)
+            """
+              <rect x="92" y="202" width="50" height="16" rx="4.5" fill="#181817"/>
+              <polygon points="108,218 117,218 114,228 106,228" fill="#181817"/>
+              <rect x="136" y="201.5" width="48" height="5.2" rx="2.2" fill="#181817"/>
+              <rect x="136" y="213.3" width="48" height="5.2" rx="2.2" fill="#181817"/>
+              <rect x="134" y="206.7" width="49" height="6.6" fill="#4353E0"/>
+              <rect x="136" y="208.7" width="48" height="2.6" rx="1.2" fill="#FFFFFF"/>
+              <rect x="145" y="199.5" width="5.5" height="21" rx="2.4" fill="#4353E0" stroke="#181817" stroke-width="1.2"/>
+              <rect x="158" y="199.5" width="5.5" height="21" rx="2.4" fill="#4353E0" stroke="#181817" stroke-width="1.2"/>
+              <rect x="171" y="199.5" width="5.5" height="21" rx="2.4" fill="#4353E0" stroke="#181817" stroke-width="1.2"/>
+              <rect x="114" y="206" width="15" height="8" rx="3" fill="#5F6DE5"/>
+              <rect x="117" y="208.5" width="9" height="3" rx="1.5" fill="#FFFFFF" fill-opacity="0.78"/>
+              <rect x="123" y="199.5" width="4" height="3" fill="#181817"/>
+              <rect x="118" y="194" width="14" height="6" rx="2.5" fill="#EEF0FD" stroke="#4353E0" stroke-width="1.6"/>
+            """
+            if railgun
+            else
+            # Classic Steel Broadsword + Heraldic Heater Shield
+            """
+              <polygon points="127,213 162,175 168,173 166,179 131,217" fill="#E8E6DF" stroke="#181817" stroke-width="2" stroke-linejoin="round"/>
+              <polygon points="129,215 168,173 166,179 131,217" fill="#BDB9AE"/>
+              <path d="M 121 209 L 135 223" stroke="#181817" stroke-width="5.2" stroke-linecap="round" fill="none"/>
+              <path d="M 127 217 L 119 225" stroke="#575651" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+              <circle cx="117.5" cy="226.5" r="3.4" fill="#181817"/>
+              <path d="M 106 208 L 130 208 L 130 224 C 130 234 123 241 118 244 C 113 241 106 234 106 224 Z" fill="#F5F4EE" stroke="#181817" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M 111 217 L 118 225 L 125 217 L 125 223 L 118 231 L 111 223 Z" fill="#181817"/>
+            """
+        )
+        return f"""<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">
+          <ellipse cx="{hx+2}" cy="267" rx="30" ry="4.5" fill="#141414" fill-opacity="0.12"/>
+          {cape}
+          <path d="M {hx-5} 230 L {hx-15} 260" stroke="#181817" stroke-width="8" stroke-linecap="round" fill="none"/>
+          <path d="M {hx+7} 230 L {hx+17} 260" stroke="#181817" stroke-width="8" stroke-linecap="round" fill="none"/>
+          <rect x="{hx-23}" y="257" width="15" height="8.5" rx="4" fill="#181817"/>
+          <rect x="{hx+11}" y="257" width="17" height="8.5" rx="4" fill="#181817"/>
+          <rect x="{hx-13}" y="198" width="28" height="36" rx="8" fill="#181817"/>
+          <path d="M {hx-7} 204 L {hx+3} 204 L {hx-1} 218 L {hx-9} 218 Z" fill="#343430"/>
+          <rect x="{hx-12}" y="223" width="26" height="3.2" rx="1.2" fill="#F5F4EE"/>
+          <rect x="{hx+1}" y="221.5" width="6" height="6.2" rx="1.5" fill="#181817" stroke="#F5F4EE" stroke-width="1.3"/>
+          <ellipse cx="{hx-7}" cy="204" rx="9" ry="7" fill="#252522"/>
+          <path d="M {hx-12} 202 Q {hx-7} 198 {hx-2} 202" stroke="#5A5954" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <path d="M {hx-2} 175 C {hx-12} 164 {hx-26} 169 {hx-32} 179 C {hx-22} 179 {hx-12} 177 {hx-2} 180 Z" fill="#575651"/>
+          <rect x="{hx-12}" y="173" width="26" height="24" rx="10" fill="#181817"/>
+          <path d="M {hx-7} 177 Q {hx} 174 {hx+7} 177" stroke="#454540" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <rect x="{hx+2}" y="182" width="11.5" height="4.2" rx="2.1" fill="#F5F4EE"/>
+          {visor_eye}
+          <rect x="{hx+4}" y="189.5" width="1.6" height="4" rx="0.8" fill="#575651"/>
+          <rect x="{hx+8}" y="189.5" width="1.6" height="4" rx="0.8" fill="#575651"/>
+          {weapon}
+        </svg>"""
+
+    def make_dragon_svg(stunned: bool) -> str:
+        dx = 452 if stunned else 446
+        dhx = dx - 44 + (7 if stunned else 0)
+        dhy = 172 + (3 if stunned else 0)
+        belly_ribs = "".join(
+            f'<rect x="{dx-22 + bi*11}" y="{231 + (bi%2)*1.5}" width="8" height="3.2" rx="1.5" fill="#F5F4EE"/>'
+            for bi in range(4)
+        )
+        eye = (
+            f'<path d="M {dhx+4.5} {dhy+6} L {dhx+11.5} {dhy+12.5} M {dhx+11.5} {dhy+6} L {dhx+4.5} {dhy+12.5}" stroke="#F5F4EE" stroke-width="2.4" stroke-linecap="round" fill="none"/>'
+            f'<path d="M {dhx-10} {dhy-8} L {dhx-4} {dhy-3} M {dhx+2} {dhy-12} L {dhx+5} {dhy-6}" stroke="#4353E0" stroke-width="2" stroke-linecap="round" fill="none"/>'
+            if stunned
+            else f'<ellipse cx="{dhx+8}" cy="{dhy+9}" rx="4.2" ry="3.2" fill="#E88B28"/>'
+            f'<ellipse cx="{dhx+7.4}" cy="{dhy+9}" rx="1.4" ry="2.2" fill="#181817"/>'
+            f'<circle cx="{dhx+9.2}" cy="{dhy+8}" r="0.9" fill="#FFFFFF"/>'
+        )
+        return f"""<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">
+          <ellipse cx="{dx+2}" cy="267" rx="54" ry="5.5" fill="#141414" fill-opacity="0.12"/>
+          <path d="M {dx+4} 212 L {dx+42} 134 C {dx+52} 152 {dx+58} 174 {dx+60} 196 C {dx+48} 188 {dx+38} 192 {dx+33} 204 C {dx+24} 196 {dx+14} 200 {dx+4} 212 Z" fill="#5C5A54"/>
+          <path d="M {dx+26} 234 C {dx+54} 236 {dx+72} 222 {dx+80} 200" stroke="#181817" stroke-width="8.5" stroke-linecap="round" fill="none"/>
+          <polygon points="{dx+82},187 {dx+89},199 {dx+79},206 {dx+73},196" fill="#181817"/>
+          <path d="M {dx+14} 216 L {dx+62} 126 C {dx+74} 148 {dx+79} 174 {dx+78} 200 C {dx+66} 190 {dx+54} 194 {dx+48} 207 C {dx+37} 197 {dx+25} 203 {dx+14} 216 Z" fill="#181817"/>
+          <path d="M {dx+60} 132 L {dx+48} 204 M {dx+60} 132 L {dx+28} 204" stroke="#3D3C38" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <rect x="{dx+6}" y="232" width="16" height="28" rx="7" fill="#181817"/>
+          <rect x="{dx+1}" y="256" width="22" height="9" rx="4" fill="#181817"/>
+          <rect x="{dx-26}" y="234" width="13" height="26" rx="6" fill="#181817"/>
+          <rect x="{dx-32}" y="256" width="19" height="9" rx="4" fill="#181817"/>
+          <ellipse cx="{dx+2}" cy="224" rx="34" ry="20" fill="#181817"/>
+          {belly_ribs}
+          <polygon points="{dx-18},203 {dx-11},197 {dx-11},207" fill="#5C5A54"/>
+          <polygon points="{dx-23},193 {dx-16},188 {dx-17},197" fill="#5C5A54"/>
+          <path d="M {dx-22} 220 C {dx-34} 206 {dhx+14} {dhy+28} {dhx+14} {dhy+12} L {dhx+30} {dhy+16} C {dx-10} 206 {dx-6} 218 {dx-4} 224 Z" fill="#181817"/>
+          <polygon points="{dhx+24},{dhy+5} {dhx+42},{dhy-11} {dhx+31},{dhy+10}" fill="#5C5A54"/>
+          <polygon points="{dhx+18},{dhy+3} {dhx+35},{dhy-16} {dhx+27},{dhy+8}" fill="#181817"/>
+          <path d="M {dhx-16} {dhy+11} C {dhx-16} {dhy+3} {dhx-8} {dhy} {dhx+2} {dhy} L {dhx+24} {dhy} C {dhx+30} {dhy} {dhx+33} {dhy+5} {dhx+33} {dhy+11} C {dhx+33} {dhy+17} {dhx+28} {dhy+20} {dhx+20} {dhy+20} L {dhx-10} {dhy+20} C {dhx-14} {dhy+20} {dhx-16} {dhy+16} {dhx-16} {dhy+11} Z" fill="#181817"/>
+          <rect x="{dhx-12}" y="{dhy+23}" width="29" height="7" rx="3.2" fill="#181817"/>
+          <polygon points="{dhx-11},{dhy+19} {dhx-6},{dhy+19} {dhx-8.5},{dhy+25}" fill="#F5F4EE"/>
+          <polygon points="{dhx-2},{dhy+19} {dhx+2},{dhy+19} {dhx},{dhy+24}" fill="#F5F4EE"/>
+          <polygon points="{dhx-8},{dhy+24} {dhx-4},{dhy+24} {dhx-6},{dhy+20}" fill="#F5F4EE"/>
+          {eye}
+        </svg>"""
+
+    # 2. Hero Knight (v1: classic steel broadsword & heraldic shield)
+    knight_sym = tool_call(
         base_url,
         token,
         "visual_write_vg",
-        {"workspace_id": ws_id, "movie": "rpg_hud", "format": "svg", "spec_or_svg": slots_v1_svg},
+        {"workspace_id": ws_id, "movie": "boss_stage", "format": "svg", "spec_or_svg": make_knight_svg(False)},
     )["result"]
 
-    # 4. Dynamic EditText Header & Capacity Badge
-    title_txt = tool_call(
+    # 3. Boss Dragon (v1: roaring intact boss)
+    dragon_sym = tool_call(
         base_url,
         token,
         "visual_write_vg",
-        {
-            "workspace_id": ws_id,
-            "movie": "rpg_hud",
-            "format": "afdec_vg",
-            "spec_or_svg": {
-                "kind": "edit_text",
-                "bounds_px": {"x": 40, "y": 31, "w": 260, "h": 30},
-                "font_size_px": 20,
-                "color": "#1F1E1BFF",
-                "initial_text": "ADVENTURER BAG",
-                "variable_name": "titleTxt",
-            },
-        },
+        {"workspace_id": ws_id, "movie": "boss_stage", "format": "svg", "spec_or_svg": make_dragon_svg(False)},
     )["result"]
 
-    cap_txt = tool_call(
-        base_url,
-        token,
-        "visual_write_vg",
-        {
-            "workspace_id": ws_id,
-            "movie": "rpg_hud",
-            "format": "afdec_vg",
-            "spec_or_svg": {
-                "kind": "edit_text",
-                "bounds_px": {"x": 310, "y": 33, "w": 215, "h": 28},
-                "font_size_px": 17,
-                "color": "#6B6860FF",
-                "initial_text": "CAPACITY: 30 / 30",
-                "variable_name": "capTxt",
-            },
-        },
-    )["result"]
-
-    badge_svg = """<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">
-      <rect x="286" y="88" width="230" height="42" rx="9" fill="#F3F1EB" stroke="#CFCBC1" stroke-width="1.4"/>
-      <circle cx="308" cy="109" r="6" fill="#7C7970"/>
+    # 4. Attack FX (v1: dragon's roaring fireball hurtling left toward the knight)
+    fireball_svg = """<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">
+      <path d="M 248 206 C 248 192 265 186 284 190 C 314 196 340 197 364 203 C 338 214 310 218 284 222 C 265 226 248 220 248 206 Z" fill="#D84A1B" fill-opacity="0.22"/>
+      <path d="M 255 206 C 255 195 268 191 284 194 C 306 199 327 196 347 203 C 324 209 306 215 284 218 C 268 221 255 217 255 206 Z" fill="#D84A1B"/>
+      <path d="M 261 206 C 261 198 271 195 282 198 C 297 201 310 202 323 205 C 310 209 297 212 282 214 C 271 217 261 214 261 206 Z" fill="#EFA035"/>
+      <ellipse cx="270" cy="206" rx="8.5" ry="6" fill="#FFFDF7"/>
+      <circle cx="338" cy="191" r="2.6" fill="#D84A1B"/>
+      <circle cx="354" cy="213" r="2.2" fill="#EFA035"/>
+      <circle cx="322" cy="221" r="2.0" fill="#D84A1B"/>
     </svg>"""
-    badge_sym = tool_call(
+    fx_sym = tool_call(
         base_url,
         token,
         "visual_write_vg",
-        {"workspace_id": ws_id, "movie": "rpg_hud", "format": "svg", "spec_or_svg": badge_svg},
+        {"workspace_id": ws_id, "movie": "boss_stage", "format": "svg", "spec_or_svg": fireball_svg},
     )["result"]
 
-    status_txt = tool_call(
+    # 5. Dynamic EditText HUD weapon status (tight bounds matching text, identical box across revisions)
+    weapon_txt = tool_call(
         base_url,
         token,
         "visual_write_vg",
         {
             "workspace_id": ws_id,
-            "movie": "rpg_hud",
+            "movie": "boss_stage",
             "format": "afdec_vg",
             "spec_or_svg": {
                 "kind": "edit_text",
-                "bounds_px": {"x": 324, "y": 98, "w": 184, "h": 26},
+                "bounds_px": {"x": 24, "y": 30, "w": 178, "h": 19},
                 "font_size_px": 15,
                 "color": "#55544EFF",
-                "initial_text": "TIER I  MAX_SLOTS=30",
-                "variable_name": "tierTxt",
+                "initial_text": "HERO // SWORD · ATK 18",
+                "variable_name": "weaponTxt",
             },
         },
     )["result"]
 
-    # Place all symbols onto Stage -> produces clean baseline revision
+    # 6. Top-right Boss HP bar (v1: full charcoal HP bar)
+    boss_hp_v1_svg = """<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">
+      <polygon points="370,34 374,29 376,34 381,34 383,29 387,34 385,43 378.5,46 372,43" fill="#181817"/>
+      <circle cx="375.5" cy="38.5" r="1.4" fill="#F5F4EE"/>
+      <circle cx="381.5" cy="38.5" r="1.4" fill="#F5F4EE"/>
+      <rect x="394" y="33" width="140" height="11" rx="5.5" fill="#E6E3DA" stroke="#BDB9AE" stroke-width="1.2"/>
+      <rect x="396" y="35" width="136" height="7" rx="3.5" fill="#23221F"/>
+      <rect x="429" y="35" width="1.2" height="7" fill="#F5F4EE" fill-opacity="0.45"/>
+      <rect x="463" y="35" width="1.2" height="7" fill="#F5F4EE" fill-opacity="0.45"/>
+      <rect x="497" y="35" width="1.2" height="7" fill="#F5F4EE" fill-opacity="0.45"/>
+    </svg>"""
+    boss_hp_sym = tool_call(
+        base_url,
+        token,
+        "visual_write_vg",
+        {"workspace_id": ws_id, "movie": "boss_stage", "format": "svg", "spec_or_svg": boss_hp_v1_svg},
+    )["result"]
+
+    # Place all 6 clean, spatially distinct actors onto Stage -> baseline revision
     tool_call(
         base_url,
         token,
         "scene_mutate_symbol",
         {
             "workspace_id": ws_id,
-            "movie": "rpg_hud",
+            "movie": "boss_stage",
             "action": "update",
-            "uri": "swf://rpg_hud/stage",
+            "uri": "swf://boss_stage/stage",
             "spec": {
                 "timeline_ops": [
-                    {"op": "add_track", "depth": 1, "character_id": panel_sym["character_id"], "instance_name": "panel_bg", "start_frame": 1, "end_frame": 1},
-                    {"op": "add_track", "depth": 2, "character_id": bars_sym["character_id"], "instance_name": "status_bars", "start_frame": 1, "end_frame": 1},
-                    {"op": "add_track", "depth": 3, "character_id": badge_sym["character_id"], "instance_name": "tier_badge", "start_frame": 1, "end_frame": 1},
-                    {"op": "add_track", "depth": 4, "character_id": slots_sym["character_id"], "instance_name": "slot_grid", "start_frame": 1, "end_frame": 1},
-                    {"op": "add_track", "depth": 5, "character_id": title_txt["character_id"], "instance_name": "title_txt", "start_frame": 1, "end_frame": 1},
-                    {"op": "add_track", "depth": 6, "character_id": cap_txt["character_id"], "instance_name": "cap_txt", "start_frame": 1, "end_frame": 1},
-                    {"op": "add_track", "depth": 7, "character_id": status_txt["character_id"], "instance_name": "tier_txt", "start_frame": 1, "end_frame": 1},
+                    {"op": "add_track", "depth": 1, "character_id": backdrop_sym["character_id"], "instance_name": "backdrop", "start_frame": 1, "end_frame": 1},
+                    {"op": "add_track", "depth": 2, "character_id": knight_sym["character_id"], "instance_name": "hero_knight", "start_frame": 1, "end_frame": 1},
+                    {"op": "add_track", "depth": 3, "character_id": dragon_sym["character_id"], "instance_name": "boss_dragon", "start_frame": 1, "end_frame": 1},
+                    {"op": "add_track", "depth": 4, "character_id": fx_sym["character_id"], "instance_name": "attack_fx", "start_frame": 1, "end_frame": 1},
+                    {"op": "add_track", "depth": 5, "character_id": weapon_txt["character_id"], "instance_name": "weapon_txt", "start_frame": 1, "end_frame": 1},
+                    {"op": "add_track", "depth": 6, "character_id": boss_hp_sym["character_id"], "instance_name": "boss_hp", "start_frame": 1, "end_frame": 1},
                 ]
             },
         },
     )
 
-    # Add realistic AS3 class with MAX_SLOTS = 30
-    hud_read = tool_call(
+    # Add realistic AS3 class with HERO_WEAPON = "SWORD"
+    stage_read = tool_call(
         base_url,
         token,
         "code_read",
-        {"workspace_id": ws_id, "uri": "swf://rpg_hud/as3/game.HudMain"},
+        {"workspace_id": ws_id, "uri": "swf://boss_stage/as3/game.BattleStage"},
     )["result"]
     as3_v1 = """package game {
     import flash.display.MovieClip;
 
-    public class HudMain extends MovieClip {
-        public static const MAX_SLOTS:int = 30;
-        public var usedSlots:int = 30;
+    public class BattleStage extends MovieClip {
+        public static const HERO_WEAPON:String = "SWORD";
+        public static const ATTACK_POWER:int = 18;
+        public var dragonHp:int = 1000;
 
-        public function HudMain() {
+        public function BattleStage() {
             super();
         }
 
-        public function canAddItem(count:int):Boolean {
-            return (usedSlots + count) <= MAX_SLOTS;
+        public function firePrimary():int {
+            return HERO_WEAPON == "RAILGUN" ? 9999 : ATTACK_POWER;
         }
     }
 }
@@ -277,8 +362,8 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
         "code_write",
         {
             "workspace_id": ws_id,
-            "uri": "swf://rpg_hud/as3/game.HudMain",
-            "expected_hash": hud_read["content_hash"],
+            "uri": "swf://boss_stage/as3/game.BattleStage",
+            "expected_hash": stage_read["content_hash"],
             "source": as3_v1,
         },
     )["result"]
@@ -291,47 +376,35 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
         "visual_render",
         {
             "workspace_id": ws_id,
-            "target": {"kind": "stage", "movie": "rpg_hud", "frame": 1},
+            "target": {"kind": "stage", "movie": "boss_stage", "frame": 1},
             "scale": 1.5,
         },
     )
 
-    # Perform surgical upgrade (r1 -> r2): expand MAX_SLOTS 30 -> 60, update UI & badge
-    as3_v2 = as3_v1.replace("MAX_SLOTS:int = 30;", "MAX_SLOTS:int = 60;")
+    # Perform surgical AI mod (Before -> After): SWORD -> RAILGUN + Indigo mega beam + stunned dragon + drained HP
+    as3_v2 = as3_v1.replace('HERO_WEAPON:String = "SWORD";', 'HERO_WEAPON:String = "RAILGUN";')
     tool_call(
         base_url,
         token,
         "code_write",
         {
             "workspace_id": ws_id,
-            "uri": "swf://rpg_hud/as3/game.HudMain",
+            "uri": "swf://boss_stage/as3/game.BattleStage",
             "expected_hash": w1["new_hash"],
             "source": as3_v2,
         },
     )
 
-    slots_v2_parts = []
-    make_slot_row1(slots_v2_parts)
-    for col in range(4):
-        x = 42 + col * 120
-        y = 224
-        lx = x + 53
-        slots_v2_parts.append(
-            f'<rect x="{x}" y="{y}" width="106" height="58" rx="9" fill="#EEF0FD" stroke="#4353E0" stroke-width="1.8"/>'
-        )
-        slots_v2_parts.append(f'<rect x="{lx-1.3}" y="{y+22}" width="2.6" height="14" rx="1.2" fill="#4353E0"/>')
-        slots_v2_parts.append(f'<rect x="{lx-7}" y="{y+27.7}" width="14" height="2.6" rx="1.2" fill="#4353E0"/>')
-    slots_v2_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">' + "".join(slots_v2_parts) + "</svg>"
     tool_call(
         base_url,
         token,
         "visual_write_vg",
         {
             "workspace_id": ws_id,
-            "movie": "rpg_hud",
-            "target_uri": slots_sym["uri"],
+            "movie": "boss_stage",
+            "target_uri": knight_sym["uri"],
             "format": "svg",
-            "spec_or_svg": slots_v2_svg,
+            "spec_or_svg": make_knight_svg(True),
         },
     )
 
@@ -341,23 +414,26 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
         "visual_write_vg",
         {
             "workspace_id": ws_id,
-            "movie": "rpg_hud",
-            "target_uri": cap_txt["uri"],
-            "format": "afdec_vg",
-            "spec_or_svg": {
-                "kind": "edit_text",
-                "bounds_px": {"x": 310, "y": 33, "w": 215, "h": 28},
-                "font_size_px": 17,
-                "color": "#4353E0FF",
-                "initial_text": "CAPACITY: 30 / 60",
-                "variable_name": "capTxt",
-            },
+            "movie": "boss_stage",
+            "target_uri": dragon_sym["uri"],
+            "format": "svg",
+            "spec_or_svg": make_dragon_svg(True),
         },
     )
 
-    badge_v2_svg = """<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">
-      <rect x="286" y="88" width="230" height="42" rx="9" fill="#EEF0FD" stroke="#4353E0" stroke-width="1.8"/>
-      <circle cx="308" cy="109" r="6" fill="#4353E0"/>
+    railgun_beam_svg = """<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">
+      <rect x="188" y="193" width="190" height="34" rx="17" fill="#4353E0" fill-opacity="0.16"/>
+      <rect x="188" y="199" width="192" height="22" rx="11" fill="#4353E0" fill-opacity="0.34"/>
+      <rect x="188" y="203.5" width="192" height="13" rx="6.5" fill="#4353E0"/>
+      <rect x="188" y="207.2" width="190" height="5.6" rx="2.8" fill="#FFFFFF"/>
+      <ellipse cx="228" cy="210" rx="5.5" ry="18" fill="none" stroke="#4353E0" stroke-width="2.2" stroke-opacity="0.85"/>
+      <ellipse cx="277" cy="210" rx="6" ry="20" fill="none" stroke="#4353E0" stroke-width="2.0" stroke-opacity="0.65"/>
+      <ellipse cx="326" cy="210" rx="6.5" ry="22" fill="none" stroke="#4353E0" stroke-width="1.8" stroke-opacity="0.45"/>
+      <ellipse cx="192" cy="210" rx="5" ry="12.5" fill="#FFFFFF" stroke="#4353E0" stroke-width="2"/>
+      <circle cx="378" cy="210" r="15" fill="#4353E0" fill-opacity="0.24"/>
+      <polygon points="378,191 383,204 392,201 385,210 392,219 383,216 378,229 373,216 366,210 373,204" fill="#4353E0"/>
+      <circle cx="378" cy="210" r="7" fill="#FFFFFF"/>
+      <path d="M 364 190 L 356 184 M 364 230 L 356 236 M 388 192 L 393 187 M 388 228 L 393 233" stroke="#4353E0" stroke-width="2" stroke-linecap="round" fill="none"/>
     </svg>"""
     tool_call(
         base_url,
@@ -365,30 +441,53 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
         "visual_write_vg",
         {
             "workspace_id": ws_id,
-            "movie": "rpg_hud",
-            "target_uri": badge_sym["uri"],
+            "movie": "boss_stage",
+            "target_uri": fx_sym["uri"],
             "format": "svg",
-            "spec_or_svg": badge_v2_svg,
+            "spec_or_svg": railgun_beam_svg,
         },
     )
 
+    tool_call(
+        base_url,
+        token,
+        "visual_write_vg",
+        {
+            "workspace_id": ws_id,
+            "movie": "boss_stage",
+            "target_uri": weapon_txt["uri"],
+            "format": "afdec_vg",
+            "spec_or_svg": {
+                "kind": "edit_text",
+                "bounds_px": {"x": 24, "y": 30, "w": 178, "h": 19},
+                "font_size_px": 15,
+                "color": "#4353E0FF",
+                "initial_text": "HERO // RAILGUN · ATK 9999",
+                "variable_name": "weaponTxt",
+            },
+        },
+    )
+
+    boss_hp_v2_svg = """<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">
+      <polygon points="370,34 374,29 376,34 381,34 383,29 387,34 385,43 378.5,46 372,43" fill="#181817"/>
+      <path d="M 374 37 L 377 40 M 377 37 L 374 40 M 380 37 L 383 40 M 383 37 L 380 40" stroke="#F5F4EE" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+      <rect x="394" y="33" width="140" height="11" rx="5.5" fill="#E6E3DA" stroke="#BDB9AE" stroke-width="1.2"/>
+      <rect x="396" y="35" width="54" height="7" rx="3.5" fill="#D83A10" fill-opacity="0.20"/>
+      <rect x="396" y="35" width="16" height="7" rx="3.5" fill="#D83A10"/>
+      <rect x="429" y="35" width="1.2" height="7" fill="#BDB9AE" fill-opacity="0.5"/>
+      <rect x="463" y="35" width="1.2" height="7" fill="#BDB9AE" fill-opacity="0.5"/>
+      <rect x="497" y="35" width="1.2" height="7" fill="#BDB9AE" fill-opacity="0.5"/>
+    </svg>"""
     last_edit = tool_call(
         base_url,
         token,
         "visual_write_vg",
         {
             "workspace_id": ws_id,
-            "movie": "rpg_hud",
-            "target_uri": status_txt["uri"],
-            "format": "afdec_vg",
-            "spec_or_svg": {
-                "kind": "edit_text",
-                "bounds_px": {"x": 324, "y": 98, "w": 184, "h": 26},
-                "font_size_px": 15,
-                "color": "#3443C4FF",
-                "initial_text": "TIER II MAX_SLOTS=60",
-                "variable_name": "tierTxt",
-            },
+            "movie": "boss_stage",
+            "target_uri": boss_hp_sym["uri"],
+            "format": "svg",
+            "spec_or_svg": boss_hp_v2_svg,
         },
     )["result"]
     rev_after = last_edit["revision_id"]
@@ -407,7 +506,7 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
         "visual_render",
         {
             "workspace_id": ws_id,
-            "target": {"kind": "stage", "movie": "rpg_hud", "frame": 1},
+            "target": {"kind": "stage", "movie": "boss_stage", "frame": 1},
             "scale": 1.5,
             "debug_overlay": {
                 "show_bounds": True,
@@ -425,7 +524,7 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
             "workspace_id": ws_id,
             "from_revision": rev_before,
             "to_revision": rev_after,
-            "target": {"kind": "stage", "movie": "rpg_hud", "frame": 1},
+            "target": {"kind": "stage", "movie": "boss_stage", "frame": 1},
             "scale": 1.5,
             "emit_diff_png": True,
         },
@@ -493,7 +592,7 @@ def write_hero_html(path: Path, overlay_b64: str):
   .body {{
     height: 376px;
     overflow: hidden;
-    display: grid; grid-template-columns: 1.12fr 0.88fr;
+    display: grid; grid-template-columns: 1.20fr 0.80fr;
   }}
   .left {{
     height: 376px;
@@ -560,8 +659,8 @@ def write_hero_html(path: Path, overlay_b64: str):
   .diff-add {{ color: #1F7A45; background: #E6F0EA; padding: 0 5px; border-radius: 3px; display: block; margin-top: 2px; }}
   .render-well {{
     flex: 1; min-height: 0; overflow: hidden;
-    background: #ECEAE4;
-    padding: 8px 10px;
+    background: #F5F4EE;
+    padding: 0;
     display: flex; align-items: center; justify-content: center;
   }}
   .render-well img {{
@@ -610,13 +709,13 @@ def write_hero_html(path: Path, overlay_b64: str):
       </div>
       <div class="right">
         <div class="spec-hdr">
-          <span>SPECIMEN · swf://rpg_hud/stage</span>
+          <span>SPECIMEN · swf://boss_stage/stage</span>
           <span class="spec-pass">avmplus PASS · 0 ripple</span>
         </div>
         <div class="specimen">
           <div class="diff-strip">
-            <span class="diff-del">- public static const MAX_SLOTS:int = 30;</span>
-            <span class="diff-add">+ public static const MAX_SLOTS:int = 60;</span>
+            <span class="diff-del">- public static const HERO_WEAPON:String = "SWORD";</span>
+            <span class="diff-add">+ public static const HERO_WEAPON:String = "RAILGUN";</span>
           </div>
           <div class="render-well">
             <img src="data:image/png;base64,{overlay_b64}" />
@@ -646,16 +745,16 @@ def write_render_diff_html(path: Path, demo):
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   html, body {{
-    width: 1280px; height: 530px; overflow: hidden;
+    width: 1280px; height: 464px; overflow: hidden;
     background: #F3F3F1; color: #141414;
     font-family: "Instrument Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
   }}
   .wrap {{
-    width: 1280px; height: 530px; padding: 24px 30px;
+    width: 1280px; height: 464px; padding: 22px 28px;
     border: 1px solid #DEDEDA;
     background: #F3F3F1;
-    display: flex; flex-direction: column; gap: 16px;
+    display: flex; flex-direction: column; gap: 14px;
   }}
   .hdr {{
     display: flex; align-items: flex-end; justify-content: space-between;
@@ -700,11 +799,12 @@ def write_render_diff_html(path: Path, demo):
   .tag.ok {{ background: #E6F0EA; border-color: transparent; color: #1F7A45; }}
 
   .img-box {{
-    flex: 1; min-height: 0; border-radius: 9px; overflow: hidden;
-    border: 1px solid #DEDEDA; background: #ECEAE4;
-    display: flex; align-items: center; justify-content: center; padding: 6px;
+    width: 100%; aspect-ratio: 560 / 340;
+    border-radius: 9px; overflow: hidden;
+    border: 1px solid #DEDEDA; background: #F5F4EE;
+    display: flex; align-items: center; justify-content: center; padding: 0;
   }}
-  .img-box img {{ max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; }}
+  .img-box img {{ width: 100%; height: 100%; object-fit: contain; display: block; }}
   .foot {{ font-size: 12px; color: #55554F; line-height: 1.5; }}
   .foot code {{
     font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; color: #141414; font-size: 11px;
@@ -731,7 +831,7 @@ def write_render_diff_html(path: Path, demo):
           <span class="tag">r{demo['rev_before']} · Before</span>
         </div>
         <div class="img-box"><img src="data:image/png;base64,{demo['before_b64']}"/></div>
-        <div class="foot">通过 <code>visual_write_vg</code> 合成矢量 HUD 与动态文本，由 <code>visual_render</code> 毫秒级输出 RGBA8 PNG。</div>
+        <div class="foot">通过 <code>visual_write_vg</code> 合成矢量舞台角色与动态文本，由 <code>visual_render</code> 毫秒级输出 RGBA8 PNG。</div>
       </div>
       <div class="card">
         <div class="card-top">
@@ -739,7 +839,7 @@ def write_render_diff_html(path: Path, demo):
           <span class="tag">r{demo['rev_after']} · --debug-overlay</span>
         </div>
         <div class="img-box"><img src="data:image/png;base64,{demo['overlay_b64']}"/></div>
-        <div class="foot">自动叠加子实例边框、实例名（<code>slot_grid</code> / <code>cap_txt</code>）与原点准星，便于视觉模型精确定位组件。</div>
+        <div class="foot">自动叠加子实例包围盒、实例名（<code>hero_knight</code> / <code>attack_fx</code> / <code>boss_dragon</code>）与原点准星，便于视觉模型定位。</div>
       </div>
       <div class="card">
         <div class="card-top">
@@ -747,7 +847,7 @@ def write_render_diff_html(path: Path, demo):
           <span class="tag ok">r{demo['rev_before']} → r{demo['rev_after']}</span>
         </div>
         <div class="img-box"><img src="data:image/png;base64,{demo['diff_b64']}"/></div>
-        <div class="foot">高亮扩容后新解锁格子、文本与外观变化，并同步返回结构化组件差异 JSON 供闭环验证。</div>
+        <div class="foot">精准高亮武器魔改、激光光束、受击姿态与血条变化，并同步返回结构化组件差异 JSON 供闭环验证。</div>
       </div>
     </div>
   </div>
@@ -1192,7 +1292,7 @@ def main():
                   if (chatMsgs) {{
                     chatMsgs.innerHTML = `
                       <div class="msg-row user">
-                        <div class="msg-bubble">请检查 rpg_hud.swf 的背包容量逻辑，把 MAX_SLOTS 从 30 扩容到 60，更新界面并渲染舞台预览。</div>
+                        <div class="msg-bubble">请检查 boss_stage.swf 的主角武器逻辑，把铁剑魔改成激光炮（RAILGUN），同步更新舞台光束与 Boss 血条并渲染预览。</div>
                       </div>
                       <div class="msg-row assistant">
                         <div class="msg-bubble">
@@ -1206,22 +1306,22 @@ def main():
                             <div class="run-card">
                               <div class="run-ruler" aria-hidden="true"></div>
                               <div class="run-entries">
-                                <details class="run-step is-mutating"><summary><span class="run-step-rail"><span class="kf kf-diamond"></span></span><span class="run-step-name">code_write</span><span class="run-step-detail">swf://rpg_hud/as3/game.HudMain · MAX_SLOTS 30 → 60</span><span class="run-step-dur is-ok">16ms</span></summary></details>
+                                <details class="run-step is-mutating"><summary><span class="run-step-rail"><span class="kf kf-diamond"></span></span><span class="run-step-name">code_write</span><span class="run-step-detail">swf://boss_stage/as3/game.BattleStage · HERO_WEAPON → "RAILGUN"</span><span class="run-step-dur is-ok">16ms</span></summary></details>
                                 <details class="run-step"><summary><span class="run-step-rail"><span class="kf kf-hollow"></span></span><span class="run-step-name">code_verify</span><span class="run-step-detail">all_movies · avmplus 0 errors</span><span class="run-step-dur is-ok">3ms</span></summary></details>
-                                <details class="run-step"><summary><span class="run-step-rail"><span class="kf kf-hollow"></span></span><span class="run-step-name">visual_render</span><span class="run-step-detail">stage · rpg_hud · debug_overlay</span><span class="run-step-dur is-ok">12ms</span></summary></details>
+                                <details class="run-step"><summary><span class="run-step-rail"><span class="kf kf-hollow"></span></span><span class="run-step-name">visual_render</span><span class="run-step-detail">stage · boss_stage · debug_overlay</span><span class="run-step-dur is-ok">12ms</span></summary></details>
                               </div>
                             </div>
                           </div>
                           <div class="inline-renders">
                             <div class="inline-render-wrap">
-                              <img class="inline-render-img" style="max-height:196px" src="data:image/png;base64,${{overlayB64}}" />
+                              <img class="inline-render-img" style="max-height:192px" src="data:image/png;base64,${{overlayB64}}" />
                             </div>
                           </div>
                           <div class="md-body">
-                            <p>已完成 <strong>rpg_hud.swf</strong> 扩容与视觉同步，并提交为快照 <code>r{demo['rev_after']}</code>：</p>
+                            <p>已完成 <strong>boss_stage.swf</strong> 武器魔改与舞台同步，并提交为快照 <code>r{demo['rev_after']}</code>：</p>
                             <ul>
-                              <li><strong>AS3 代码微创修改</strong>：<code>swf://rpg_hud/as3/game.HudMain</code> 中 <code>MAX_SLOTS</code> 已由 <code>30</code> 改为 <code>60</code>，其余字节码零漂移。</li>
-                              <li><strong>界面与文本同步</strong>：解锁第二排背包格子高亮，更新 <code>cap_txt</code> / <code>tier_txt</code>，<code>avmplus</code> 静态校验通过。</li>
+                              <li><strong>AS3 微创修改</strong>：<code>game.BattleStage</code> 中 <code>HERO_WEAPON</code> 已改为 <code>"RAILGUN"</code>，其余字节码零漂移。</li>
+                              <li><strong>舞台矢量同步</strong>：已更新 <code>hero_knight</code> / <code>attack_fx</code> 激光光束与 <code>boss_hp</code> 血条，<code>avmplus</code> 校验通过。</li>
                             </ul>
                           </div>
                         </div>
@@ -1306,7 +1406,7 @@ def main():
 
         rd_html = tmp_root / "render_diff.html"
         write_render_diff_html(rd_html, demo)
-        subprocess.check_call([str(snap_bin), str(rd_html), str(ASSETS_DIR / "render-and-diff.png"), "1280", "530", "300"])
+        subprocess.check_call([str(snap_bin), str(rd_html), str(ASSETS_DIR / "render-and-diff.png"), "1280", "464", "300"])
 
         arch_html = tmp_root / "arch.html"
         write_architecture_html(arch_html)
