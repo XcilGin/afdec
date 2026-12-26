@@ -49,8 +49,8 @@ def tool_call(base_url, token, tool, arguments):
 
 
 def build_demo_swf_and_renders(base_url, token, tmp_dir):
-    """Uses the real Afdec engine to author a rich RPG Inventory HUD SWF, mutate it across
-    revisions (r1 -> r2), and capture real `tiny-skia` PNG renders + `visual.diff`."""
+    """Uses the real Afdec engine to author a restrained ink-and-parchment Flash RPG HUD SWF,
+    mutate it across revisions (Before -> After), and capture real `tiny-skia` PNG renders + `visual_diff`."""
     ws = tool_call(
         base_url,
         token,
@@ -62,18 +62,18 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
             "width_px": 560,
             "height_px": 340,
             "fps": 60,
-            "bg_color": "#0F172AFF",
+            "bg_color": "#ECEAE4FF",
             "document_class": "game.HudMain",
         },
     )["result"]
     ws_id = ws["workspace_id"]
 
-    # 1. Outer RPG HUD Panel background (SVG -> real DefineShape)
-    panel_svg = """<svg xmlns="http://www.w3.org/2000/svg" width="520" height="300" viewBox="0 0 520 300">
-      <rect x="20" y="20" width="520" height="300" rx="16" fill="#161D2E" stroke="#F59E0B" stroke-width="3"/>
-      <rect x="20" y="20" width="520" height="50" rx="14" fill="#1E293B"/>
-      <rect x="20" y="56" width="520" height="14" fill="#1E293B"/>
-      <rect x="20" y="69" width="520" height="2" fill="#F59E0B"/>
+    # 1. Outer archival paper RPG HUD panel (warm ivory + crisp charcoal Flash vector outline)
+    panel_svg = """<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">
+      <rect x="20" y="20" width="520" height="300" rx="14" fill="#FDFCFA" stroke="#1F1E1B" stroke-width="2.2"/>
+      <rect x="21" y="21" width="518" height="48" rx="12" fill="#F3F1EB"/>
+      <rect x="21" y="55" width="518" height="14" fill="#F3F1EB"/>
+      <rect x="20" y="69" width="520" height="1.5" fill="#D4D1C8"/>
     </svg>"""
     panel_sym = tool_call(
         base_url,
@@ -82,12 +82,12 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
         {"workspace_id": ws_id, "movie": "rpg_hud", "format": "svg", "spec_or_svg": panel_svg},
     )["result"]
 
-    # 2. HP & MP status bars
-    bars_svg = """<svg xmlns="http://www.w3.org/2000/svg" width="240" height="60" viewBox="0 0 240 60">
-      <rect x="42" y="88" width="215" height="18" rx="9" fill="#0B1120" stroke="#334155" stroke-width="1.5"/>
-      <rect x="44" y="90" width="176" height="14" rx="7" fill="#EF4444"/>
-      <rect x="42" y="114" width="215" height="18" rx="9" fill="#0B1120" stroke="#334155" stroke-width="1.5"/>
-      <rect x="44" y="116" width="142" height="14" rx="7" fill="#38BDF8"/>
+    # 2. Restrained ink-and-stone HP / MP technical bars (zero neon rainbow)
+    bars_svg = """<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">
+      <rect x="42" y="88" width="215" height="16" rx="8" fill="#E8E5DD" stroke="#CFCBC1" stroke-width="1.2"/>
+      <rect x="44" y="90" width="172" height="12" rx="6" fill="#23221F"/>
+      <rect x="42" y="114" width="215" height="16" rx="8" fill="#E8E5DD" stroke="#CFCBC1" stroke-width="1.2"/>
+      <rect x="44" y="116" width="136" height="12" rx="6" fill="#7C7970"/>
     </svg>"""
     bars_sym = tool_call(
         base_url,
@@ -96,30 +96,57 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
         {"workspace_id": ws_id, "movie": "rpg_hud", "format": "svg", "spec_or_svg": bars_svg},
     )["result"]
 
-    # 3. Inventory Slot Grid v1 (4x2 = 8 visible cells, capacity 30)
-    slots_v1_parts = []
-    for row in range(2):
+    def make_slot_row1(parts):
         for col in range(4):
             x = 42 + col * 120
-            y = 152 + row * 72
-            fill = "#243047" if (row == 0 and col < 3) else "#111827"
-            stroke = "#F59E0B" if (row == 0 and col == 0) else "#334155"
-            slots_v1_parts.append(
-                f'<rect x="{x}" y="{y}" width="106" height="58" rx="10" fill="{fill}" stroke="{stroke}" stroke-width="2"/>'
+            y = 152
+            cx = x + 28
+            fill = "#FFFFFF" if col < 3 else "#F6F4EE"
+            stroke = "#1F1E1B" if col == 0 else "#CFCBC1"
+            sw = "2" if col == 0 else "1.4"
+            parts.append(
+                f'<rect x="{x}" y="{y}" width="106" height="58" rx="9" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"/>'
             )
-            if row == 0 and col == 0:
-                slots_v1_parts.append(f'<circle cx="{x+30}" cy="{y+29}" r="14" fill="#F59E0B"/>')
-                slots_v1_parts.append(f'<rect x="{x+52}" y="{y+18}" width="40" height="8" rx="4" fill="#CBD5E1"/>')
-                slots_v1_parts.append(f'<rect x="{x+52}" y="{y+32}" width="26" height="7" rx="3" fill="#64748B"/>')
-            elif row == 0 and col == 1:
-                slots_v1_parts.append(f'<rect x="{x+18}" y="{y+17}" width="24" height="24" rx="6" fill="#10B981"/>')
-                slots_v1_parts.append(f'<rect x="{x+52}" y="{y+18}" width="40" height="8" rx="4" fill="#CBD5E1"/>')
-                slots_v1_parts.append(f'<rect x="{x+52}" y="{y+32}" width="30" height="7" rx="3" fill="#64748B"/>')
-            elif row == 0 and col == 2:
-                slots_v1_parts.append(f'<polygon points="{x+30},{y+14} {x+44},{y+40} {x+16},{y+40}" fill="#38BDF8"/>')
-                slots_v1_parts.append(f'<rect x="{x+52}" y="{y+18}" width="38" height="8" rx="4" fill="#CBD5E1"/>')
-                slots_v1_parts.append(f'<rect x="{x+52}" y="{y+32}" width="22" height="7" rx="3" fill="#64748B"/>')
-    slots_v1_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="520" height="300" viewBox="0 0 520 300">' + "".join(slots_v1_parts) + "</svg>"
+            if col == 0:
+                # Minimalist Flash vector broadsword
+                parts.append(f'<polygon points="{cx},{y+11} {cx+4},{y+17} {cx+3},{y+34} {cx-3},{y+34} {cx-4},{y+17}" fill="#1F1E1B"/>')
+                parts.append(f'<rect x="{cx-9}" y="{y+33}" width="18" height="3.5" rx="1.5" fill="#1F1E1B"/>')
+                parts.append(f'<rect x="{cx-2}" y="{y+36}" width="4" height="7" rx="1" fill="#6B6860"/>')
+                parts.append(f'<circle cx="{cx}" cy="{y+44}" r="2.4" fill="#1F1E1B"/>')
+                parts.append(f'<rect x="{x+50}" y="{y+19}" width="42" height="6.5" rx="3" fill="#23221F"/>')
+                parts.append(f'<rect x="{x+50}" y="{y+31}" width="26" height="5.5" rx="2.5" fill="#9E9B92"/>')
+            elif col == 1:
+                # Minimalist kite shield
+                parts.append(f'<polygon points="{cx-10},{y+14} {cx+10},{y+14} {cx+10},{y+29} {cx},{y+44} {cx-10},{y+29}" fill="#1F1E1B"/>')
+                parts.append(f'<polygon points="{cx-6},{y+18} {cx+6},{y+18} {cx+6},{y+28} {cx},{y+38} {cx-6},{y+28}" fill="#F3F1EB"/>')
+                parts.append(f'<rect x="{cx-1.5}" y="{y+20}" width="3" height="13" rx="1" fill="#1F1E1B"/>')
+                parts.append(f'<rect x="{x+50}" y="{y+19}" width="40" height="6.5" rx="3" fill="#23221F"/>')
+                parts.append(f'<rect x="{x+50}" y="{y+31}" width="30" height="5.5" rx="2.5" fill="#9E9B92"/>')
+            elif col == 2:
+                # Minimalist alchemy flask
+                parts.append(f'<rect x="{cx-3.5}" y="{y+12}" width="7" height="4" rx="1" fill="#6B6860"/>')
+                parts.append(f'<rect x="{cx-4.5}" y="{y+16}" width="9" height="6" rx="1.5" fill="#1F1E1B"/>')
+                parts.append(f'<circle cx="{cx}" cy="{y+32}" r="11" fill="#1F1E1B"/>')
+                parts.append(f'<circle cx="{cx}" cy="{y+32}" r="7.5" fill="#F3F1EB"/>')
+                parts.append(f'<rect x="{cx-5.5}" y="{y+32}" width="11" height="5.5" rx="2" fill="#55544E"/>')
+                parts.append(f'<rect x="{x+50}" y="{y+19}" width="38" height="6.5" rx="3" fill="#23221F"/>')
+                parts.append(f'<rect x="{x+50}" y="{y+31}" width="22" height="5.5" rx="2.5" fill="#9E9B92"/>')
+
+    # 3. Inventory Slot Grid v1 (row 1 active, row 2 locked with clean padlocks)
+    slots_v1_parts = []
+    make_slot_row1(slots_v1_parts)
+    for col in range(4):
+        x = 42 + col * 120
+        y = 224
+        lx = x + 53
+        slots_v1_parts.append(
+            f'<rect x="{x}" y="{y}" width="106" height="58" rx="9" fill="#EFECE5" stroke="#D8D4CA" stroke-width="1.3"/>'
+        )
+        slots_v1_parts.append(f'<rect x="{lx-5}" y="{y+17}" width="10" height="10" rx="5" fill="#ACA89E"/>')
+        slots_v1_parts.append(f'<rect x="{lx-2.6}" y="{y+19.5}" width="5.2" height="6" rx="2.5" fill="#EFECE5"/>')
+        slots_v1_parts.append(f'<rect x="{lx-7.5}" y="{y+24}" width="15" height="12" rx="2.5" fill="#ACA89E"/>')
+        slots_v1_parts.append(f'<circle cx="{lx}" cy="{y+30}" r="1.7" fill="#EFECE5"/>')
+    slots_v1_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">' + "".join(slots_v1_parts) + "</svg>"
     slots_sym = tool_call(
         base_url,
         token,
@@ -140,7 +167,7 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
                 "kind": "edit_text",
                 "bounds_px": {"x": 40, "y": 31, "w": 260, "h": 30},
                 "font_size_px": 20,
-                "color": "#F8FAFCFF",
+                "color": "#1F1E1BFF",
                 "initial_text": "ADVENTURER BAG",
                 "variable_name": "titleTxt",
             },
@@ -159,16 +186,16 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
                 "kind": "edit_text",
                 "bounds_px": {"x": 310, "y": 33, "w": 215, "h": 28},
                 "font_size_px": 17,
-                "color": "#FBBF24FF",
+                "color": "#6B6860FF",
                 "initial_text": "CAPACITY: 30 / 30",
                 "variable_name": "capTxt",
             },
         },
     )["result"]
 
-    badge_svg = """<svg xmlns="http://www.w3.org/2000/svg" width="220" height="50" viewBox="0 0 220 50">
-      <rect x="286" y="88" width="230" height="44" rx="10" fill="#1E293B" stroke="#F59E0B" stroke-width="2"/>
-      <circle cx="310" cy="110" r="10" fill="#F59E0B"/>
+    badge_svg = """<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">
+      <rect x="286" y="88" width="230" height="42" rx="9" fill="#F3F1EB" stroke="#CFCBC1" stroke-width="1.4"/>
+      <circle cx="308" cy="109" r="6" fill="#7C7970"/>
     </svg>"""
     badge_sym = tool_call(
         base_url,
@@ -187,9 +214,9 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
             "format": "afdec_vg",
             "spec_or_svg": {
                 "kind": "edit_text",
-                "bounds_px": {"x": 328, "y": 98, "w": 180, "h": 26},
+                "bounds_px": {"x": 324, "y": 98, "w": 184, "h": 26},
                 "font_size_px": 15,
-                "color": "#E2E8F0FF",
+                "color": "#55544EFF",
                 "initial_text": "TIER I  MAX_SLOTS=30",
                 "variable_name": "tierTxt",
             },
@@ -284,35 +311,17 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
     )
 
     slots_v2_parts = []
-    for row in range(2):
-        for col in range(4):
-            x = 42 + col * 120
-            y = 152 + row * 72
-            if row == 0 and col < 3:
-                fill, stroke = "#243047", "#F59E0B" if col == 0 else "#334155"
-            elif row == 1:
-                fill, stroke = "#132E2B", "#10B981"
-            else:
-                fill, stroke = "#1B283E", "#38BDF8"
-            slots_v2_parts.append(
-                f'<rect x="{x}" y="{y}" width="106" height="58" rx="10" fill="{fill}" stroke="{stroke}" stroke-width="2"/>'
-            )
-            if row == 0 and col == 0:
-                slots_v2_parts.append(f'<circle cx="{x+30}" cy="{y+29}" r="14" fill="#F59E0B"/>')
-                slots_v2_parts.append(f'<rect x="{x+52}" y="{y+18}" width="40" height="8" rx="4" fill="#CBD5E1"/>')
-                slots_v2_parts.append(f'<rect x="{x+52}" y="{y+32}" width="26" height="7" rx="3" fill="#64748B"/>')
-            elif row == 0 and col == 1:
-                slots_v2_parts.append(f'<rect x="{x+18}" y="{y+17}" width="24" height="24" rx="6" fill="#10B981"/>')
-                slots_v2_parts.append(f'<rect x="{x+52}" y="{y+18}" width="40" height="8" rx="4" fill="#CBD5E1"/>')
-                slots_v2_parts.append(f'<rect x="{x+52}" y="{y+32}" width="30" height="7" rx="3" fill="#64748B"/>')
-            elif row == 0 and col == 2:
-                slots_v2_parts.append(f'<polygon points="{x+30},{y+14} {x+44},{y+40} {x+16},{y+40}" fill="#38BDF8"/>')
-                slots_v2_parts.append(f'<rect x="{x+52}" y="{y+18}" width="38" height="8" rx="4" fill="#CBD5E1"/>')
-                slots_v2_parts.append(f'<rect x="{x+52}" y="{y+32}" width="22" height="7" rx="3" fill="#64748B"/>')
-            elif row == 1:
-                slots_v2_parts.append(f'<rect x="{x+47}" y="{y+20}" width="12" height="18" rx="2" fill="#10B981"/>')
-                slots_v2_parts.append(f'<rect x="{x+44}" y="{y+26}" width="18" height="6" rx="2" fill="#10B981"/>')
-    slots_v2_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="520" height="300" viewBox="0 0 520 300">' + "".join(slots_v2_parts) + "</svg>"
+    make_slot_row1(slots_v2_parts)
+    for col in range(4):
+        x = 42 + col * 120
+        y = 224
+        lx = x + 53
+        slots_v2_parts.append(
+            f'<rect x="{x}" y="{y}" width="106" height="58" rx="9" fill="#EEF0FD" stroke="#4353E0" stroke-width="1.8"/>'
+        )
+        slots_v2_parts.append(f'<rect x="{lx-1.3}" y="{y+22}" width="2.6" height="14" rx="1.2" fill="#4353E0"/>')
+        slots_v2_parts.append(f'<rect x="{lx-7}" y="{y+27.7}" width="14" height="2.6" rx="1.2" fill="#4353E0"/>')
+    slots_v2_svg = '<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">' + "".join(slots_v2_parts) + "</svg>"
     tool_call(
         base_url,
         token,
@@ -339,16 +348,16 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
                 "kind": "edit_text",
                 "bounds_px": {"x": 310, "y": 33, "w": 215, "h": 28},
                 "font_size_px": 17,
-                "color": "#34D399FF",
+                "color": "#4353E0FF",
                 "initial_text": "CAPACITY: 30 / 60",
                 "variable_name": "capTxt",
             },
         },
     )
 
-    badge_v2_svg = """<svg xmlns="http://www.w3.org/2000/svg" width="220" height="50" viewBox="0 0 220 50">
-      <rect x="286" y="88" width="230" height="44" rx="10" fill="#132E2B" stroke="#10B981" stroke-width="2.5"/>
-      <circle cx="310" cy="110" r="10" fill="#10B981"/>
+    badge_v2_svg = """<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">
+      <rect x="286" y="88" width="230" height="42" rx="9" fill="#EEF0FD" stroke="#4353E0" stroke-width="1.8"/>
+      <circle cx="308" cy="109" r="6" fill="#4353E0"/>
     </svg>"""
     tool_call(
         base_url,
@@ -374,9 +383,9 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
             "format": "afdec_vg",
             "spec_or_svg": {
                 "kind": "edit_text",
-                "bounds_px": {"x": 328, "y": 98, "w": 180, "h": 26},
+                "bounds_px": {"x": 324, "y": 98, "w": 184, "h": 26},
                 "font_size_px": 15,
-                "color": "#6EE7B7FF",
+                "color": "#3443C4FF",
                 "initial_text": "TIER II MAX_SLOTS=60",
                 "variable_name": "tierTxt",
             },
@@ -434,16 +443,16 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
     }
 
 
-AFDEC_MARK_SVG = """<svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-  <path d="M5.5 19.5L12 4.5L18.5 19.5" stroke="#D13415" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter"/>
-  <path d="M8.4 14.5H15.6" stroke="#D13415" stroke-width="2.2" stroke-linecap="square"/>
-  <rect x="10.25" y="2.75" width="3.5" height="3.5" fill="#1C1B18"/>
+AFDEC_MARK_SVG = """<svg width="22" height="22" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="15" fill="#141414"/>
+  <rect x="25" y="8" width="14" height="10" rx="3" fill="#5F6DE5"/>
+  <rect x="31" y="16" width="2" height="40" fill="#5F6DE5"/>
+  <path d="M32 22C33.3 31 37 34.7 46 36C37 37.3 33.3 41 32 50C30.7 41 27 37.3 18 36C27 34.7 30.7 31 32 22Z" fill="#FFFFFF"/>
 </svg>"""
 
 
 def write_hero_html(path: Path, overlay_b64: str):
-    """Swiss Technical Datasheet Hero Banner (inspired by Typst + Vercel Geist + Radix Sand).
-    Flat architectural grid, zero neon glow, zero 3D skew, zero pill soup."""
+    """Stage Visual Language Hero Banner (warm #F3F3F1 casing, crisp #FFFFFF card, ink + single Indigo signal)."""
     html = f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head><meta charset="utf-8">
@@ -451,107 +460,107 @@ def write_hero_html(path: Path, overlay_b64: str):
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   html, body {{
     width: 1200px; height: 420px; overflow: hidden;
-    background: #F8F7F4;
-    color: #1C1B18;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "PingFang SC", sans-serif;
+    background: #F3F3F1;
+    color: #141414;
+    font-family: "Instrument Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
   }}
   .sheet {{
     width: 1200px; height: 420px;
-    border: 1px solid #DFDDD6;
-    background: #F8F7F4;
+    border: 1px solid #DEDEDA;
+    background: #F3F3F1;
     display: flex; flex-direction: column;
   }}
   .meta-bar {{
-    height: 40px; flex-shrink: 0;
-    border-bottom: 1px solid #E3E1DB;
-    background: #FDFDFC;
+    height: 42px; flex-shrink: 0;
+    border-bottom: 1px solid #DEDEDA;
+    background: #F3F3F1;
     padding: 0 32px;
     display: flex; align-items: center; justify-content: space-between;
   }}
   .brand-lock {{
     display: flex; align-items: center; gap: 9px;
-    font-family: "SF Mono", Menlo, monospace; font-size: 12px; font-weight: 600;
-    letter-spacing: 0.04em; color: #1C1B18;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 12px; font-weight: 600;
+    letter-spacing: 0.04em; color: #141414;
   }}
-  .brand-lock .ver {{ color: #84827A; font-weight: 500; }}
+  .brand-lock .ver {{ color: #6B6B66; font-weight: 500; }}
   .spec-line {{
-    font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #6E6C65;
-    letter-spacing: 0.04em;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 11px; color: #55554F;
+    letter-spacing: 0.03em;
   }}
-  .spec-line b {{ color: #1C1B18; font-weight: 600; }}
+  .spec-line b {{ color: #141414; font-weight: 600; }}
 
   .body {{
-    height: 378px;
+    height: 376px;
     overflow: hidden;
     display: grid; grid-template-columns: 1.12fr 0.88fr;
   }}
   .left {{
-    height: 378px;
+    height: 376px;
     padding: 30px 36px 26px 32px;
-    border-right: 1px solid #E3E1DB;
+    border-right: 1px solid #DEDEDA;
     display: flex; flex-direction: column; justify-content: space-between;
-    background: #FDFDFC;
+    background: #FFFFFF;
   }}
   .kicker {{
-    font-family: "SF Mono", Menlo, monospace; font-size: 11px; font-weight: 600;
-    letter-spacing: 0.08em; text-transform: uppercase; color: #D13415;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase; color: #4353E0;
     margin-bottom: 10px;
   }}
   h1 {{
     font-size: 44px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.06;
-    color: #1C1B18; margin-bottom: 14px;
+    color: #141414; margin-bottom: 14px;
   }}
-  h1 span {{ color: #84827A; font-weight: 450; }}
+  h1 span {{ color: #6B6B66; font-weight: 450; }}
   .sub {{
-    font-size: 14.5px; color: #54534E; line-height: 1.62; max-width: 560px;
+    font-size: 14.5px; color: #55554F; line-height: 1.62; max-width: 560px;
   }}
   .stats {{
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
-    border-top: 1px solid #E3E1DB; padding-top: 16px;
+    border-top: 1px solid #EAEAE7; padding-top: 16px;
   }}
   .stat-val {{
-    font-family: "SF Mono", Menlo, monospace; font-size: 18px; font-weight: 650;
-    color: #1C1B18; letter-spacing: -0.02em;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 18px; font-weight: 650;
+    color: #141414; letter-spacing: -0.02em;
   }}
   .stat-lbl {{
-    font-size: 11.5px; color: #75736C; margin-top: 2px;
+    font-size: 11.5px; color: #6B6B66; margin-top: 2px;
   }}
 
   .right {{
-    height: 378px;
+    height: 376px;
     overflow: hidden;
-    background: #F1F0EC;
+    background: #F3F3F1;
     padding: 16px 24px 14px;
     display: flex; flex-direction: column; gap: 8px;
   }}
   .spec-hdr {{
     display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
-    font-family: "SF Mono", Menlo, monospace; font-size: 10.5px; color: #6E6C65;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 10.5px; color: #55554F;
   }}
-  .spec-pass {{ color: #1D7A5F; font-weight: 600; }}
+  .spec-pass {{ color: #1F7A45; font-weight: 600; }}
 
   .specimen {{
     flex: 1; min-height: 0; overflow: hidden;
     background: #FFFFFF;
-    border: 1px solid #DAD8D0;
-    border-radius: 7px;
+    border: 1px solid #DEDEDA;
+    border-radius: 12px;
     display: flex; flex-direction: column;
-    box-shadow: 0 2px 10px rgba(28, 27, 24, 0.05);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
   }}
   .diff-strip {{
     flex-shrink: 0;
-    padding: 6px 10px;
-    background: #F7F6F2;
-    border-bottom: 1px solid #E3E1DB;
-    font-family: "SF Mono", Menlo, monospace;
-    font-size: 10.5px; line-height: 1.45;
+    padding: 7px 11px;
+    background: #FAF9F8;
+    border-bottom: 1px solid #EAEAE7;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+    font-size: 10.5px; line-height: 1.48;
   }}
-  .diff-del {{ color: #A82814; background: #FDECE9; padding: 0 4px; display: block; }}
-  .diff-add {{ color: #16654C; background: #E6F6ED; padding: 0 4px; display: block; margin-top: 1px; }}
+  .diff-del {{ color: #B3261E; background: #F8EBEB; padding: 0 5px; border-radius: 3px; display: block; }}
+  .diff-add {{ color: #1F7A45; background: #E6F0EA; padding: 0 5px; border-radius: 3px; display: block; margin-top: 2px; }}
   .render-well {{
     flex: 1; min-height: 0; overflow: hidden;
-    background: #0F172A;
+    background: #ECEAE4;
     padding: 8px 10px;
     display: flex; align-items: center; justify-content: center;
   }}
@@ -562,7 +571,7 @@ def write_hero_html(path: Path, overlay_b64: str):
   .spec-foot {{
     flex-shrink: 0;
     display: flex; justify-content: space-between;
-    font-family: "SF Mono", Menlo, monospace; font-size: 10.5px; color: #7C7A73;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 10.5px; color: #6B6B66;
   }}
 </style></head>
 <body>
@@ -638,67 +647,68 @@ def write_render_diff_html(path: Path, demo):
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   html, body {{
     width: 1280px; height: 530px; overflow: hidden;
-    background: #F8F7F4; color: #1C1B18;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", sans-serif;
+    background: #F3F3F1; color: #141414;
+    font-family: "Instrument Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
   }}
   .wrap {{
     width: 1280px; height: 530px; padding: 24px 30px;
-    border: 1px solid #DFDDD6;
-    background: #F8F7F4;
+    border: 1px solid #DEDEDA;
+    background: #F3F3F1;
     display: flex; flex-direction: column; gap: 16px;
   }}
   .hdr {{
     display: flex; align-items: flex-end; justify-content: space-between;
-    padding-bottom: 14px; border-bottom: 1px solid #E3E1DB;
+    padding-bottom: 14px; border-bottom: 1px solid #DEDEDA;
   }}
-  .hdr h2 {{ font-size: 20px; font-weight: 650; letter-spacing: -0.025em; color: #1C1B18; }}
-  .hdr p {{ font-size: 12.5px; color: #63625C; margin-top: 3px; }}
+  .hdr h2 {{ font-size: 20px; font-weight: 700; letter-spacing: -0.025em; color: #141414; }}
+  .hdr p {{ font-size: 12.5px; color: #55554F; margin-top: 3px; }}
   .hdr code {{
-    font-family: "SF Mono", Menlo, monospace; font-size: 11.5px;
-    background: #EFEEE9; border: 1px solid #E1DFD8; padding: 0 5px; border-radius: 3px; color: #1C1B18;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 11.5px;
+    background: #E8E8E4; border: 1px solid #DEDEDA; padding: 0 5px; border-radius: 4px; color: #141414;
   }}
   .metrics {{
-    display: flex; background: #FFFFFF; border: 1px solid #DAD8D0; border-radius: 6px; overflow: hidden;
+    display: flex; background: #FFFFFF; border: 1px solid #DEDEDA; border-radius: 9px; overflow: hidden;
   }}
   .mcell {{
-    padding: 6px 12px; font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #6E6C65;
-    border-right: 1px solid #E3E1DB;
+    padding: 6px 12px; font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 11px; color: #6B6B66;
+    border-right: 1px solid #EAEAE7;
   }}
   .mcell:last-child {{ border-right: none; }}
-  .mcell b {{ color: #1C1B18; font-weight: 650; margin-left: 4px; }}
-  .mcell.hi b {{ color: #D13415; }}
-  .mcell.ok b {{ color: #1D7A5F; }}
+  .mcell b {{ color: #141414; font-weight: 650; margin-left: 4px; }}
+  .mcell.hi b {{ color: #4353E0; }}
+  .mcell.ok b {{ color: #1F7A45; }}
 
   .grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; flex: 1; min-height: 0; }}
   .card {{
-    background: #FFFFFF; border: 1px solid #DFDDD6;
-    border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    background: #FFFFFF; border: 1px solid #DEDEDA;
+    border-radius: 12px; padding: 13px; display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
   }}
   .card-top {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; }}
   .card-title {{
     display: flex; align-items: baseline; gap: 7px;
-    font-size: 13.5px; font-weight: 600; color: #1C1B18;
+    font-size: 13.5px; font-weight: 650; color: #141414;
   }}
-  .idx {{ font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #84827A; font-weight: 600; }}
-  .idx.accent {{ color: #D13415; }}
+  .idx {{ font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 11px; color: #6B6B66; font-weight: 600; }}
+  .idx.accent {{ color: #4353E0; }}
   .tag {{
-    font-family: "SF Mono", Menlo, monospace; font-size: 10.5px;
-    padding: 2px 7px; border-radius: 4px;
-    background: #F4F3EE; border: 1px solid #E3E1DB; color: #5C5B55;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 10.5px;
+    padding: 2px 7px; border-radius: 6px;
+    background: #F3F3F1; border: 1px solid #DEDEDA; color: #55554F;
   }}
-  .tag.ok {{ background: #E8F6EE; border-color: #B3DEC7; color: #1D7A5F; }}
+  .tag.ok {{ background: #E6F0EA; border-color: transparent; color: #1F7A45; }}
 
   .img-box {{
-    flex: 1; min-height: 0; border-radius: 5px; overflow: hidden;
-    border: 1px solid #DAD8D0; background: #0F172A;
-    display: flex; align-items: center; justify-content: center; padding: 8px;
+    flex: 1; min-height: 0; border-radius: 9px; overflow: hidden;
+    border: 1px solid #DEDEDA; background: #ECEAE4;
+    display: flex; align-items: center; justify-content: center; padding: 6px;
   }}
   .img-box img {{ max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; }}
-  .foot {{ font-size: 12px; color: #5C5B55; line-height: 1.5; }}
+  .foot {{ font-size: 12px; color: #55554F; line-height: 1.5; }}
   .foot code {{
-    font-family: "SF Mono", Menlo, monospace; color: #1C1B18; font-size: 11px;
-    background: #F4F3EE; padding: 0 4px; border-radius: 3px;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; color: #141414; font-size: 11px;
+    background: #EFEFED; padding: 0 4px; border-radius: 4px;
   }}
 </style></head>
 <body>
@@ -760,60 +770,60 @@ def write_architecture_html(path: Path):
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   html, body {{
     width: 1280px; height: 680px; overflow: hidden;
-    background: #F8F7F4; color: #1C1B18;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", sans-serif;
+    background: #F3F3F1; color: #141414;
+    font-family: "Instrument Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
   }}
   .wrap {{
     width: 1280px; height: 680px; padding: 24px 32px;
-    border: 1px solid #DFDDD6;
-    background: #F8F7F4;
+    border: 1px solid #DEDEDA;
+    background: #F3F3F1;
     display: flex; flex-direction: column; gap: 0;
   }}
   .top-title {{
     display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
     padding-bottom: 14px; margin-bottom: 14px;
-    border-bottom: 1px solid #E3E1DB;
+    border-bottom: 1px solid #DEDEDA;
   }}
-  .top-title h2 {{ font-size: 19px; font-weight: 650; letter-spacing: -0.025em; color: #1C1B18; white-space: nowrap; }}
-  .top-title span {{ font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #78766E; white-space: nowrap; }}
+  .top-title h2 {{ font-size: 19px; font-weight: 700; letter-spacing: -0.025em; color: #141414; white-space: nowrap; }}
+  .top-title span {{ font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 11px; color: #6B6B66; white-space: nowrap; }}
 
   .tier {{
     background: #FFFFFF;
-    border: 1px solid #DAD8D0;
-    border-radius: 8px;
+    border: 1px solid #DEDEDA;
+    border-radius: 12px;
     padding: 13px 16px;
     display: flex; flex-direction: column; gap: 10px;
   }}
-  .tier.recessed {{ background: #F2F1EC; }}
+  .tier.recessed {{ background: #FAF9F8; }}
   .tier.core {{ flex: 1; }}
 
   .tier-head {{ display: flex; align-items: center; justify-content: space-between; }}
   .tier-left {{ display: flex; align-items: center; gap: 8px; }}
   .tier-idx {{
-    font-family: "SF Mono", Menlo, monospace; font-size: 10.5px; font-weight: 700;
-    padding: 1px 6px; border-radius: 4px;
-    background: #1C1B18; color: #FDFDFC;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 10.5px; font-weight: 700;
+    padding: 2px 7px; border-radius: 6px;
+    background: #141414; color: #FFFFFF;
   }}
-  .tier-idx.brand {{ background: #D13415; color: #FFFFFF; }}
+  .tier-idx.brand {{ background: #4353E0; color: #FFFFFF; }}
   .tier-label {{
-    font-family: "SF Mono", Menlo, monospace; font-size: 11.5px; font-weight: 650;
-    letter-spacing: 0.04em; text-transform: uppercase; color: #1C1B18;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 11.5px; font-weight: 650;
+    letter-spacing: 0.04em; text-transform: uppercase; color: #141414;
   }}
-  .tier-meta {{ font-family: "SF Mono", Menlo, monospace; font-size: 11px; color: #78766E; }}
+  .tier-meta {{ font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 11px; color: #6B6B66; }}
 
   .row-3 {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }}
   .row-4 {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }}
   .row-5 {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; flex: 1; }}
 
   .box {{
-    background: #FAF9F6; border: 1px solid #E3E1DB;
-    border-radius: 6px; padding: 11px 12px;
+    background: #FAF9F8; border: 1px solid #EAEAE7;
+    border-radius: 9px; padding: 11px 12px;
     display: flex; flex-direction: column; gap: 5px;
   }}
-  .tier.recessed .box {{ background: #FFFFFF; }}
-  .box.kernel {{ border-top: 2px solid #1C1B18; background: #FDFDFC; }}
-  .box.kernel.accent {{ border-top-color: #D13415; }}
+  .tier.recessed .box {{ background: #FFFFFF; border-color: #DEDEDA; }}
+  .box.kernel {{ border-top: 2px solid #141414; background: #FFFFFF; border-color: #DEDEDA; border-top-color: #141414; }}
+  .box.kernel.accent {{ border-top-color: #4353E0; }}
 
   .box h4 {{
     font-size: 13px; font-weight: 600; color: #1C1B18;
@@ -1032,32 +1042,32 @@ def write_flashaimaster_card_html(path: Path):
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   html, body {{
     width: 1200px; height: 210px; overflow: hidden;
-    background: #F8F7F4;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "PingFang SC", sans-serif;
-    color: #1C1B18;
+    background: #F3F3F1;
+    font-family: "Instrument Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #141414;
     -webkit-font-smoothing: antialiased;
   }}
   .card {{
     position: relative; width: 1200px; height: 210px;
     padding: 28px 40px 28px 44px;
-    background: #FDFDFC;
-    border: 1px solid #DFDDD6;
-    border-left: 4px solid #D13415;
+    background: #FFFFFF;
+    border: 1px solid #DEDEDA;
+    border-left: 4px solid #4353E0;
     display: flex; align-items: center; justify-content: space-between; gap: 36px;
   }}
   .left {{ display: flex; flex-direction: column; gap: 9px; max-width: 840px; }}
   .eyebrow {{
-    font-family: "SF Mono", Menlo, "PingFang SC", sans-serif; font-size: 11px; font-weight: 600;
-    color: #D13415; letter-spacing: 0.06em;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, "PingFang SC", sans-serif; font-size: 11px; font-weight: 600;
+    color: #4353E0; letter-spacing: 0.06em;
   }}
-  h2 {{ font-size: 25px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: #1C1B18; }}
-  .desc {{ font-size: 13.8px; color: #5C5B55; line-height: 1.6; }}
+  h2 {{ font-size: 25px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: #141414; }}
+  .desc {{ font-size: 13.8px; color: #55554F; line-height: 1.6; }}
   .desc code {{
-    font-family: "SF Mono", Menlo, monospace; font-size: 12.5px; color: #1C1B18;
-    background: #F1F0EC; border: 1px solid #E3E1DB; padding: 0 5px; border-radius: 3px;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 12.5px; color: #141414;
+    background: #EFEFED; border: 1px solid #DEDEDA; padding: 0 5px; border-radius: 4px;
   }}
   .specs {{
-    font-family: "SF Mono", Menlo, "PingFang SC", sans-serif; font-size: 11.5px; color: #78766E;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, "PingFang SC", sans-serif; font-size: 11.5px; color: #6B6B66;
     margin-top: 3px; letter-spacing: 0.01em;
   }}
   .right {{
@@ -1065,11 +1075,11 @@ def write_flashaimaster_card_html(path: Path):
   }}
   .cta {{
     display: inline-flex; align-items: center; gap: 8px;
-    padding: 11px 22px; border-radius: 6px;
-    background: #1C1B18; color: #FDFDFC;
+    padding: 11px 22px; border-radius: 9px;
+    background: #141414; color: #FFFFFF;
     font-size: 14px; font-weight: 600; letter-spacing: -0.01em;
   }}
-  .url {{ font-family: "SF Mono", Menlo, monospace; font-size: 11.5px; color: #78766E; }}
+  .url {{ font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 11.5px; color: #6B6B66; }}
 </style></head>
 <body>
   <div class="card">

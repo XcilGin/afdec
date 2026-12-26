@@ -1990,7 +1990,7 @@ fn render_diff_overlay_png(
         reason: format!("failed to allocate {w}x{h} diff Pixmap"),
     })?;
 
-    // 1. Base layer: semi-transparent grayscale original scene + vivid color-coded changed pixels
+    // 1. Base layer: calm warm-grayscale scene + disciplined Swiss Vermilion changed-pixel highlight
     for y in 0..h {
         for x in 0..w {
             let bp = sample_rgba(before_rgba, bw, bh, x, y);
@@ -1999,27 +1999,27 @@ fn render_diff_overlay_png(
 
             let rgba = if delta <= threshold {
                 if ap[3] == 0 {
-                    (20, 24, 32, 36)
+                    (236, 234, 228, 36)
                 } else {
                     let luma = ((77 * u32::from(ap[0])
                         + 150 * u32::from(ap[1])
                         + 29 * u32::from(ap[2])
                         + 128)
                         >> 8) as u8;
-                    let muted_a = ((u16::from(ap[3]) * 115 + 127) / 255).max(40) as u8;
+                    let muted_a = ((u16::from(ap[3]) * 120 + 127) / 255).max(40) as u8;
                     (luma, luma, luma, muted_a)
                 }
             } else {
-                let hi_a = (185 + ((u16::from(delta) * 70) / 255)) as u8;
+                let hi_a = (186 + ((u16::from(delta) * 52) / 255)) as u8;
                 if ap[3] > bp[3].saturating_add(16) {
-                    // Newly painted / opaque destination pixels -> Crimson-Magenta
-                    (255, 42, 104, hi_a)
+                    // Newly painted / opaque destination pixels -> Swiss Vermilion
+                    (226, 68, 34, hi_a)
                 } else if bp[3] > ap[3].saturating_add(16) {
-                    // Vacated / erased ghost pixels -> Warm Amber-Orange
-                    (255, 165, 24, hi_a)
+                    // Vacated / erased ghost pixels -> Warm Ochre
+                    (214, 134, 28, hi_a)
                 } else {
-                    // In-place color / occlusion / glyph change -> Electric Rose-Red
-                    (255, 28, 128, hi_a)
+                    // In-place color / occlusion / glyph change -> Swiss Vermilion
+                    (226, 62, 30, hi_a)
                 }
             };
             blend_pixel(&mut pixmap, x as i32, y as i32, rgba);
@@ -2028,13 +2028,13 @@ fn render_diff_overlay_png(
 
     let mut occupied_pills: Vec<(i32, i32, i32, i32)> = Vec::new();
 
-    // 2. Removed components (dashed orange-red wireframe) & Added components (lime wireframe)
+    // 2. Removed components (dashed vermilion wireframe) & Added components (forest green wireframe)
     for rem in removed {
         draw_world_wireframe(
             &mut pixmap,
             vp,
             rem.bounds_world_px,
-            (255, 110, 56, 210),
+            (216, 58, 16, 215),
             true,
             Some(&format!("- {}", short_id(&rem.component_id))),
             &mut occupied_pills,
@@ -2045,20 +2045,20 @@ fn render_diff_overlay_png(
             &mut pixmap,
             vp,
             add.bounds_world_px,
-            (80, 255, 110, 235),
+            (31, 122, 69, 235),
             false,
             Some(&format!("+ {}", short_id(&add.component_id))),
             &mut occupied_pills,
         );
     }
 
-    // 3. Geometry-changed components (dashed Cyan `before` box -> solid bright Cyan `after` box)
+    // 3. Geometry-changed components (dashed Indigo `before` box -> solid Blueprint Indigo `after` box)
     for geo in geometry_changes {
         draw_world_wireframe(
             &mut pixmap,
             vp,
             geo.bounds_before_px,
-            (0, 195, 235, 145),
+            (67, 83, 224, 140),
             true,
             None,
             &mut occupied_pills,
@@ -2067,14 +2067,14 @@ fn render_diff_overlay_png(
             &mut pixmap,
             vp,
             geo.bounds_after_px,
-            (0, 240, 255, 245),
+            (67, 83, 224, 235),
             false,
             Some(&format!("GEO {}", short_id(&geo.component_id))),
             &mut occupied_pills,
         );
     }
 
-    // 4. Text overflow callouts (bright Violet-Magenta frame)
+    // 4. Text overflow callouts (deep crimson frame)
     let after_by_id: FxHashMap<&str, &ComponentSnapshot> = after_components
         .iter()
         .map(|c| (c.component_id.as_str(), c))
@@ -2085,7 +2085,7 @@ fn render_diff_overlay_png(
                 &mut pixmap,
                 vp,
                 comp.bounds_world_px,
-                (235, 64, 255, 245),
+                (179, 38, 30, 235),
                 false,
                 Some(&format!("OVF {}", short_id(&txt.component_id))),
                 &mut occupied_pills,
@@ -2093,7 +2093,7 @@ fn render_diff_overlay_png(
         }
     }
 
-    // 5. Occlusion & z-order conflict callouts (vivid Gold double wireframe around overlap region)
+    // 5. Occlusion & z-order conflict callouts (warm ochre wireframe around overlap region)
     for occ in occlusion_changes.iter().filter(|o| o.active_occlusion_changed) {
         if let Some(ov_rect) = occ.overlap_bounds_after_px.or(occ.overlap_bounds_before_px) {
             let tag = match occ.occluding_component_after.as_deref() {
@@ -2104,7 +2104,7 @@ fn render_diff_overlay_png(
                 &mut pixmap,
                 vp,
                 ov_rect,
-                (255, 220, 0, 250),
+                (168, 108, 16, 240),
                 false,
                 Some(&tag),
                 &mut occupied_pills,

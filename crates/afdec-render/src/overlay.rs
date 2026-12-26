@@ -43,12 +43,10 @@ pub fn draw_debug_overlay(
         }
     }
 
-    // Alternating high-contrast RGB palette: Cyan, Magenta, Amber, Lime
-    const PALETTE: [(u8, u8, u8); 4] = [
-        (0, 235, 255),   // Cyan
-        (255, 64, 210),  // Magenta
-        (255, 195, 0),   // Amber
-        (80, 255, 110),  // Lime
+    // Disciplined technical drafting palette (Blueprint Indigo & Steel Slate — zero neon rainbow)
+    const PALETTE: [(u8, u8, u8); 2] = [
+        (67, 83, 224),   // Blueprint Indigo (#4353E0)
+        (46, 107, 168),  // Drafting Steel (#2E6BA8)
     ];
 
     // 2. Child instance bounding boxes (cull off-viewport children when region_px crops scene)
@@ -62,15 +60,34 @@ pub fn draw_debug_overlay(
             if x1 <= x0 || y1 <= y0 || x1 <= 0 || x0 >= w || y1 <= 0 || y0 >= h {
                 continue;
             }
-            // Draw 1px dark outer halo + 1px bright inner frame for readability on any background
-            draw_rect_outline(pixmap, x0 - 1, y0 - 1, x1 + 1, y1 + 1, (0, 0, 0, 180));
-            draw_rect_outline(pixmap, x0, y0, x1, y1, (r, g, b, 240));
+            // Subtle white separation halo + crisp blueprint wireframe
+            draw_rect_outline(pixmap, x0 - 1, y0 - 1, x1 + 1, y1 + 1, (255, 255, 255, 115));
+            draw_rect_outline(pixmap, x0, y0, x1, y1, (r, g, b, 225));
         }
     }
 
-    // 3. Compact high-contrast coordinate pill labels with vertical overlap avoidance
+    // Pre-compute (0,0) origin badge rect so child pill labels never collide with it.
+    let origin_badge = if opts.show_origin_crosshair {
+        let (ox, oy) = vp.world_to_image(0.0, 0.0);
+        if ox >= -12 && ox <= w + 12 && oy >= -12 && oy <= h + 12 {
+            let tag = "(0,0)";
+            let tw = measure_text_5x7(tag);
+            let lx = (ox + 6).clamp(1, (w - tw - 5).max(1));
+            let ly = (oy + 6).clamp(1, (h - 12).max(1));
+            Some((ox, oy, lx, ly, tw))
+        } else {
+            None
+        }
+    } else {
+        None
+    };
+
+    // 3. Compact high-contrast coordinate pill labels with overlap avoidance
     if opts.show_labels {
         let mut occupied_pills: Vec<(i32, i32, i32, i32)> = Vec::new();
+        if let Some((_, _, lx, ly, tw)) = origin_badge {
+            occupied_pills.push((lx - 2, ly - 2, lx + tw + 6, ly + 12));
+        }
         for (idx, cb) in child_boxes.iter().enumerate() {
             let bx0 = cb.bounds_image_px.x.floor() as i32;
             let by0 = cb.bounds_image_px.y.floor() as i32;
@@ -103,13 +120,24 @@ pub fn draw_debug_overlay(
                 .max(1)
                 .min((h - pill_h - 1).max(1));
 
-            // Simple vertical nudging to prevent stacked sibling labels from colliding
+            // Avoid overlapping existing pills (including the (0,0) origin badge):
+            // prefer sliding right along the box's top edge while anchored to the box,
+            // otherwise nudge vertically downward.
             for _ in 0..8 {
-                let overlaps = occupied_pills.iter().any(|&(ox0, oy0, ox1, oy1)| {
+                let Some(&(_, _, ox1, _)) = occupied_pills.iter().find(|&&(ox0, oy0, ox1, oy1)| {
                     px < ox1 && px + pill_w > ox0 && py < oy1 && py + pill_h > oy0
-                });
-                if !overlaps {
+                }) else {
                     break;
+                };
+                let shifted_x = ox1 + 2;
+                if shifted_x + pill_w <= w - 1 && shifted_x < bx1 {
+                    let shifted_overlaps = occupied_pills.iter().any(|&(rx0, ry0, rx1, ry1)| {
+                        shifted_x < rx1 && shifted_x + pill_w > rx0 && py < ry1 && py + pill_h > ry0
+                    });
+                    if !shifted_overlaps {
+                        px = shifted_x;
+                        break;
+                    }
                 }
                 if py + pill_h + 12 < h {
                     py += pill_h + 2;
@@ -121,36 +149,29 @@ pub fn draw_debug_overlay(
             py = py.clamp(1, (h - pill_h - 1).max(1));
             occupied_pills.push((px, py, px + pill_w, py + pill_h));
 
-            fill_rect_blend(pixmap, px, py, px + pill_w, py + pill_h, (12, 14, 20, 215));
-            draw_rect_outline(pixmap, px, py, px + pill_w, py + pill_h, (r, g, b, 235));
-            draw_text_5x7(pixmap, px + 3, py + 2, &label, (255, 255, 255, 255));
+            fill_rect_blend(pixmap, px, py, px + pill_w, py + pill_h, (20, 20, 20, 228));
+            draw_rect_outline(pixmap, px, py, px + pill_w, py + pill_h, (r, g, b, 215));
+            draw_text_5x7(pixmap, px + 3, py + 2, &label, (245, 245, 242, 255));
         }
     }
 
-    // 4. High-contrast (0,0) world origin crosshair
-    if opts.show_origin_crosshair {
-        let (ox, oy) = vp.world_to_image(0.0, 0.0);
-        if ox >= -12 && ox <= w + 12 && oy >= -12 && oy <= h + 12 {
-            let arm = 9;
-            // White backing for visibility over dark art
-            for d in -arm..=arm {
-                blend_pixel(pixmap, ox + d, oy - 1, (255, 255, 255, 220));
-                blend_pixel(pixmap, ox + d, oy + 1, (255, 255, 255, 220));
-                blend_pixel(pixmap, ox - 1, oy + d, (255, 255, 255, 220));
-                blend_pixel(pixmap, ox + 1, oy + d, (255, 255, 255, 220));
-            }
-            // Bright red crosshair core
-            for d in -arm..=arm {
-                blend_pixel(pixmap, ox + d, oy, (255, 36, 36, 255));
-                blend_pixel(pixmap, ox, oy + d, (255, 36, 36, 255));
-            }
-            let tag = "(0,0)";
-            let tw = measure_text_5x7(tag);
-            let lx = (ox + 6).clamp(1, (w - tw - 5).max(1));
-            let ly = (oy + 6).clamp(1, (h - 12).max(1));
-            fill_rect_blend(pixmap, lx, ly, lx + tw + 4, ly + 10, (160, 20, 20, 210));
-            draw_text_5x7(pixmap, lx + 2, ly + 2, tag, (255, 255, 255, 255));
+    // 4. Crisp (0,0) world origin crosshair
+    if let Some((ox, oy, lx, ly, tw)) = origin_badge {
+        let arm = 9;
+        // Subtle white backing for visibility over dark or light art
+        for d in -arm..=arm {
+            blend_pixel(pixmap, ox + d, oy - 1, (255, 255, 255, 210));
+            blend_pixel(pixmap, ox + d, oy + 1, (255, 255, 255, 210));
+            blend_pixel(pixmap, ox - 1, oy + d, (255, 255, 255, 210));
+            blend_pixel(pixmap, ox + 1, oy + d, (255, 255, 255, 210));
         }
+        // Swiss vermilion crosshair core
+        for d in -arm..=arm {
+            blend_pixel(pixmap, ox + d, oy, (216, 58, 16, 255));
+            blend_pixel(pixmap, ox, oy + d, (216, 58, 16, 255));
+        }
+        fill_rect_blend(pixmap, lx, ly, lx + tw + 4, ly + 10, (20, 20, 20, 225));
+        draw_text_5x7(pixmap, lx + 2, ly + 2, "(0,0)", (245, 245, 242, 255));
     }
 }
 
