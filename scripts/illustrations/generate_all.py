@@ -500,6 +500,17 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
     )["result"]
     assert verify_res.get("ok"), f"demo SWF failed verify: {verify_res}"
 
+    render_after_clean = tool_call(
+        base_url,
+        token,
+        "visual_render",
+        {
+            "workspace_id": ws_id,
+            "target": {"kind": "stage", "movie": "boss_stage", "frame": 1},
+            "scale": 1.5,
+        },
+    )
+
     render_overlay = tool_call(
         base_url,
         token,
@@ -535,6 +546,7 @@ def build_demo_swf_and_renders(base_url, token, tmp_dir):
         "rev_before": rev_before,
         "rev_after": rev_after,
         "before_b64": render_before["image_png_base64"],
+        "after_clean_b64": render_after_clean["image_png_base64"],
         "overlay_b64": render_overlay["image_png_base64"],
         "diff_b64": vdiff["image_png_base64"],
         "diff_json": vdiff["result"],
@@ -550,7 +562,7 @@ AFDEC_MARK_SVG = """<svg width="22" height="22" viewBox="0 0 64 64" fill="none">
 </svg>"""
 
 
-def write_hero_html(path: Path, overlay_b64: str):
+def write_hero_html(path: Path, stage_b64: str):
     """Stage Visual Language Hero Banner (warm #F3F3F1 casing, crisp #FFFFFF card, ink + single Indigo signal)."""
     html = f"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -592,7 +604,7 @@ def write_hero_html(path: Path, overlay_b64: str):
   .body {{
     height: 376px;
     overflow: hidden;
-    display: grid; grid-template-columns: 1.20fr 0.80fr;
+    display: grid; grid-template-columns: 1.14fr 0.86fr;
   }}
   .left {{
     height: 376px;
@@ -630,47 +642,42 @@ def write_hero_html(path: Path, overlay_b64: str):
     height: 376px;
     overflow: hidden;
     background: #F3F3F1;
-    padding: 16px 24px 14px;
-    display: flex; flex-direction: column; gap: 8px;
+    padding: 18px 24px;
+    display: flex; align-items: center; justify-content: center;
   }}
-  .spec-hdr {{
-    display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
-    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 10.5px; color: #55554F;
-  }}
-  .spec-pass {{ color: #1F7A45; font-weight: 600; }}
-
   .specimen {{
-    flex: 1; min-height: 0; overflow: hidden;
+    width: 100%; height: 100%; overflow: hidden;
     background: #FFFFFF;
     border: 1px solid #DEDEDA;
     border-radius: 12px;
     display: flex; flex-direction: column;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
   }}
   .diff-strip {{
     flex-shrink: 0;
-    padding: 7px 11px;
+    padding: 9px 14px;
     background: #FAF9F8;
     border-bottom: 1px solid #EAEAE7;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
     font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
-    font-size: 10.5px; line-height: 1.48;
+    font-size: 11.5px; line-height: 1.5;
   }}
-  .diff-del {{ color: #B3261E; background: #F8EBEB; padding: 0 5px; border-radius: 3px; display: block; }}
-  .diff-add {{ color: #1F7A45; background: #E6F0EA; padding: 0 5px; border-radius: 3px; display: block; margin-top: 2px; }}
+  .diff-lines {{ display: flex; flex-direction: column; gap: 2px; min-width: 0; }}
+  .diff-del {{ color: #B3261E; background: #F8EBEB; padding: 0 6px; border-radius: 4px; display: inline-block; }}
+  .diff-add {{ color: #1F7A45; background: #E6F0EA; padding: 0 6px; border-radius: 4px; display: inline-block; }}
+  .diff-badge {{
+    flex-shrink: 0;
+    font-size: 10.5px; font-weight: 600; color: #1F7A45;
+    background: #E6F0EA; padding: 3px 8px; border-radius: 6px;
+  }}
   .render-well {{
     flex: 1; min-height: 0; overflow: hidden;
     background: #F5F4EE;
-    padding: 0;
     display: flex; align-items: center; justify-content: center;
   }}
   .render-well img {{
-    width: 100%; height: 100%; max-width: 100%; max-height: 100%;
-    object-fit: contain; display: block;
-  }}
-  .spec-foot {{
-    flex-shrink: 0;
-    display: flex; justify-content: space-between;
-    font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 10.5px; color: #6B6B66;
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
   }}
 </style></head>
 <body>
@@ -708,22 +715,17 @@ def write_hero_html(path: Path, overlay_b64: str):
         </div>
       </div>
       <div class="right">
-        <div class="spec-hdr">
-          <span>SPECIMEN · swf://boss_stage/stage</span>
-          <span class="spec-pass">avmplus PASS · 0 ripple</span>
-        </div>
         <div class="specimen">
           <div class="diff-strip">
-            <span class="diff-del">- public static const HERO_WEAPON:String = "SWORD";</span>
-            <span class="diff-add">+ public static const HERO_WEAPON:String = "RAILGUN";</span>
+            <div class="diff-lines">
+              <span class="diff-del">- HERO_WEAPON = "SWORD";</span>
+              <span class="diff-add">+ HERO_WEAPON = "RAILGUN";</span>
+            </div>
+            <span class="diff-badge">avmplus PASS</span>
           </div>
           <div class="render-well">
-            <img src="data:image/png;base64,{overlay_b64}" />
+            <img src="data:image/png;base64,{stage_b64}" />
           </div>
-        </div>
-        <div class="spec-foot">
-          <span>afdec render --debug-overlay</span>
-          <span>tiny-skia CPU · RGBA8 PNG</span>
         </div>
       </div>
     </div>
@@ -1281,7 +1283,7 @@ def main():
                 f"""
                 (async () => {{
                   if (window.afdecSetPalette) window.afdecSetPalette('white-indigo');
-                  const overlayB64 = {json.dumps(demo['overlay_b64'])};
+                  const stageB64 = {json.dumps(demo['after_clean_b64'])};
                   const chatMsgs = document.getElementById('chatMessages');
                   const emptyEl = document.getElementById('chatEmptyState');
                   if (emptyEl) emptyEl.classList.add('hidden');
@@ -1314,7 +1316,7 @@ def main():
                           </div>
                           <div class="inline-renders">
                             <div class="inline-render-wrap">
-                              <img class="inline-render-img" style="max-height:192px" src="data:image/png;base64,${{overlayB64}}" />
+                              <img class="inline-render-img" style="max-height:192px" src="data:image/png;base64,${{stageB64}}" />
                             </div>
                           </div>
                           <div class="md-body">
@@ -1401,7 +1403,7 @@ def main():
 
         print("[4/5] Rendering Hero Banner, Render/Diff plate, Architecture diagram, and FlashAIMaster card...")
         hero_html = tmp_root / "hero.html"
-        write_hero_html(hero_html, demo["overlay_b64"])
+        write_hero_html(hero_html, demo["after_clean_b64"])
         subprocess.check_call([str(snap_bin), str(hero_html), str(ASSETS_DIR / "hero-banner.png"), "1200", "420", "300"])
 
         rd_html = tmp_root / "render_diff.html"
